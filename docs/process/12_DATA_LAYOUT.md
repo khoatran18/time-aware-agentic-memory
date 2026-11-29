@@ -65,4 +65,9 @@ Thay cho bản đồ cũ `11_DATA_MAP.md` (giữ làm lịch sử, ghi hiện tr
 
 ## 5. Việc còn mở
 
-- Kết quả Cơ chế 2, 3 (`local/m3`, 346 MB) chưa có thư mục `results/` riêng; kế hoạch Cơ chế 1 ở `docs/planning/03` mục 18 đã trỏ tới doc 14, 15, 16.
+- **Dấu vết lượt chạy (`runs/`, ngoài git, bộ `tam-runs`):** Cơ chế 1 đã gom xong (`scripts/organize_runs.py`, 49 MB nén; mục lục `runs/README.md`: profile, ingest, đáp án, truy xuất, dấu vết agent, `llm_calls`, judge thô, prompt và script chụp). **Cơ chế 2 và 3 chưa gom** (người dùng chốt 2026-11-29: chỉ ghi chú, chưa làm). Quy ước khi làm:
+  - Chỉ **ghi lại dữ liệu đã sinh**, không cần đồng bộ model giữa các lượt. Dữ liệu sinh (bản quá khứ giả lập, câu hỏi, mốc trích) lấy đúng bản cuối đang dùng, dù do `hy4-flash-free` hay model khác tạo; ghi model/prompt/thinking vào `runs.json` hoặc README cho từng lượt, không chạy lại.
+  - Nguồn: Cơ chế 2 ở `output/agent_v9_tune600/` (thinking bật và tắt; `docs/eval/11_REPRODUCE_V9_RUNS.md`, `docs/eval/12`), Cơ chế 3 ở `local/m3/{full,valid,test_clean}` (336 MB) và `docs/decisions/16`.
+  - Trước khi chép: lập danh sách lượt chuẩn (cơ chế, tập, model, prompt, thinking, thư mục gốc) và để người dùng xác nhận.
+
+- Kết quả Cơ chế 2, 3 (`local/m3`, 346 MB) chưa có thư mục `results/` riêng (cùng việc `runs/` ở trên); kế hoạch Cơ chế 1 ở `docs/planning/03` mục 18 đã trỏ tới doc 14, 15, 16.
