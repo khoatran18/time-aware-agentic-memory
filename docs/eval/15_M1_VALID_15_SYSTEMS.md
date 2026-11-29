@@ -91,6 +91,25 @@ Chênh lệch = tỷ lệ đúng của hệ thứ nhất trừ hệ thứ hai; z
 - **Kiểm nhanh judge:** lấy 10 câu P10 mà Surplus chấm strict sai (4 wrong, 3 alternate_valid, 3 partial), chấm lại bằng GLM-5.3 qua OpenCode: strict giống 10/10, verdict giống 8/10; hai câu lệch đi ngược chiều nhau (một câu Surplus wrong → OpenCode correct, một câu ngược lại). Mẫu nhỏ và chỉ chọn từ câu Surplus chấm sai, chưa kiểm chiều ngược lại. Kết quả: `local/results/xjudge/`.
 - **Overfit:** prompt `m1_v4` (và các tham số top-5, `time_mode`, `decay_from`) được chỉnh trên một phần `tune`; thử chỉnh thêm không nâng được điểm nên chốt bản hiện tại. Vì có chỉnh theo `tune`, `valid` là phép kiểm overfit: EM giữ nguyên (−0,016 đến +0,027) và thứ tự các hệ giữ nguyên, nên chưa thấy overfit đáng kể. Phần giảm của judge và `hit@5` được cho là do tập câu khác, chưa chứng minh.
 
+### 2.4 Truy xuất (theo luật, không dùng LLM)
+
+Chỉ số của `metrics.json` mỗi lần truy xuất, gộp 4 phần theo số câu; agent không có chỉ số này vì tự gọi công cụ. `hit@k`: có chunk vàng trong top-k; `recall@5`: tỷ lệ chunk vàng nằm trong top-5. In đậm: số lớn nhất mỗi cột.
+
+| Hệ | n | hit@1 | hit@3 | hit@5 | MRR | recall@5 |
+|---|---|---|---|---|---|---|
+| P1 | 399 | 0.146 | 0.403 | 0.557 | 0.286 | 0.551 |
+| P2 | 399 | 0.176 | 0.396 | 0.524 | 0.296 | 0.516 |
+| P3 | 399 | 0.252 | 0.509 | 0.663 | 0.398 | 0.650 |
+| P4 | 399 | 0.305 | 0.512 | 0.673 | 0.430 | 0.665 |
+| P5 | 399 | 0.280 | 0.534 | 0.685 | 0.420 | 0.679 |
+| P6 | 399 | 0.353 | 0.620 | 0.716 | 0.491 | 0.707 |
+| P7 | 399 | 0.358 | 0.657 | 0.753 | 0.514 | 0.740 |
+| P8 | 399 | 0.381 | 0.660 | 0.713 | 0.518 | 0.703 |
+| P9 | 399 | 0.406 | **0.730** | 0.788 | **0.567** | 0.777 |
+| P10 | 399 | **0.408** | 0.725 | **0.791** | 0.566 | **0.781** |
+
+Thứ tự giống bảng judge: P6 vượt P1 (hit@5 0,716 so với 0,557), P10 và P9 cao nhất (0,791 và 0,788). Đây là cơ sở của mục 2.3: `hit@5` của `valid` thấp hơn `tune`.
+
 ## 3. Chi phí, token, thời gian
 
 ### 3.1 DeepSeek (OpenCode Go)

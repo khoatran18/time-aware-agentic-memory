@@ -101,6 +101,25 @@ Cặp chênh lệch strict qua ba tập (z trong ngoặc):
 - **Strict của `test_clean` gần `valid`, cả hai thấp hơn `tune`:** P10 0,677 / 0,652 / 0,655; A4 0,711 / 0,679 / 0,695; P1 0,509 / 0,476 / 0,482. `valid` và `test_clean` cùng judge Surplus, `tune` judge OpenCode. Điều này gợi ý phần giảm của `tune` sang `valid` đến từ `tune` (tập đã dùng để chỉnh, và/hoặc nền tảng judge) hơn là từ riêng `valid`; **chưa kiểm chứng**, vì chưa chấm lại một tập bằng nền tảng kia trên mẫu lớn (mới 10 câu lỗi của P10 ở `valid` chấm lại bằng OpenCode: strict giống 10/10, xem `docs/eval/15` mục 2.3).
 - **Chênh giữa agent và pipeline nhỏ hơn `tune`:** A2 − P10 là +0,042 (z 2,6) ở `tune`, +0,025 ở `valid`, +0,035 ở `test_clean`; trên cả hai tập chưa dùng để chỉnh đều chưa vượt ngưỡng z = 2 ở strict (trừ A4 − P10 trên `test_clean`).
 
+### 2.4 Truy xuất (theo luật, không dùng LLM)
+
+Chỉ số của `metrics.json` mỗi lần truy xuất, gộp 4 phần theo số câu; agent không có chỉ số này vì tự gọi công cụ. `hit@k`: có chunk vàng trong top-k; `recall@5`: tỷ lệ chunk vàng nằm trong top-5. In đậm: số lớn nhất mỗi cột.
+
+| Hệ | n | hit@1 | hit@3 | hit@5 | MRR | recall@5 |
+|---|---|---|---|---|---|---|
+| P1 | 400 | 0.152 | 0.398 | 0.560 | 0.293 | 0.554 |
+| P2 | 400 | 0.200 | 0.390 | 0.495 | 0.308 | 0.485 |
+| P3 | 400 | 0.270 | 0.525 | 0.677 | 0.416 | 0.671 |
+| P4 | 400 | 0.282 | 0.535 | 0.682 | 0.425 | 0.677 |
+| P5 | 400 | 0.290 | 0.618 | 0.740 | 0.461 | 0.730 |
+| P6 | 400 | 0.347 | 0.645 | 0.725 | 0.496 | 0.717 |
+| P7 | 400 | 0.390 | 0.650 | 0.767 | 0.535 | 0.762 |
+| P8 | 400 | 0.390 | 0.637 | 0.713 | 0.516 | 0.707 |
+| P9 | 400 | **0.460** | 0.755 | 0.835 | 0.607 | 0.826 |
+| P10 | 400 | 0.458 | **0.780** | **0.840** | **0.615** | **0.832** |
+
+Thứ tự giống bảng judge: P6 vượt P1 (hit@5 0,725 so với 0,560), P10 và P9 cao nhất (0,840 và 0,835). So với `valid`: P1 0,557 → 0,560, P6 0,716 → 0,725, P10 0,791 → 0,840; `tune` (395 câu) P1 0,663, P6 0,790, P10 0,853. Truy xuất của `test_clean` gần `tune` hơn `valid`; `valid` là tập khó hơn về truy xuất, nhưng điểm trả lời strict của `test_clean` vẫn gần `valid`, nên chênh lệch với `tune` ở judge chưa giải thích hết bằng truy xuất.
+
 ## 3. Chi phí, token, thời gian
 
 ### 3.1 DeepSeek (OpenCode Go)
@@ -165,7 +184,6 @@ Tổng DeepSeek 15 hệ: **1,87 USD** giá niêm yết.
 - Judge chưa đo mức đồng ý với người trên mẫu độc lập.
 - Sai số chuẩn trên 400 câu khoảng 0,024; không kết luận từ chênh lệch dưới 0,03 nếu z < 2.
 - Thời gian, token chạy song song, không phải độ trễ chính thức; chưa có pha đo thời gian trên máy rảnh.
-- Chưa tính `hit@5` theo luật cho `test_clean` (giữ ở `valid`).
 
 ## 6. Dấu vết
 
