@@ -1,5 +1,25 @@
 # Quy hoạch dữ liệu (file tham chiếu duy nhất), cập nhật 2026-11-29
 
+## 0. Dữ liệu không nằm trong git: tải từ Hugging Face
+
+Từ commit `d163fc9` (2026-11-29) thư mục `dataset/` **bị ignore và không còn được git theo dõi** (lịch sử cũ vẫn giữ bản đã đẩy trước đó). Clone repo từ GitHub chỉ có mã, doc và cấu hình; muốn chạy lại hoặc đọc kết quả phải tải dữ liệu về đúng chỗ:
+
+| Bộ | Quyền | Nội dung | Đặt vào |
+|---|---|---|---|
+| `<tài khoản>/tam-bench` (**dự kiến**) | công khai sau khi kiểm giấy phép Wikipedia/TimeQA | dữ liệu đã quy hoạch: câu hỏi Cơ chế 1, 2, 3 và gold, chunk nguồn, nhãn thời gian chunk, gold timeline, graph, bản quá khứ giả lập, văn bản gốc `full_dataset` | `dataset/` (cả `organized/`, `eval/`, `full_dataset/`) |
+| `<tài khoản>/tam-runs` (**dự kiến**, private) | private cho tới khi nộp | kết quả từng câu, dấu vết agent, `llm_calls`, judge thô, cấu hình và bản chụp prompt của các lượt chuẩn | `dataset/organized/results/` (kết quả) và `runs/` (dấu vết, ngoài git) |
+
+Tải bằng `huggingface_hub`:
+```
+pip install huggingface_hub
+huggingface-cli login            # chỉ bộ private
+huggingface-cli download <tài khoản>/tam-bench --repo-type dataset --local-dir dataset
+huggingface-cli download <tài khoản>/tam-runs  --repo-type dataset --local-dir runs
+```
+**Trạng thái:** hai bộ này **chưa được đăng** (chưa có tên và đường dẫn thật). Cho tới khi đăng, dữ liệu chỉ có trên máy tác giả (`dataset/`, `output/`, `local/`) và trong lịch sử git cũ. Cập nhật tên thật vào mục này khi đăng.
+
+Dữ liệu cần dựng lại từ nguồn khác (không nằm trong hai bộ): cache LLM (`data/llm_cache`), model embedding và reranker (`data/model`, tải bằng `local/scripts/dl_rerankers.py` và fastembed), Qdrant (nạp từ `source/<tập>/chunks` + `vector/` bằng `scripts/ingest.py`), Neo4j (nạp từ `graph/<tập>/nodes`).
+
 Thay cho bản đồ cũ `11_DATA_MAP.md` (giữ làm lịch sử, ghi hiện trạng 2026-11-18). Tra ở đây trước: dữ liệu nào nằm đâu, cái nào là **bản chuẩn**, cái nào là đợt cũ.
 
 ## 1. Quy tắc "bản chuẩn"
@@ -9,7 +29,7 @@ Thay cho bản đồ cũ `11_DATA_MAP.md` (giữ làm lịch sử, ghi hiện tr
 - **Cấu hình truy xuất thật** không đọc được từ `config.resolved.yaml` (không ghi cờ dòng lệnh); đã đối chiếu với lệnh gọi trong `local/scripts/run_{rest2,valid,test}.py` và `pm_retrieval.py`: mọi hệ `range` + `end`, top-5 (P1 là dense, không dùng thời gian).
 - Không xóa `output/`; đợt cũ giữ nguyên chỗ (người dùng chốt 2026-11-29: không chuyển archive; copy quá lớn, nhiều doc và script trỏ đường dẫn cũ), chỉ được **đánh dấu** ở mục 3.
 
-## 2. Bản chuẩn nằm đâu (`dataset/organized/`, tracked)
+## 2. Bản chuẩn nằm đâu (`dataset/organized/`; không còn trong git, xem mục 0)
 
 | Loại | Vị trí | Ghi chú |
 |---|---|---|

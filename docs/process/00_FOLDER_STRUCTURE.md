@@ -1,6 +1,6 @@
 # Cấu trúc thư mục hiện tại
 
-Ảnh chụp những gì **đã có trong repo** (không phải cấu trúc đích). Cấu trúc đích và kế hoạch: [`../planning/01_TEMPORAL_RETRIEVAL_IMPLEMENTATION.md`](../planning/01_TEMPORAL_RETRIEVAL_IMPLEMENTATION.md) mục 3. Cập nhật file này mỗi khi thêm module mới. Cập nhật lần cuối: 2026-10-09.
+Ảnh chụp những gì **đã có trong repo** (không phải cấu trúc đích). Cấu trúc đích và kế hoạch: [`../planning/01_TEMPORAL_RETRIEVAL_IMPLEMENTATION.md`](../planning/01_TEMPORAL_RETRIEVAL_IMPLEMENTATION.md) mục 3. Cập nhật file này mỗi khi thêm module mới. Cập nhật lần cuối: 2026-11-29 (xem mục "Bản cập nhật 2026-11-29" ở cuối; cây ở giữa là ảnh chụp 2026-10-09).
 
 ```
 time-aware-agentic-memory/
@@ -118,3 +118,22 @@ Khác: `src/tam/llm/metrics.py` thêm `stream_collect`; `src/tam/llm/providers/o
 
 Quy tắc phụ thuộc giữ như `00_OVERALL_PLAN.md` mục 3: `retrieval/*` vẫn thuần Python; `tools/` bọc `retrieval/` và `stores/` (B) hoặc kho text (A), không import langchain; chỉ `agents/loop.py` dùng `langchain_core` (tin nhắn, `bind_tools`).
 
+
+## Bản cập nhật 2026-11-29 (hiện trạng mã nguồn)
+
+Các phần "Chưa có (theo kế hoạch)" ở trên đã có hết. Mô-đun hiện có dưới `src/tam/`:
+
+| Thư mục | Nội dung |
+|---|---|
+| `config/`, `schemas/`, `embedding/`, `llm/` | như cây trên; `llm/prompts/` có `<vai trò>_<cơ chế>.md` (`ingest`, `profiler`, `answer`, `agent`, `judge_m1`, `pair_m2`, `update_m3`), bản cũ ở `archive/` (`answer_m1_v1..v6`, `agent_m1_v1..v6`, `judge_m1_v1..v6`) |
+| `query/` | `profiler.py`, `range_profiler.py`, `time_range.py` (Query Profiler, khoảng thời gian) |
+| `ingestion/` | `chunking.py`, `time_extraction.py`, `infer_time.py`, `pipeline.py`, `loaders/timeqa.py`, `events/{nodes,post}.py` (mốc, gộp cặp, nút graph) |
+| `retrieval/` | `temporal/` (Cơ chế 1), `timeline/` (Cơ chế 2: `track`, `window`, `retriever`), `baseline.py` |
+| `stores/` | `vector/` (Qdrant), `graph/neo4j_store.py` |
+| `generation/` | `answerer.py`, `scoring.py` (EM, F1, contains) |
+| `evaluation/` | `subset.py`, `splits.py`, `retrieval_eval.py`, `answer_match.py`, `funnel.py`, `metrics_temporal.py`, `metrics_timeline.py`, `timeline_gold.py`, `profiler_report.py`, `ingestion_report.py` |
+| `tools/`, `agents/` | công cụ A/B (`text_corpus`, `text_tools`, `vector_tools`, `graph_tools`) và `agents/loop.py` |
+
+`scripts/` có khoảng 50 script: ingest/profile (`ingest.py`, `profile_eval.py`), truy xuất và trả lời (`evaluate.py`, `generate_answers.py`, `run_agent_search.py`), chấm (`judge_answers.py`, `score_agent_runs.py`), sinh câu hỏi và bản quá khứ (`make_*`, `m3_*`, `validate_past_questions.py`), xuất dữ liệu (`organize_data.py`, `organize_results.py`), `v9_eval/`. Script tổng hợp riêng của các đợt đo 15 hệ nằm ở `local/scripts/` (gitignore: `run_{rest2,valid,test}.py`, `final_{table,595,valid,test}.py`). Có 28 file test dưới `tests/`.
+
+Dữ liệu và kết quả: xem [`12_DATA_LAYOUT.md`](12_DATA_LAYOUT.md).
