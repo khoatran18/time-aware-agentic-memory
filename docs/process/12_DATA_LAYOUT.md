@@ -1,0 +1,48 @@
+# Quy hoạch dữ liệu (file tham chiếu duy nhất), cập nhật 2026-11-29
+
+Thay cho bản đồ cũ `11_DATA_MAP.md` (giữ làm lịch sử, ghi hiện trạng 2026-11-18). Tra ở đây trước: dữ liệu nào nằm đâu, cái nào là **bản chuẩn**, cái nào là đợt cũ.
+
+## 1. Quy tắc "bản chuẩn"
+
+- **Kết quả Cơ chế 1 chuẩn = kết quả của prompt cuối `m1_v4`** (top-5, `time_mode=range`, `decay_from=end`, judge `judge_m1`, GLM-5.3). Các phiên bản prompt/tham số khác (`m1_v1..v6`, các lượt tune, thử Z.ai, thử judge) là đợt cũ, không dùng để báo cáo.
+- `scripts/organize_results.py` xuất bản chuẩn và **kiểm trường `prompt` của từng thư mục chạy** (`metrics.json` / `run_meta.json`); `manifest.json` ghi thư mục nào đã dùng. Đợt này cả 3 tập × 15 hệ đều `m1_v4` (0 thư mục khác prompt). `answer_m1.md`, `agent_m1.md` hiện tại giống `archive/*_m1_v4.md`; judge dùng `judge_m1.md` hiện tại (sửa 2026-11-26 00:21, trước mọi lần chấm của `tune` 595, `valid`, `test_clean`).
+- **Cấu hình truy xuất thật** không đọc được từ `config.resolved.yaml` (không ghi cờ dòng lệnh); đã đối chiếu với lệnh gọi trong `local/scripts/run_{rest2,valid,test}.py` và `pm_retrieval.py`: mọi hệ `range` + `end`, top-5 (P1 là dense, không dùng thời gian).
+- Không xóa `output/`; đợt cũ giữ nguyên chỗ (người dùng chốt 2026-11-29: không chuyển archive; copy quá lớn, nhiều doc và script trỏ đường dẫn cũ), chỉ được **đánh dấu** ở mục 3.
+
+## 2. Bản chuẩn nằm đâu (`dataset/organized/`, tracked)
+
+| Loại | Vị trí | Ghi chú |
+|---|---|---|
+| Trang theo tập | `pages_{tune,valid,test_clean}.txt` | 203 / 167 / 186 trang |
+| Văn bản gốc, chunk (đầu vào ingest) | `source/<tập>/{text,chunks}/` | |
+| Nhãn thời gian chunk (kết quả LLM profile/ingest cho vector) | `vector/<tập>/chunks.jsonl` | payload Qdrant, không có vector; 5.995 / 5.063 / 5.682 chunk |
+| Gold timeline | `timeline_gold/<tập>/` | |
+| Graph (mốc ingest 10b, verdict, nút sau gộp) | `graph/<tập>/{ingest_10b,verdicts,nodes}/` | nạp vào Neo4j từ `nodes` |
+| Câu hỏi Cơ chế 1 | `questions/mech1/<tập>/` | tập đầy đủ `*_subset.json` (595 / 399 / 400) + các phần đã dùng khi chạy: `valid/part1..4`, `test_clean/part1..4`, `tune/{tune100,tune100c,rest_part1..4}`; `_real/`, `_probe/` là bộ phụ |
+| Câu hỏi Cơ chế 2 (timeline, v9) | `questions/mech2/` | |
+| Câu hỏi Cơ chế 3 + bản quá khứ giả lập | `questions/mech3/`, `past/`, `m3_state*` | |
+| **Kết quả đo Cơ chế 1** (15 hệ × 3 tập, từng câu) | `results/<tập>/<hệ>.jsonl`, `manifest.json`, `summary.md` | mới, xem `results/README.md` |
+| **Kiểm judge bằng đọc tay** (100 câu) | `results/judge_check/` | `check100.md` để người chấm; `opencode_vs_surplus_10/` |
+
+Đã đối chiếu tự động: EM, strict, lenient của cả 45 ô (15 hệ × 3 tập) khớp bảng ở `docs/eval/14`, `15`, `16`; các phần câu hỏi (`part*`, `tune100*`, `rest_part*`) ghép lại đúng bằng tập đầy đủ, không trùng.
+
+## 3. Đợt cũ / thử nghiệm: để nguyên chỗ, không dùng cho báo cáo
+
+| Cái gì | Ở đâu | Lý do để nguyên |
+|---|---|---|
+| Mọi lượt chạy `output/<ngày_giờ>/` (~5.800 thư mục, 17 GB), kể cả lượt thử, dừng dở | `output/` | doc 14, 15, 16 trỏ tên thư mục; bản chuẩn liệt ở `results/<tập>/manifest.json` |
+| Cache LLM: lượt tune prompt (`ds_*_m1_v1..v6`, `ds_agent_tune50_*`, `ds_pm_*`...), cache `xjudge_*` | `data/llm_cache/` (243 MB) | khóa cache không gồm tham số, cần cache riêng; giữ để chạy lại trúng cache |
+| Thử nghiệm ingest/graph: 73 thư mục `out_p*` ngoài `out_p10b_ds_{T,VN,TC}` (bản chuẩn của ba tập, đã tracked) | `dataset/eval/timeline_pilot/outline_trial/` | doc 10, pending 02 trỏ tới |
+| Kết quả vòng đầu (EM, replay, rangegrid, probe...) | `dataset/eval/results_*.csv`, `local/results/*.tsv` | doc 04, 05, 07, 09, 12 trỏ tới |
+| Log từng lượt chạy | `local/logs/` (796 MB) | trạng thái và log điều phối |
+| Neo4j: `data/neo4j` (chính, cổng 7687), `neo4j_m3` (7688, Cơ chế 3), `neo4j_old` (7689), `neo4j_dr` (7690), `neo4j_wr` | `data/` | `neo4j_wr` không có container và không được doc nào nhắc (không dùng, giữ nguyên chỗ). `docker/neo4j/neo4j_data` (2,2 MB) là mount của `docker-compose.yml`, khác `data/neo4j` đang chạy |
+
+## 4. Tái tạo
+
+- Kết quả: `python scripts/organize_results.py [valid|test_clean|tune]` (ghi đè, không gọi LLM; cần `local/logs/` và `output/` còn nguyên).
+- Gom dữ liệu nguồn/graph/câu hỏi: `python scripts/organize_data.py`.
+- Sao lưu Qdrant, Neo4j, cache: `~/backups_tam/2026-11-25/` (xem `docs/planning/03` mục 9).
+
+## 5. Việc còn mở
+
+- Kết quả Cơ chế 2, 3 (`local/m3`, 346 MB) chưa có thư mục `results/` riêng; kế hoạch Cơ chế 1 ở `docs/planning/03` mục 18 đã trỏ tới doc 14, 15, 16.

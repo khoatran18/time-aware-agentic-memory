@@ -1,5 +1,7 @@
 # Bản đồ dữ liệu (ai nằm ở đâu), cập nhật 2026-11-18
 
+> **Đã thay bằng [`12_DATA_LAYOUT.md`](12_DATA_LAYOUT.md) (2026-11-29)**: quy hoạch hiện hành, thêm `dataset/organized/results/` (kết quả chuẩn 15 hệ). File này giữ làm lịch sử.
+
 Ghi lại vị trí thật của từng loại dữ liệu, trạng thái git, và đề xuất chỗ đúng. Chưa di chuyển file nào (nhiều script còn trỏ đường dẫn cũ).
 
 Ba tập trang: tune 203, valid 167, test_clean 186 (tổng 556). Chia tập: `dataset/eval/real_subset.json` và `data/text_corpus.index.json` (trường `split`); danh sách trang theo tập ở `local/ingest_eval/{tune,valid,test}_pages.txt`.

@@ -1,6 +1,6 @@
 # dataset/organized: bản đồ ngắn
 
-Thư mục gom dữ liệu đã chuẩn hoá. Chi tiết đầy đủ: `docs/process/11_DATA_MAP.md`.
+Thư mục gom dữ liệu đã chuẩn hoá. Quy hoạch hiện hành: `docs/process/12_DATA_LAYOUT.md`; kết quả chuẩn Cơ chế 1: `results/README.md`.
 
 ## Cơ chế 3 (Evolution vs Falsehood, cập nhật lúc nạp)
 
