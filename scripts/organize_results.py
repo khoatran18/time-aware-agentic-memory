@@ -26,19 +26,33 @@ def run_rows(d):
     """Dòng trả lời của một thư mục chạy: {id: dict}."""
     rows = {}
     p = Path(d)
+    tok = {}
+    if (p / "answers.jsonl").exists() and (p / "llm_calls.jsonl").exists():
+        # pipeline: mỗi câu một lần gọi LLM (batch_size 1), query_id = id câu; câu trúng cache cục bộ không có dòng llm_call -> token null
+        for l in open(p / "llm_calls.jsonl"):
+            o = json.loads(l)
+            if o.get("kind") == "llm_call":
+                t = tok.setdefault(o["query_id"], dict(input_tokens=0, output_tokens=0, cached_input_tokens=0, llm_time_s=0.0, attempts=0))
+                t["input_tokens"] += o.get("input_tokens") or 0
+                t["output_tokens"] += o.get("output_tokens") or 0
+                t["cached_input_tokens"] += o.get("cached_input_tokens") or 0
+                t["llm_time_s"] += o.get("e2e_s") or 0.0
+                t["attempts"] += o.get("attempts") or 0
     if (p / "answers.jsonl").exists():
         for l in open(p / "answers.jsonl"):
             r = json.loads(l)
             a = "" if r["refused"] else (r["answer"] or "")
             rows[r["id"]] = dict(id=r["id"], domain=r.get("domain"), question=r["question"], targets=r["targets"], answer=a,
-                                 refused=bool(r["refused"]), context_ids=r.get("context_ids"), cited=r.get("evidence"))
+                                 refused=bool(r["refused"]), context_ids=r.get("context_ids"), cited=r.get("evidence"),
+                                 **(tok.get(r["id"]) or dict(input_tokens=None, output_tokens=None, cached_input_tokens=None, llm_time_s=None, attempts=None)))
     else:
         for l in open(p / "results.jsonl"):
             r = json.loads(l)
             a = answer_line(r["answer"] or "")
             rows[r["idx"]] = dict(id=r["idx"], domain=None, question=r["question"], targets=r["targets"], answer=a,
                                   refused=bool(REFUSAL.search(a)) or not a.strip(), steps=r["steps"], tool_calls=r["tool_calls"],
-                                  input_tokens=r["input_tokens"], output_tokens=r["output_tokens"], wall_s=r["wall_s"])
+                                  input_tokens=r["input_tokens"], output_tokens=r["output_tokens"], cached_input_tokens=r.get("cached_input_tokens"),
+                                  llm_time_s=r.get("llm_time_s"), attempts=r.get("attempts"), wall_s=r["wall_s"])
     return rows
 
 

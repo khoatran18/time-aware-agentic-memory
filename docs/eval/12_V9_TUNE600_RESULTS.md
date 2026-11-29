@@ -67,7 +67,7 @@ Ghi 2026-11-17. Graph tune được ingest lại với thinking tắt (203 trang
 | f | graph + vector (`graph`) | 0,703 | 0,825 | 1.128 (30%) | 35 | 1 | 51 ms | 4,0 s | 0,09 |
 | f′ | `graph_tb` | **0,709** | **0,835** | 1.078 (29%) | 35 | 1 | 52 ms | 3,6 s | 0,09 |
 | f″ | `graph_tt` | 0,630 | 0,773 | 752 (32%) | 31 | 1 | 50 ms | 3,7 s | 0,06 |
-| i | agent B + graph | **0,860** | **0,940** | 7.627 (61%) | 247 | 2,50 | 90 ms | 9,7 s | 0,38 |
+| i | agent B + graph | **0,864** | **0,945** | 7.627 (61%) | 247 | 2,50 | 90 ms | 9,7 s | 0,38 |
 
 Theo loại, exact: i — `first_last_next` 0,89, `list` 0,81, `order_gap` 0,98, `summary` 0,66. d/f/f′/f″ — `list` 0,53/0,60/0,58/0,53; `summary` 0,40/0,51/0,52/0,48; `first_last_next` 0,71/0,70/0,74/0,75; `order_gap` 0,94/0,92/0,93/0,70.
 
@@ -138,7 +138,7 @@ Theo loại, exact (a / b / d / f / f′ / f″ / g / h / i): `list` 0,635 / 0,6
 | f″ | 0,630 | 0,644 | 0,619 | −2,5 |
 | g | 0,782 | 0,829 | 0,804 | −2,5 |
 | h | 0,820 | 0,883 | 0,869 | −1,4 |
-| i | 0,860 | 0,886 | 0,897 | +1,1 |
+| i | 0,864 | 0,886 | 0,897 | +1,1 |
 
 (tune: a, b, g, h trên 600 câu ở mục 2; d, f, f′, f″, i trên 600 câu chung ở mục 4. d, f, f′, f″, i trên tune dùng giá trị đo lại sau khi ingest lại graph.)
 

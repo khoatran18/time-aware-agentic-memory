@@ -42,6 +42,7 @@ Thay cho bản đồ cũ `11_DATA_MAP.md` (giữ làm lịch sử, ghi hiện tr
 | Câu hỏi Cơ chế 2 (timeline, v9) | `questions/mech2/` | |
 | Câu hỏi Cơ chế 3 + bản quá khứ giả lập | `questions/mech3/`, `past/`, `m3_state*` | |
 | **Kết quả đo Cơ chế 1** (15 hệ × 3 tập, từng câu) | `results/<tập>/<hệ>.jsonl`, `manifest.json`, `summary.md` | mới, xem `results/README.md` |
+| **Kết quả đo Cơ chế 2, 3** (từng câu) | `results/mech2/<tập>/<hệ>.jsonl`, `results/mech3/<tập>/<bước>.jsonl` | `scripts/organize_results_m23.py`; mô tả ở `results/README.md` |
 | **Kiểm judge bằng đọc tay** (100 câu) | `results/judge_check/` | `check100.md` để người chấm; `opencode_vs_surplus_10/` |
 
 Đã đối chiếu tự động: EM, strict, lenient của cả 45 ô (15 hệ × 3 tập) khớp bảng ở `docs/eval/14`, `15`, `16`; các phần câu hỏi (`part*`, `tune100*`, `rest_part*`) ghép lại đúng bằng tập đầy đủ, không trùng.
@@ -65,5 +66,6 @@ Thay cho bản đồ cũ `11_DATA_MAP.md` (giữ làm lịch sử, ghi hiện tr
 
 ## 5. Việc còn mở
 
-- **Dấu vết lượt chạy (`runs/`, ngoài git, bộ `tam-runs`):** đã gom cả ba cơ chế (~160 MB nén): Cơ chế 1 `scripts/organize_runs.py` (49 MB: profile, ingest, đáp án, truy xuất, dấu vết agent, `llm_calls`, judge thô, prompt và script chụp), Cơ chế 2 và 3 `scripts/organize_runs_m23.py` (41 MB và 70 MB). Mục lục và danh sách lượt chuẩn: `runs/README.md`. Quy ước: chỉ **ghi lại dữ liệu đã sinh**, không đồng bộ model giữa các lượt (bản quá khứ giả lập của Cơ chế 3 do `hy4-flash-free` sinh). Đã quét khóa API và tên cá nhân: không có. Chưa có kết quả chấm điểm từng câu của Cơ chế 2, 3 ở dạng `dataset/organized/results/` (số tổng hợp ở `docs/eval/12` và `docs/decisions/16`).
-- Kết quả chấm từng câu của Cơ chế 2, 3 chưa xuất ra `results/` (chỉ có dấu vết thô ở `runs/`); kế hoạch Cơ chế 1 ở `docs/planning/03` mục 18 đã trỏ tới doc 14, 15, 16.
+- **Dấu vết lượt chạy (`runs/`, ngoài git, bộ `tam-runs`):** đã gom cả ba cơ chế (~160 MB nén): Cơ chế 1 `scripts/organize_runs.py` (49 MB: profile, ingest, đáp án, truy xuất, dấu vết agent, `llm_calls`, judge thô, prompt và script chụp), Cơ chế 2 và 3 `scripts/organize_runs_m23.py` (41 MB và 70 MB). Mục lục và danh sách lượt chuẩn: `runs/README.md`. Quy ước: chỉ **ghi lại dữ liệu đã sinh**, không đồng bộ model giữa các lượt (bản quá khứ giả lập của Cơ chế 3 do `hy4-flash-free` sinh). Đã quét khóa API và tên cá nhân: không có. Kết quả chấm từng câu của Cơ chế 2, 3: xem dưới.
+- **Kết quả chấm từng câu Cơ chế 2, 3** (`scripts/organize_results_m23.py` → `dataset/organized/results/mech2`, `mech3`): đã xuất, không gọi LLM; mọi ô khớp `local/m3/final_mech3.py` và `docs/eval/12`. Mô tả cột ở `results/README.md`.
+- **Token vào / cache / ra từng câu** đã nằm trong `results/` của cả ba cơ chế (Cơ chế 1: `scripts/organize_results.py`, ghép từ `llm_calls`; tổng `valid`, `test_clean` khớp doc 15, 16). Chỗ trống: pipeline `tune` 1.069 dòng `null` (trúng cache cục bộ), judge không có token theo câu.
