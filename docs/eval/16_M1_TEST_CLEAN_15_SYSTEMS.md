@@ -120,6 +120,18 @@ Chỉ số của `metrics.json` mỗi lần truy xuất, gộp 4 phần theo s�
 
 Thứ tự giống bảng judge: P6 vượt P1 (hit@5 0,725 so với 0,560), P10 và P9 cao nhất (0,840 và 0,835). So với `valid`: P1 0,557 → 0,560, P6 0,716 → 0,725, P10 0,791 → 0,840; `tune` (395 câu) P1 0,663, P6 0,790, P10 0,853. Truy xuất của `test_clean` gần `tune` hơn `valid`; `valid` là tập khó hơn về truy xuất, nhưng điểm trả lời strict của `test_clean` vẫn gần `valid`, nên chênh lệch với `tune` ở judge chưa giải thích hết bằng truy xuất.
 
+### 2.5 Kiểm judge bằng đọc tay (100 câu)
+
+Mẫu 100 câu: 50 câu P10 ngẫu nhiên và 50 câu agent (A1–A5, mỗi hệ 10 câu, chọn phân tầng theo nhãn GLM), nửa `valid`, nửa `test_clean`. Mẫu phủ 8/8 domain, 32 quan hệ, câu GLM chấm đúng (51), sai (26), từ chối (20), một phần (3), 10 câu gold nhiều đáp án, 26 câu có `label_issue` khác `none`, 14 câu gold không nằm trong passage. Claude đọc câu hỏi, gold, passage đúng như GLM nhận và đáp án, chưa xem nhãn GLM, theo luật `judge_m1`; nhãn không sửa sau khi xem nhãn GLM.
+
+| | P10 (50) | Agent (50) | Gộp (100) | Wilson 95% |
+|---|---|---|---|---|
+| `matches_gold` (strict) khớp | 50 | 50 | **100/100** | 96–100% |
+| `verdict` khớp | 48 | 41 | **89/100** | 81–94% |
+| `refusal_quality` khớp (20 câu từ chối) | 10/10 | 6/10 | 16/20 | – |
+
+Strict khớp mọi câu. 11 câu lệch `verdict` hầu hết là câu mơ hồ về thời điểm ("after X", cửa sổ chứa hai đáp án), nhãn gold lỗi, hoặc gold nhiều đáp án (hai câu GLM chấm `partial` trái luật 9, chỉ ảnh hưởng lenient). Claude lỏng hơn GLM ở 5 câu, GLM lỏng hơn Claude ở 2 câu, một câu Claude không nhất quán với luật 6, một câu khác nhau giữa `partial` và `wrong`. Mẫu agent phân tầng nên nhiều câu khó hơn thật, tỷ lệ khớp của nhóm agent là cận dưới cho câu khó. Mỗi agent chỉ 10 câu nên không so từng agent. Người đọc là mô hình ngôn ngữ, chưa thay được phép kiểm bởi người; bảng từng câu, cột "Người" để điền, passage đầy đủ: `local/results/human_check/check100.md`, `blind.md`, `blind_agent.md`.
+
 ## 3. Chi phí, token, thời gian
 
 ### 3.1 DeepSeek (OpenCode Go)
@@ -181,7 +193,7 @@ Tổng DeepSeek 15 hệ: **1,87 USD** giá niêm yết.
 
 - `test_clean` chỉ chạy một lần; không đo nhiễu giữa các lần chạy LLM (quy tắc dự án).
 - Judge của `valid` và `test_clean` (Surplus) khác judge của `tune` (OpenCode); độ lệch chưa đo trên mẫu lớn. So điểm judge giữa `tune` với hai tập kia chỉ ở mức xu hướng; EM không phụ thuộc judge.
-- Judge chưa đo mức đồng ý với người trên mẫu độc lập.
+- Mức đồng ý của judge với người mới đo bằng đọc tay của Claude trên 100 câu (50 P10, 50 agent; mục 2.5); chưa có người kiểm lại, chưa có hai người đọc độc lập.
 - Sai số chuẩn trên 400 câu khoảng 0,024; không kết luận từ chênh lệch dưới 0,03 nếu z < 2.
 - Thời gian, token chạy song song, không phải độ trễ chính thức; chưa có pha đo thời gian trên máy rảnh.
 
