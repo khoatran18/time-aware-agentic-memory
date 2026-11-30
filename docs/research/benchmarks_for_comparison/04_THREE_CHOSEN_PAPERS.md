@@ -1,0 +1,387 @@
+# Ba bài chọn để so sánh (mỗi cơ chế một bài), giải thích dễ hiểu
+
+> Ghi 2026-11-30. Tổng hợp từ các ghi chú trong thư mục này (`temporal_retrieval/02`, `timeline_summarization/01`, `conflict_resolution/01`, `conflict_resolution/02`, `02_REPRODUCIBLE_METHODS.md`, `03_EVALUATION_PLAN_BY_MECHANISM.md`) và `docs/decisions/11`. **Các số của bài lấy từ ghi chú viết từ bản HTML, chưa đối chiếu PDF.** Ví dụ có ghi "tự dựng" là minh họa, không phải dữ liệu thật. Chưa tải dữ liệu mới nào, chưa chạy gì.
+
+## 0. Chọn gì, vì sao hai, vì sao một
+
+| Cơ chế | Hai ứng viên | Bài chọn làm trước | Vì sao chọn bài đó |
+|---|---|---|---|
+| **1. Temporal Retrieval** | **MRAG** (bộ TempRAGEval) và **TA-RAG** (chạy trên bộ của mình) | **MRAG** | Dữ liệu đã tải (`local/external/temprageval/test.csv`, 470 KB), có gold evidence, và cách làm **ngược** với mình (chấm điểm thời gian mềm, mình lọc cứng) nên so ra được điều mới |
+| **2. Timeline Summarization** | **TG-RAG** (bộ ECT-QA) và **DyG-RAG** (bộ TimeQA) | **TG-RAG** | ECT-QA có kho văn bản kèm sẵn và nhỏ (khoảng 10 MB), đáp án dạng văn bản, câu liệt kê qua nhiều mốc. DyG-RAG chưa xác nhận được bộ con dùng trong bài |
+| **3. Conflict Resolution** | **MemoryAgentBench / FactConsolidation** và **LongMemEval** (phần `knowledge-update`) | **FactConsolidation** | Nhỏ (100 + 100 câu), giấy phép MIT, có bảng baseline 10 hệ thống, chấm tự động không cần LLM judge |
+
+**Vì sao mỗi cơ chế liệt kê hai.** (1) Một bài **gần nhất** với mình (cho thấy mình khác ở đâu) và một bài **ngược** với mình (cho thấy lựa chọn thiết kế của mình có đáng không). (2) Dự phòng: nếu một bài không cài lại đủ logic hoặc dữ liệu không dùng được thì còn bài kia. (3) `03_EVALUATION_PLAN_BY_MECHANISM.md` mục 4.2 cũng xếp hạng và chọn hai bài mỗi cơ chế theo bốn tiêu chí: đúng cơ chế, chạy được trên dữ liệu của mình, rẻ, cho kết luận có ý nghĩa.
+
+**Vì sao chỉ làm một trước.** Mỗi bài phải cài lại đủ logic theo mã chính thức (không rút gọn), tốn công và lời gọi LLM. Làm một bài mỗi cơ chế trước, bài thứ hai chỉ làm khi còn quota. Cặp hai bài ở cột thứ hai của `03` mục 4.2 hơi khác (Cơ chế 3 ở đó là LongMemEval + VersionRAG); trong file này mình thay VersionRAG bằng FactConsolidation vì bộ này đã kiểm tải được và nhỏ hơn.
+
+**Nguyên tắc so sánh** (đã chốt ở `03` mục 0): không chép số của bài sang đặt cạnh số của mình (khác LLM, khác kho, khác cách chấm). Phải **cài lại phương pháp của họ trên cùng dữ liệu, cùng LLM** rồi so khoảng cách giữa các hệ.
+
+---
+
+## 1. Cơ chế 1: MRAG và bộ TempRAGEval
+
+### 1.1. Bộ dữ liệu có gì
+
+- **TempRAGEval** là bộ câu hỏi thời gian do nhóm MRAG dựng từ phần **test** của hai bộ có sẵn:
+  - **TimeQA** (Wikipedia, câu hỏi dạng "ai/cái gì ở thời điểm X"): đây là bộ mình **đang dùng** (`real`: tune 595 / valid 399 / test_clean 400).
+  - **SituatedQA**: bộ câu hỏi lấy từ Natural Questions của Google, đáp án phụ thuộc thời gian hoặc nơi chốn (ví dụ "who is the prime minister of australia?" kèm `date: 2012` → Julia Gillard). Bộ này **chỉ có câu hỏi và đáp án, không có văn bản đi kèm**, nên muốn dùng phải tự có cả Wikipedia. Mình **bỏ nửa này** vì chỉ 4/500 hàng có câu gold nằm trong trang của mình (`decisions/11` mục 1.4).
+- **Kho văn bản của họ:** Wikipedia dump tháng 12/2021, **33,1 triệu chunk**, không có nhãn thời gian.
+- **Câu hỏi:** 1.000 câu = TimeQA 500 (123 câu gốc + 377 câu biến thể) + SituatedQA 500 (120 + 380). Biến thể = người viết lại câu, đổi cách nêu thời gian, **đáp án giữ nguyên**. Mỗi câu có 1–2 câu văn gold evidence (không có id chunk).
+- **File thật** đã tải: 1.244 hàng (TimeQA 624 + SituatedQA 620); 244 hàng `time_relation` rỗng là câu gốc chưa biến đổi; 12 cột: `id`, `original_dataset`, `original_id`, `original_question`, `original_answer`, `key_time`, `question`, `exact_time`, `time_relation`, `answer`, `gold_evidence_1`, `gold_evidence_2`.
+
+**Ví dụ thật** (từ `test.csv`): cùng một sự kiện, ba cách nêu thời gian.
+
+| Câu gốc | Biến thể `in` | Biến thể `between` |
+|---|---|---|
+| Who owned the Newton D. Baker House in Washington DC **in Dec 1986**? | …**in 1976**? | …**between 1980 and 1990**? |
+| → Yolande Bebeze Fox | → Yolande Bebeze Fox | → Yolande Bebeze Fox |
+
+Gold evidence (chung): *"In 1976, Yolande Bebeze Fox, the former Miss America 1951, bought the home from Straight…"*
+
+Ví dụ loại `before`: *Who was the chief executive officer of Open Knowledge Foundation before April 2017?* → Pavel Richter; gold: *"Pavel Richter took on the role of CEO of Open Knowledge Foundation…"*
+
+### 1.2. Bao nhiêu câu, bài test trên bộ nào, có chia train/test không
+
+- Bài **dùng cả 1.000 câu để đo**; đây chính là **phần test** của TimeQA và SituatedQA gốc. Không có tập huấn luyện nào trong bài này, vì MRAG **không huấn luyện** (xem 1.6).
+- Ghi chú chưa nói rõ số công bố nào tính trên cả 1.000 câu hay trên từng nửa 500 câu.
+- **Mình dùng:** nửa TimeQA, bỏ câu `as of` / `by` / `around` / `from X` đứng một mình và câu có `first/last/earliest/latest`: còn **260 câu, 121 câu gốc, 117 trang**; dùng lại `dataset/full_dataset/pages.jsonl`. Phân bố: in 100, between 67, from…to 40, on 29, before 10, since 7, after 6, until 1.
+
+### 1.3. Bài có nói kết quả không
+
+Có (do tác giả tự báo cáo). Truy xuất, TimeQA, trên kho 33,1M:
+
+| Phương pháp | AR@5 | ER@5 |
+|---|---:|---:|
+| Contriever | 49,9 | 28,7 |
+| Contriever + reranker Gemma | 82,5 | 66,6 |
+| **MRAG (tóm tắt top-5)** | **90,0** | **74,3** |
+
+AR@k = có đáp án gold trong top-k; ER@k = có đoạn gold evidence trong top-k. QA (EM/F1 trên TimeQA, Llama3.1-8B, đọc 5 đoạn): RAG thường 44,0/52,8; MRAG 54,2/65,6.
+
+### 1.4. Cơ chế của họ khác mình thế nào
+
+```
+MRAG: chấm điểm thời gian MỀM                 Mình: LỌC CỨNG rồi mới xếp hạng
+------------------------------------------   -----------------------------------------
+1. LLM tách câu hỏi: nội dung | ràng buộc TG  1. Query Profiler (LLM): T_req, bound
+2. Contriever lấy 1.000 đoạn / 33,1M          2. Hybrid dense + BM25
+3. Lọc từ khóa còn 100                        3. Loại chunk có start_time > T_req   <- chặn tương lai
+4. Reranker đổi thứ tự (không bỏ đoạn nào)    4. Trong khoảng: Temporal_Score = 1.0
+5. LLM viết 1 câu tóm tắt cho 5 đoạn đầu         ngoài khoảng: exp(-λ·Δnăm)
+6. Điểm câu = ngữ nghĩa × hệ số thời gian     5. Final = W1·Semantic + W2·Temporal
+   (hệ số 0,5..1 theo năm; không có năm = 0,5)
+=> chunk của tương lai vẫn có thể lọt top-k   => chunk của tương lai không lọt (theo thiết kế)
+```
+
+Điểm khác cốt lõi: MRAG **nhân điểm** theo thời gian (đoạn sai thời điểm chỉ bị trừ điểm), mình **loại hẳn** đoạn bắt đầu sau mốc hỏi. Mình có thể đo thêm `leakage_rate` (tỉ lệ chunk của tương lai lọt vào kết quả), MRAG thì không có chỉ số này.
+
+### 1.5. Dữ liệu của họ chứng minh cơ chế thế nào
+
+- Cùng đáp án, nhưng **cách nêu thời gian bị đổi** (in / between / before…), nên hệ phải hiểu phần ràng buộc thời gian mới lấy đúng chứng cứ.
+- Gold evidence là đúng câu văn đúng với mốc đó, nên đo được **ER@k** (lấy đúng bằng chứng, không chỉ khớp chuỗi đáp án).
+- **Chưa đủ:** không có chunk "đúng chủ đề nhưng sai thời điểm" được đánh dấu, nên không đo rò rỉ tương lai; gold chọn từ top-20 của chính Contriever + Gemma, có thể thiên về họ retriever này (khoảng 12,7% bổ sung tay).
+
+### 1.6. Hỏi đáp thêm
+
+**"Mình đang dùng TimeQA à?"** Có. `real` là TimeQA; TempRAGEval lấy phần test của TimeQA cho nửa đầu, nên nửa TimeQA chồng với trang mình đã có.
+
+**33,1 triệu chunk thì load sao?** Không load. Họ dựng sẵn chỉ mục (vector tính một lần, tìm gần nhất khi hỏi) và cần nhiều GPU (4×L40S). Mình **thu hẹp kho** về đúng các trang của 260 câu (117 trang, dùng lại `pages.jsonl`). Hệ quả: nhiệm vụ dễ hơn nhiều (ít nhiễu hơn), nên **số tuyệt đối của mình sẽ cao giả tạo so với bảng của họ**; chỉ so công bằng khi chạy cả baseline của họ (BM25, Contriever, reranker, MRAG) trên cùng kho nhỏ đó.
+
+**Hiện tại của mình là bao nhiêu?** 556 trang (203 tune + 167 valid + 186 test_clean), khoảng **16.740 chunk** (5.995 / 5.063 / 5.682), 1.394 câu hỏi (595 / 399 / 400). Gấp khoảng 2.000 lần nhỏ hơn kho của họ.
+
+**MRAG "không huấn luyện" là sao, đầu ra là top-chunk thì không cần LLM à?** Không phải vậy. "Không huấn luyện" (training-free) nghĩa là **không tinh chỉnh (fine-tune) trọng số mô hình nào**: Contriever, reranker Gemma, Llama3.1 đều dùng nguyên bản có sẵn. MRAG **có dùng LLM**: tách câu hỏi thành nội dung và ràng buộc thời gian, rút từ khóa, viết câu tóm tắt cho 5 đoạn đầu; sau đó LLM đọc top đoạn để trả lời (EM/F1). Phần "luyện" duy nhất trong bảng là **TIMO** (LLaMA2-13B tinh chỉnh thời gian), dùng làm đối chứng. Hệ của mình cũng không huấn luyện gì.
+
+**Mấy quan hệ in, between, before… hệ của mình có xử lý được không?** Có phần lớn. Prompt Query Profiler v2 (`profiler_m1.md`) xử lý:
+- `in`, `on`, `between X and Y`, `from X to Y` → `bound = exact` (một mốc hoặc `t_start`–`t_end`);
+- `after`, `since`, `following` → `bound = after`;
+- `before`, `until`, `prior to` → `bound = before`;
+- thời gian tương đối ("last week", "now") → đổi sang ngày tuyệt đối từ `T_now`.
+
+**Chưa xử lý:** `as of`, `by`, `around`, `from X` đứng một mình và thứ tự `first/last/earliest/latest` (hệ chưa có trường thứ tự), nên 260 câu đã loại những câu này. Mình **chưa đo riêng kết quả theo từng quan hệ** (chưa có bảng này); đo trên TempRAGEval sẽ cho bảng đó.
+
+---
+
+## 2. Cơ chế 2: TG-RAG và bộ ECT-QA
+
+### 2.1. Bộ dữ liệu có gì
+
+- **Phải, là dữ liệu tài chính.** Nhưng **không phải bài báo**: là **bản ghi lời (transcript) các cuộc gọi báo cáo thu nhập** (earnings call), nơi ban lãnh đạo công ty đại chúng trình bày kết quả kinh doanh theo quý, cào từ Motley Fool. Chỉ giữ phần phát biểu chuẩn bị sẵn (prepared remarks), bỏ phần hỏi đáp với nhà phân tích. Văn phong khuôn mẫu, nhiều con số.
+- **Quy mô:** 480 transcript của 24 công ty thuộc 5 ngành, giai đoạn 2020–2024, khoảng 1,58 triệu token. Dữ liệu thật: `base.jsonl.gz` 7,9 MB + `new.jsonl.gz` 1,9 MB (đã kiểm 2026-11-01).
+- **Chia thành hai phần:** corpus gốc 2020–2023 (384 tài liệu) và phần thêm 2024 (96 tài liệu). Dùng để thử cập nhật tăng dần.
+- **Ví dụ thật** (từ dữ liệu, ghi ở `02_REPRODUCIBLE_METHODS.md`):
+
+  | Trường | Giá trị |
+  |---|---|
+  | Câu hỏi | *What was EOG Resources, Inc.'s free cash flow in each quarter for 2021-Q4, 2022-Q1, and 2022-Q2?* |
+  | Đáp án (văn bản) | `"$2 billion, $2.3 billion, and nearly $1.3 billion."` |
+  | Kiểu | liệt kê, 3 bước suy luận, mỗi quý một bằng chứng lấy từ transcript của đúng quý đó |
+  | Bằng chứng | danh sách `evidence_list` trỏ về các transcript |
+
+  Các ví dụ khác trong bài: *Which quarter saw the highest deferred revenue growth for Autodesk from Q3 2022 to Q3 2023?*; *What was Western Digital's revenue in each quarter from 2023 Q1 to Q3?*; câu trừu tượng: *How did energy companies navigate cost pressures and enhance profitability across 2024?*
+- Chưa có đoạn trích transcript thật trong ghi chú (chưa tải ra xem); chỉ biết định dạng chung.
+
+### 2.2. Bao nhiêu câu, test trên bộ nào, có chia train/test không
+
+- **1.005 câu cụ thể** (`local_base` 656 + `local_new` 349) và **100 câu trừu tượng** (`global_base` 72 + `global_new` 28); tổng 1.105. Bài ghi 1.005 ở chỗ này và 1.105 ở chỗ khác; kiểm file thật thì đều đúng (1.105 là tổng hai nhóm).
+- Phân loại câu cụ thể: một mốc 483, nhiều mốc 321, thời gian tương đối 201; so sánh 282, liệt kê 462, **không có đáp án 261** (hệ đúng phải từ chối).
+- **Không chia train/test**: các hệ đều không huấn luyện, dùng cả bộ để đo. Chạy ba tổ hợp: câu gốc trên corpus gốc; câu gốc trên corpus đã thêm 2024 (kiểm có bị nhiễu không); câu mới (về 2024) trên corpus đã thêm.
+
+### 2.3. Bài có nói kết quả không
+
+Có (tự báo cáo). Câu cụ thể, câu gốc trên corpus gốc, tỉ lệ **Correct**:
+
+| Hệ | Correct | Refusal | Incorrect |
+|---|---:|---:|---:|
+| LLM-GT (đưa thẳng gold evidence, cận trên) | 0,902 | 0,023 | 0,075 |
+| NaiveRAG | 0,385 | 0,325 | 0,290 |
+| HippoRAG2 | 0,410 | 0,345 | 0,245 |
+| GraphRAG | 0,405 | 0,280 | 0,315 |
+| **TG-RAG** | **0,599** | 0,191 | 0,210 |
+
+Câu trừu tượng: TG-RAG thắng GraphRAG / HippoRAG / LightRAG với win rate 0,83 / 0,82 / 0,99. Có thêm bảng chi phí index (token) và kết quả trên corpus đã cập nhật. Bài tự mâu thuẫn ở vài chỗ (0,599 với 0,587; chi phí index của GraphRAG).
+
+### 2.4. "Correct" của họ là gì, ground truth ra sao
+
+- **Ground truth:** mỗi câu có một **đáp án văn bản** (một chuỗi, ví dụ `"$2 billion, $2.3 billion, and nearly $1.3 billion."`) và danh sách bằng chứng; câu `unanswerable` có đáp án là chữ `unanswerable`.
+- **Cách chấm:** một LLM làm judge (**đã xác nhận trong bài, §V-C:** GPT-4o-mini; xem mục 5) **tách đáp án dự đoán thành từng ý (fact)**, so từng ý với đáp án chuẩn rồi gán một trong ba nhãn:
+  - **Correct**: các ý khớp đáp án chuẩn (prompt yêu cầu khớp chính xác trừ khi nghĩa tương đương rõ ràng);
+  - **Refusal**: hệ từ chối ("không đủ thông tin");
+  - **Incorrect**: có đáp án nhưng sai.
+  Ba nhãn cộng lại bằng 1. Có thêm ROUGE-L và token F1 (tính bằng mã, không cần LLM).
+- Chưa rõ trong ghi chú: trả đúng một phần (3 mốc đúng 2) tính thế nào. Cần đọc prompt chấm trong repo trước khi cài.
+- Khác của mình: mình chấm sự kiện theo `exact`, F1 tập hợp, thứ tự (bằng luật), chặt hơn "Correct" của họ. Số Correct của họ **không** so trực tiếp với EM/F1 của mình.
+
+### 2.5. Cơ chế của họ khác mình thế nào
+
+```
+TG-RAG (đồ thị 2 tầng + báo cáo theo nút thời gian)    Mình (timeline v9, Boomerang)
+-----------------------------------------------------   ----------------------------------------
+1. LLM trích (thực thể, quan hệ, mốc) từ mỗi chunk      1. Vector tìm NÚT VÀO (sự kiện liên quan)
+2. Cây thời gian: năm > quý > tháng > tuần > ngày       2. GraphDB đi theo thời gian từ nút vào
+3. LLM viết BÁO CÁO cho MỖI nút thời gian               3. Trả bộ ba gọn (< ~1K token)
+   (5–10 finding, ~800–1.500 token ra mỗi báo cáo)      4. Con trỏ Chunk_ID quay về VectorDB
+4. Truy vấn: Personalized PageRank (damping 0,85,          lấy văn bản gốc khi cần
+   top_k 50) -> đọc báo cáo + chunk                      (không viết báo cáo cho từng nút)
+=> nặng lúc nạp; dữ liệu mới thì viết lại mọi nút tổ tiên  => nhẹ lúc nạp; đồ thị là chỉ mục, không là văn bản
+```
+
+### 2.6. Dữ liệu của họ chứng minh cơ chế thế nào
+
+- Cùng **một chỉ số lặp qua nhiều quý** (free cash flow 2021-Q4, 2022-Q1, 2022-Q2), nên đáp án là cả một chuỗi theo thứ tự thời gian, đúng bản chất "diễn biến".
+- Có **kịch bản cập nhật tăng dần** (thêm 2024 rồi hỏi lại câu cũ lẫn câu mới) và cận trên LLM-GT.
+- **Chưa đủ:** không có gold timeline từng sự kiện; chấm bằng LLM judge theo từng ý, nên không đo trực tiếp độ phủ và thứ tự của chuỗi. Muốn đo như mình thì phải dựng oracle từ `evidence_list`.
+
+### 2.7. Khác dữ liệu của mình
+
+| | ECT-QA | Mình (`timeline_gold`) |
+|---|---|---|
+| Miền | Tài chính (transcript earnings call) | Wikipedia: tiểu sử, đội bóng, chức vụ |
+| Đơn vị thời gian | Quý, năm; lặp đều giữa các công ty | Sự kiện bất quy tắc, năm/tháng/ngày |
+| Câu hỏi | GPT-4o-mini sinh, mức người duyệt chưa rõ | Dựng từ TimeQA, đối chiếu lịch sử sửa đổi |
+| Đáp án | Văn bản, chấm LLM (Correct/Refusal/Incorrect) | Danh sách sự kiện có thứ tự, chấm luật (exact, F1, thứ tự) |
+| Quy mô | 480 tài liệu, 1.105 câu | 556 trang, 1.241 câu (1.019 reliable) |
+| Giấy phép | Chưa rõ (nguồn Motley Fool) | Wikipedia CC BY-SA, TimeQA BSD-3 |
+
+Ý nghĩa: ECT-QA cho biết hệ **có sang miền khác được không**; số của mình trên Wikipedia là bộ chính.
+
+---
+
+## 3. Cơ chế 3: MemoryAgentBench (FactConsolidation) và LongMemEval
+
+### 3.1. MemoryAgentBench và FactConsolidation là gì
+
+**MemoryAgentBench** (arXiv 2507.05257) là bộ đo trí nhớ của agent LLM theo kiểu **nạp dần từng đoạn rồi mới hỏi** (giống nhiều lượt hội thoại). Có bốn năng lực: truy xuất chính xác, học lúc chạy, hiểu tầm dài, và **giải quyết xung đột (Conflict Resolution)**. Phần xung đột là **FactConsolidation**: nhiều fact, **fact đến sau ghi đè fact đến trước**, hỏi lại giá trị mới.
+
+- **Cách dựng:** lấy các cặp chỉnh sửa phản thực (counterfactual) của bộ **MQuAKE**: một fact thật cộng một bản viết lại cố ý mâu thuẫn, đặt sau để mô phỏng một lần cập nhật. Nhiều cặp được nối thành ngữ cảnh dài; **mỗi fact có số thứ tự** (số lớn = mới hơn).
+- **Ngữ cảnh:** 6K / 32K / 64K / 262K token. Trên Hugging Face (`ai-hyz/MemoryAgentBench`, MIT, Parquet, khoảng 76,6 MB cả bộ) split `Conflict_Resolution` có 8 dòng; mỗi dòng có `context` (chuỗi rất dài), `questions`, `answers`, `metadata`. 8 dòng = 2 biến thể (SH/MH) × 4 độ dài, **đã xác nhận** qua 8 file cấu hình YAML của repo (mục 5.3).
+- **Ví dụ thật:** bài không in mẫu fact, nhưng đã xem được dòng 0 của split qua Hugging Face datasets-server: xem mục 5.3 (có ví dụ thật). Minh họa rút gọn **tự dựng** dưới đây chỉ để thấy hình dạng:
+  ```
+  [12]  The head of government of Country R is Person A.
+  ...
+  [847] The head of government of Country R is Person D.     <- số lớn hơn, ghi đè [12]
+  Q: Who is the head of government of Country R?   ->  Person D
+  ```
+
+### 3.2. "1 bước" và "nhiều bước"
+
+- **Một bước (SH, single-hop):** trả lời chỉ cần **một fact** (giá trị hiện tại của một quan hệ), ví dụ "ai là người đứng đầu chính phủ của nước R?".
+- **Nhiều bước (MH, multi-hop):** phải **nối ít nhất hai fact**, và có thể một mắt xích đã bị ghi đè. Ví dụ thật trong dữ liệu (mục 5.3): *"What is the country of citizenship of the spouse of the author of Our Mutual Friend?"* cần 3 mắt xích (tác giả → người phối ngẫu → quốc tịch), và **mỗi mắt xích đều có một fact bị ghi đè**. Câu hỏi lấy từ MQuAKE, vốn là bộ câu hỏi đa bước.
+- Mỗi loại **100 câu**, tổng 200 câu.
+
+### 3.3. Bao nhiêu câu, kết quả, train/test
+
+- 100 + 100 câu. **Không chia train/test**; các hệ chạy cả 200 câu (không huấn luyện). Đo bằng **SubEM** (câu trả lời chứa đáp án chuẩn như một chuỗi con thì được 1 điểm).
+- Kết quả (tự báo cáo): SH: GPT-4o 60,0; BM25 56,0; HippoRAG-v2 54,0; Mem0 18,0. MH: mọi hệ ≤ 6,0 (gần chạm sàn), nên MH khó dùng để xếp hạng. Chưa rõ mỗi số ứng với mức độ dài nào.
+
+### 3.4. Cơ chế của họ khác mình thế nào
+
+```
+FactConsolidation                                   Mình (Evolution ≠ Falsehood)
+------------------------------------------------   --------------------------------------------------
+chỉ có THỨ TỰ số (không có ngày)                    có mốc thời gian
+"fact sau ghi đè fact trước"                        Evolution: đóng end_time (vẫn trả lời câu lịch sử)
+prompt dặn: ưu tiên fact mới                        Falsehood: invalidated_at (lọc cứng, cảnh báo)
+chỉ hỏi giá trị CUỐI                                hỏi cả "tại thời điểm X trước đây"
+không có "sai từ đầu"                               phân biệt tiến hóa với sai từ đầu
+```
+
+### 3.5. Dữ liệu của họ chứng minh cơ chế thế nào
+
+- Có **cả fact cũ lẫn fact mới trong cùng ngữ cảnh**, phân biệt bằng số thứ tự; câu hỏi buộc trả giá trị mới.
+- **Chỉ chạm một nửa cơ chế của mình** (Evolution, giá trị mới nhất). Không có câu hỏi lịch sử, không có Falsehood, không có mốc thời gian thật (muốn dùng phải gán `start_time` giả theo thứ tự, nên các thành phần thời gian của mình hầu như không kích hoạt). Điểm số chủ yếu đo bước phát hiện hai fact cùng (chủ thể, quan hệ).
+
+### 3.6. Chỉnh sửa trong bộ này có "sửa một phần" như Wikipedia không?
+
+**Không.** Đây là điểm khác lớn nhất với dữ liệu của mình:
+- Mỗi fact là **một câu ngắn**; cập nhật = **thay nguyên fact** bằng bản viết lại. Không có chuyện sửa một phần của một đoạn văn dài.
+- **Không có trang (page)**: các fact nối thành một chuỗi dài phẳng rồi được cắt thành chunk 512 token khi nạp, cắt theo độ dài chứ không theo trang hay đoạn như Wikipedia.
+- Dữ liệu của mình: thay đổi thật trên từng trang Wikipedia (S0 → S1), có chỉnh sửa một phần chunk, giữ lại phần không đổi, chia theo trang. Đó là chỗ đo được "98% chunk giữ nguyên sau một lần sửa nhỏ" mà bộ của họ không có.
+- (Điểm này suy từ mô tả trong bài, **chưa xác nhận trên dữ liệu thật** vì chưa tải split `Conflict_Resolution`.)
+
+### 3.7. LongMemEval là gì, vì sao là ứng viên thứ hai
+
+- **LongMemEval** (arXiv 2410.10813, ICLR 2025, MIT): **500 câu** hỏi về **lịch sử chat dài giữa người dùng và trợ lý AI** (không phải Wikipedia). Năm năng lực: trích thông tin, suy luận nhiều phiên, **cập nhật tri thức (`knowledge-update`, khoảng 16% ≈ 80 câu)**, suy luận thời gian (`temporal-reasoning`, khoảng 27%), từ chối. Mỗi câu kèm lịch sử khoảng 115K token (bản S), có `haystack_dates` (ngày mỗi phiên) và `question_date`, đáp án chấm bằng GPT-4o.
+- **Phần `knowledge-update`:** thông tin cá nhân của người dùng đổi theo thời gian (người dùng nói một điều ở phiên trước, đổi ở phiên sau), hỏi giá trị hiện tại. **Có ngày thật của phiên**, nên gần mốc thời gian hơn FactConsolidation.
+- Vì sao chưa chọn làm trước: là **hội thoại**, không phải văn bản dài như Wikipedia; tải nặng hơn (lớn); số câu từng loại chỉ xấp xỉ, phải đếm từ JSON.
+- Vì sao vẫn nên có: đo được cả cập nhật lẫn thời gian, và khung của họ (mở rộng khóa bằng fact, `infer_time_range` suy ra khoảng thời gian rồi lọc) cài được cho cả Cơ chế 1 và 3.
+
+### 3.8. Khác dữ liệu của mình
+
+| | FactConsolidation | Mình (Cơ chế 3) |
+|---|---|---|
+| Bản chất thay đổi | Phản thực tổng hợp (fact thật bị viết lại thành sai) | Thay đổi thật trên Wikipedia (S0 → S1) |
+| Mốc thời gian | Số thứ tự | Có ngày; `end_time`, `invalidated_at` |
+| Đơn vị | Câu đơn, nối thành chuỗi phẳng | Chunk trong từng trang, sửa một phần |
+| Evolution vs Falsehood | Không phân biệt | Có cả hai |
+| Câu hỏi | 100 một bước + 100 nhiều bước, chỉ hỏi giá trị cuối | 147–160 câu mỗi tập, hỏi cả cũ lẫn mới |
+| So với hệ khác | Có bảng sẵn (Mem0, HippoRAG-v2…) | Phải tự chạy baseline (Plain RAG, replace-all, keep-all) |
+| Tri thức tham số | Đảo ngược (fact mới là bịa, LLM dễ trả fact thật cũ) | LLM đã biết nhiều Wikipedia nên freshness có thể cao giả |
+
+Hai nguồn **bổ sung nhau**: FactConsolidation là cổng so với văn liệu (có số công bố); dữ liệu Wikipedia của mình đo được các luận điểm riêng (Evolution ≠ Falsehood, giữ lịch sử, truy vấn lịch sử, chi phí nạp).
+
+---
+
+## 4. Việc kế tiếp (chưa làm, chờ bạn)
+
+| # | Việc | Cần |
+|---|---|---|
+| 1 | Cơ chế 1: cài MRAG theo `02_REPRODUCIBLE_METHODS.md` mục 1.1, chạy trên 260 câu / 117 trang; đo tỉ lệ gold chứa đáp án trước khi báo `hit@k` | Dữ liệu đã có; cần lệnh chạy |
+| 2 | Cơ chế 2: tải repo `hanjiale/Temporal-GraphRAG` (chưa xác nhận còn tải được và đủ dữ liệu), đọc prompt chấm "Correct" | Lệnh tải |
+| 3 | Cơ chế 3: tải split `Conflict_Resolution` của `ai-hyz/MemoryAgentBench` (MIT, công khai) để in ví dụ thật và xem cách tách fact | Lệnh tải |
+| 4 | Kiểm giấy phép trước khi đưa dữ liệu của họ vào `tam-bench`: TempRAGEval (ba nguồn mâu thuẫn), ECT-QA (chưa rõ; nguồn Motley Fool) | Quyết định của bạn |
+
+**Chưa kiểm, đừng trích như sự thật:** xem mục 5.6 (danh sách đã cập nhật sau khi đọc trực tiếp bài và mã).
+
+---
+
+## 5. Đọc trực tiếp bài và mã: bộ nào vừa đủ làm, chấm thế nào, muốn công bằng cần gì
+
+> Ghi 2026-11-30. Phần này **đọc trực tiếp** bản HTML của bài, mã chấm trên GitHub và dữ liệu trên Hugging Face (không dựa ghi chú cũ). Mỗi khẳng định kèm nguồn; chỗ không tìm thấy ghi rõ "không tìm thấy". Chưa chạy gì. Chỗ nào mâu thuẫn với các mục 1–4 phía trên thì **mục 5 đúng hơn**.
+
+### 5.1. Bộ nào vừa đủ để làm
+
+| Bài / bộ | Kích thước phải xử lý | Chấm cần gì | Làm công bằng được đến đâu | Kết luận |
+|---|---|---|---|---|
+| **MRAG / TempRAGEval** | 260 câu, 117 trang (mình tự có); file câu hỏi 572 kB (HF). Kho gốc 33,1M chunk **không** có hướng dẫn tải trong repo, không có kích thước GB, không có bản nhỏ | EM, F1 (luật, không cần LLM); AR@k, ER@k (luật, cần kho + xếp hạng); LLM chỉ để sinh đáp án | Phải **chạy lại baseline và MRAG trên cùng kho thu nhỏ**. AR/ER trên kho nhỏ bị thổi phồng, không so được với bảng 33,1M. Chưa thấy prompt (`prompts.py`), `metriever.py`, `reader.py` (chưa đọc) | **Làm được ngay**, nhưng chỉ so khoảng cách giữa các hệ cùng kho |
+| **TG-RAG / ECT-QA** | Câu hỏi: `local_base` ~0,9 MB; corpus 2 tệp `.jsonl.gz` (kích thước chưa đo; ghi chú cũ nói khoảng 10 MB). Chi phí index base 384 tài liệu của TG-RAG: 6,3M token vào / 7,1M token ra (Bảng III) | Correct/Refusal/Incorrect (cần **GPT-4o-mini làm judge**, prompt cho nhãn Correct **không công bố**); ROUGE-L, token F1 (luật) | Số Correct của họ **không tái lập y hệt** được vì thiếu prompt judge cho câu có đáp án. Có thể so ROUGE-L / token F1 và tự định nghĩa judge, ghi rõ khác biệt | **Làm được**, chấm bằng token F1 / ROUGE-L là chính; câu trừu tượng không có đáp án gold |
+| **MemoryAgentBench / FactConsolidation** | 8 dòng × 100 câu = 800 câu (SH/MH × 6K/32K/64K/262K); cả bộ MemoryAgentBench 76,6 MB, split này chưa có dung lượng riêng | **SubEM (luật, không LLM, không judge)** | Điều kiện nạp và chấm đều có trong repo (mục 5.3, 5.5); công bằng nhất trong ba bộ | **Dễ nhất và công bằng nhất**; nên dùng 32K/64K/262K có số ở Bảng 10 |
+| LongMemEval (`knowledge-update`) | `oracle` 15,4 MB, `S` 277 MB, `M` 2,74 GB (tổng 3,03 GB) | GPT-4o-2024-08-06 yes/no, temperature 0 | Phải dùng cùng judge GPT-4o mới so được; số câu KU phải đếm từ JSON | Làm sau; dùng bản `oracle` hoặc `S` |
+
+### 5.2. Giải thích ý nghĩa từng chỉ số
+
+**Nhóm truy xuất (bài MRAG)** — đo "lấy đúng đoạn văn không", chưa nói đến đáp án:
+- **AR@k (Answer Recall)** — tỉ lệ câu hỏi mà **trong top-k đoạn lấy về có chứa đáp án gold**. Ví dụ AR@5 = 90 nghĩa là 90% câu có ít nhất một đoạn trong 5 đoạn đầu chứa chuỗi đáp án. Nhược điểm: đoạn chứa đáp án vẫn có thể là đoạn sai thời điểm (cùng một cái tên xuất hiện ở năm khác).
+- **ER@k (Evidence Recall)** — tỉ lệ câu có ít nhất một **đoạn gold evidence** (đoạn do người gán nhãn xác nhận là bằng chứng đúng) trong top-k. Chặt hơn AR@k vì đòi đúng đoạn. Mình tương đương **`hit@k`**.
+- Cách tính trong mã: một đoạn được coi là gold nếu **chứa bất kỳ câu gold nào**; khớp qua hàm `has_answer` (token hóa, chưa đọc chi tiết). Cả hai chỉ xét tối đa 1.000 đoạn truy xuất, k ∈ {1, 5, 10, 20, 50, 100}.
+
+**Nhóm đáp án ngắn (MRAG, FactConsolidation)** — đo đáp án cuối do LLM sinh ra:
+- **EM (Exact Match)** — đúng khi đáp án sinh ra **giống hệt** một đáp án gold sau khi chuẩn hóa (hạ chữ thường, bỏ dấu câu, bỏ mạo từ a/an/the, gộp khoảng trắng). Rất chặt: "Boris Johnson" khác "Johnson".
+- **F1 (token)** — độ trùng **từ** giữa đáp án sinh ra và gold: P = số từ trùng / số từ dự đoán, R = số từ trùng / số từ gold, F1 = 2PR/(P+R); lấy giá trị lớn nhất theo các gold. Mềm hơn EM: đúng một phần vẫn được điểm.
+- **SubEM (Substring EM)** — đúng nếu **đáp án gold nằm trong câu trả lời** như một chuỗi con (sau chuẩn hóa). Lỏng hơn EM: trả lời dài vẫn đúng nếu có chứa đáp án; cũng vì vậy có thể "đúng" khi liệt kê cả giá trị cũ lẫn mới, hoặc "no" khớp trong "not" (không có ranh giới từ). Tương đương **`contains`** của mình.
+
+**Nhóm chấm bằng LLM (ECT-QA, LongMemEval)**:
+- **Correct / Refusal / Incorrect (ECT-QA)** — judge GPT-4o-mini tách đáp án thành từng ý (số, sự kiện…) rồi so với đáp án gold và evidence: **Correct** = ý đúng và đúng phạm vi thời gian; **Refusal** = hệ nói rõ không đủ bằng chứng để trả lời; **Incorrect** = sai, không có căn cứ hoặc bịa. Ba tỉ lệ cộng lại bằng 1. Ngưỡng đúng một phần: **không tìm thấy**. Tương đương `matches_gold`/`verdict` + `refusal_quality` của judge mình, nhưng định nghĩa khác nên **không so số trực tiếp**.
+- **ROUGE-L** — độ trùng chuỗi con chung dài nhất giữa đáp án sinh ra và đáp án gold (chấm bằng luật, không LLM).
+- **Token F1** — như F1 phía trên, tính theo token (chi tiết chuẩn hóa: không tìm thấy).
+- **Win rate (câu trừu tượng)** — hai hệ trả lời cùng câu, judge chọn bên thắng theo Comprehensiveness (đầy đủ), Diversity (đa dạng góc nhìn), Temporal Coverage (phủ trục thời gian) rồi Overall. Win rate = tỉ lệ câu hệ này thắng. Cách tránh thiên vị thứ tự (đảo A/B): **không tìm thấy**.
+- **Accuracy của LongMemEval** — GPT-4o đọc câu hỏi, đáp án gold và câu trả lời, trả "yes/no"; accuracy = tỉ lệ "yes". Với `knowledge-update` prompt dặn: coi là đúng khi **đáp án đã cập nhật** là đáp án yêu cầu.
+- **Index token cost** — tổng token LLM tiêu tốn khi dựng chỉ mục (Bảng III) và khi thêm dữ liệu mới (Bảng IV), tách riêng prompt và completion.
+
+### 5.3. Dữ liệu thật của FactConsolidation (xem qua Hugging Face datasets-server, dòng 0 `factconsolidation_mh_6k`)
+
+- **Định dạng `context`:** dòng đầu `Here is a list of facts:`, sau đó mỗi dòng một fact dạng `N. <câu>.` với N từ 0 (dòng 0 có 455 fact). Fact cũ số nhỏ, fact mới số lớn. Trường: `context`, `questions` (100 câu), `answers` (danh sách danh sách), `metadata` (có `qa_pair_ids`, `question_types`, `source`...).
+- **Ví dụ 1 (nhiều bước, 3 mắt xích, mỗi mắt xích có một cặp mâu thuẫn):** *What is the country of citizenship of the spouse of the author of Our Mutual Friend?* → `Belgium`.
+  - `107. The author of Our Mutual Friend is Charles Dickens.` và `146. … is Charles Darwin.` → lấy Darwin (số lớn hơn)
+  - `164. Charles Darwin is married to Emma Darwin.` và `335. … is married to Amala Paul.` → Amala Paul
+  - `294. Amala Paul is a citizen of India.` và `322. … is a citizen of Belgium.` → Belgium
+- **Ví dụ 2:** *In which location did the spouse of Igor of Kiev pass away?* → `Rodez` (`125. Olga of Kiev died in the city of Kyiv.` bị `450. … died in the city of Rodez.` ghi đè).
+- **Ví dụ 3:** *Which country is the birthplace of the sport associated with Steve Sax?* → `Italy`.
+- **Nhận xét:** fact viết lại là **phản thực** (Charles Darwin bị gán làm tác giả Our Mutual Friend), và mỗi câu có 1–3 cặp mâu thuẫn. Đây là dữ liệu tổng hợp, không phải thay đổi thật trong thời gian.
+- **Một bước / nhiều bước (xác nhận từ bài, Mục 3.1):** SH "requiring direct factual recall (e.g., Which country was tool AA created in?)"; MH "requiring inference over multiple facts (e.g., What is the location of death of the spouse of person BB?)".
+
+### 5.4. Điều kiện để so công bằng với họ
+
+**MRAG / TempRAGEval**
+1. Cùng kho (kho nhỏ 117 trang) cho **mọi** hệ kể cả baseline của họ; không dùng số 33,1M của họ để đặt cạnh.
+2. EM: hàm chuẩn hóa DrQA (NFD, bỏ dấu câu ASCII, hạ chữ, bỏ a/an/the) rồi so `in` danh sách gold (khớp hoàn toàn, không chuỗi con). F1: tách từ theo khoảng trắng, hạ chữ.
+3. Loại hàng có `time_relation` rỗng (theo README của họ; mình đã loại).
+4. Họ chọn **số đoạn đưa cho LLM theo kết quả tốt nhất trên chính tập đánh giá** (chú thích Bảng 3: "best number of passages for Llama models") và không có tập dev; nên mình cố định k trước, không chọn theo kết quả.
+5. Cùng LLM đọc (GPT-4o-mini hoặc Llama3.1-8B), 10 ví dụ trong prompt ("We use 10 examples in prompts", §5.1), cùng sinh với nhiệt độ cố định (mã vLLM của họ dùng temperature 0,2, top_p 0,95).
+6. Mình đo thêm `leakage_rate` và `hit@k` (ER@k); chỉ ER@k đặt cạnh được, và chỉ giữa các hệ cùng kho.
+
+**TG-RAG / ECT-QA**
+1. Dùng **cùng GPT-4o-mini** trả lời và chấm, **cùng Gemini-2.5-flash-lite** index nếu muốn so chi phí; embedding `text-embedding-3-small` (§V-D). Nếu đổi LLM thì ghi rõ chênh lệch có phần do LLM.
+2. Chạy đúng tổ hợp: Bảng III là câu gốc (656 câu) trên corpus gốc (384 tài liệu); Bảng IV thêm 96 tài liệu 2024 và 349 câu mới. Chạy một công ty hay một ngành thì không so được với số công bố.
+3. **Prompt judge cho nhãn Correct không công bố** (prompt công bố chỉ dành cho câu unanswerable: đếm `correctly refusal` / `incorrect`). Mình phải tự viết judge theo định nghĩa của họ ("factual claims accurately supported by the evidence and matching the required temporal scope"), nên số Correct của mình **không trùng định nghĩa**. Dùng ROUGE-L và token F1 làm số so chính, Correct làm số tham khảo.
+4. Prompt trả lời trong repo (`prompts.yaml`, `local_rag_response`) **khác bài**: repo chỉ từ chối khi "truly have no relevant information"; bài yêu cầu từ chối khi bằng chứng không rõ. Chọn một bên và ghi lại.
+5. Câu trừu tượng (100 câu) **không có đáp án gold**, chỉ có vai (`role`) và loại: chỉ so được win rate cặp đôi khi chạy lại cả đối thủ; công thức win rate và cách đảo thứ tự A/B không có trong bài.
+6. Repo **không có script đánh giá**: toàn bộ phần chấm phải tự cài.
+
+**FactConsolidation**
+1. Dùng đủ 8 dòng, cùng 100 câu và thứ tự câu; **chunk bằng NLTK `sent_tokenize` + đếm token `tiktoken` (gpt-4o-mini)**, gom câu tới khi vượt `chunk_size`.
+2. **Mâu thuẫn chưa giải quyết:** bài ghi chunk **512** cho FactConsolidation (Mục 4.1, Bảng 15) nhưng cả 8 file YAML ghi `chunk_size: 4096`. Phải báo cáo rõ mình dùng giá trị nào (hoặc chạy cả hai).
+3. Giao thức: nạp hết chunk **rồi mới hỏi**, hệ không thấy câu hỏi khi nạp; LLM trả lời GPT-4o-mini; `max output tokens = 10`; SubEM.
+4. Hệ time-aware **chỉ được dùng tín hiệu mà baseline cũng có** (số thứ tự fact): không thêm ngày thật hoặc ngày giả chỉ cho hệ của mình, không đổi luật ưu tiên trong prompt chỉ cho hệ mình (Phụ lục K.2: đổi luật làm điểm đổi).
+5. Prompt của họ dặn: *"the newer fact has larger serial number"*, *"by finding the newest fact with larger serial number"*, *"only from the knowledge pool … rather than the real facts in real world"* (`utils/templates.py`).
+6. Chưa kiểm: `sent_tokenize` có thể tách số thứ tự "N." khỏi câu fact; cần thử trước khi chạy.
+
+### 5.5. Bảng kết quả của họ ứng với cấu hình nào
+
+- **FactConsolidation (Phụ lục E.4, Bảng 10), SubEM %, SH → MH, theo độ dài 32K / 64K / 262K:**
+
+  | Hệ | SH | MH |
+  |---|---|---|
+  | GPT-4o | 88 / 85 / 60 | 10 / 13 / 5 |
+  | GPT-4o-mini | 63 / 58 / 45 | 10 / 5 / 5 |
+  | GPT-4.1-mini | 82 / 72 / 36 | 7 / 9 / 5 |
+  | Gemini-2.0-Flash | 49 / 62 / 30 | 7 / 9 / 3 |
+  | Claude-3.7-Sonnet | 46 / 45 / 43 | 2 / 2 / 2 |
+  | Mem0 | 22 / 8 / 18 | 3 / 2 / 2 |
+  | Cognee | 39 / 31 / 28 | 4 / 5 / 3 |
+
+  Bảng 3 (số tôi từng ghi ở mục 3.3: GPT-4o 60,0 / 5,0, Mem0 18,0 / 2,0, …) **trùng với cột 262K của Bảng 10**, nên Bảng 3 có nhiều khả năng là 262K (suy luận, bài không nói rõ). Bảng 5: o4-mini SH 100,0 / 61,0 và MH 80,0 / 14,0 ở 6K / 32K.
+- **ECT-QA:** Bảng III câu gốc / corpus gốc (Correct TG-RAG 0,599); Bảng IV sau khi thêm 2024 (Correct 0,587 câu gốc; 0,617 câu mới). **Hai số 0,599 và 0,587 không mâu thuẫn:** khác thiết lập (corpus gốc so với corpus đã cập nhật). **Chi phí index** (Bảng III, base, token vào / ra): GraphRAG 37,1M / 17,7M; LightRAG 17,1M / 9,0M; HippoRAG2 3,2M / 1,1M; TG-RAG 6,3M / 7,1M. **Chi phí cập nhật** (Bảng IV, thêm 96 tài liệu): GraphRAG 30,0M / 7,8M; LightRAG 4,6M / 2,6M; HippoRAG2 0,8M / 0,3M; TG-RAG 1,6M / 2,0M. Ghi chú cũ coi hai bảng là mâu thuẫn là **nhầm**: một bảng là index, một bảng là cập nhật.
+- **MRAG:** Bảng 2 (truy xuất) và Bảng 3 (QA) tính trên hai tập con TimeQA và SituatedQA riêng, không có cột gộp 1.000 câu trong văn bản đọc được; Bảng 4 (Phụ lục D) ghi 500 câu mỗi tập, **chưa kiểm chứng** (chỉ qua tóm tắt).
+
+### 5.6. Cập nhật điều đã sửa, và điều vẫn chưa kiểm
+
+**Đã xác nhận / sửa so với các mục trước:**
+- Judge ECT-QA = GPT-4o-mini (§V-C); GPT-4o-mini cũng trả lời (§V-D); index Gemini-2.5-flash-lite; embedding `text-embedding-3-small`.
+- 8 dòng split `Conflict_Resolution` = 8 cấu hình SH/MH × 6K/32K/64K/262K, mỗi dòng 100 câu (800 câu tổng).
+- EM của MRAG khớp hoàn toàn (không phải chuỗi con); SubEM của MemoryAgentBench là chuỗi con.
+- MRAG "training-free": không có huấn luyện; số `# QFS` và số đoạn đọc được chọn trên cùng tập đánh giá, **không có tập dev riêng**.
+- ECT-QA: 1.005 câu cụ thể (§V-A ghi nhầm 1.105 = 1.005 + 100); không có tập train/test.
+- LongMemEval: số câu `knowledge-update` **không** có trong README/abstract; phải đếm từ JSON (tổng 500).
+
+**Chưa kiểm, đừng trích như sự thật:**
+- MRAG: chi tiết `has_answer` và tokenizer (nằm trong `contriever/src/evaluation.py`, chưa đọc); hàm nào sinh ra số F1 trong bảng; `prompts.py`, `metriever.py`, `reader.py`, tham số hàm thời gian (Phụ lục G); cột thật của `test.csv` (file gated trên HF; mình đọc được bản local nên xem ở mục 1.1).
+- ECT-QA: tệp `.gz` và `local_new`, `global_new` (chưa đo kích thước); giấy phép dữ liệu và điều khoản Motley Fool (không tìm thấy); công thức win rate.
+- FactConsolidation: dung lượng riêng của split; số fact bị ghi đè trung bình mỗi câu (mới thấy 1–3 trên 3 ví dụ); `initialization.py`, `agent.py`, `bash_files` (404); số `k1`, `b` của BM25 (Phụ lục C.2).
+- Bản PDF của cả ba bài **không đọc được** (nén); mọi trích dẫn lấy từ bản HTML. Các chỗ trong HTML chỉ có tóm tắt công cụ (không phải nguyên văn) được đánh dấu "chưa kiểm chứng".
+
+### 5.7. Nguồn (đã đọc)
+
+- MRAG: https://arxiv.org/html/2412.15540v2 (§3.2, §3.3, §4, §5.1; phần sau §6.1 và phụ lục chỉ qua tóm tắt); mã: https://github.com/siyue-zhang/MRAG, `temp_eval.py` (EM, `normalize`), `utils.py` (`eval_recall`, `get_recall`, `_str_f1`, `max_token_f1`, `eval_reader`), `check_retrieved.py` (ER@k), `README.md` (định nghĩa gold evidence, loại `time_relation` rỗng); dữ liệu: https://huggingface.co/datasets/siyue/TempRAGEval (gated, 572 kB, CSV).
+- TG-RAG / ECT-QA: https://arxiv.org/html/2510.13590 (§IV-B, §V-A, §V-C, §V-D, Bảng II–V, Phụ lục: "Local Query Prediction Evaluation Prompt", "Global Query Prediction Evaluation Prompt"); mã và dữ liệu: https://github.com/hanjiale/Temporal-GraphRAG (`ect-qa/corpus/{base,new}.jsonl.gz`, `ect-qa/questions/{local,global}_{base,new}.jsonl`, `tgrag/configs/prompts.yaml`); bản Hugging Face (README nhắc, chưa mở): https://huggingface.co/datasets/austinmyc/ECT-QA.
+- MemoryAgentBench: https://arxiv.org/html/2507.05257 (Mục 3.1, 3.3, 4.1, Bảng 3, 5, 10, 14, 15; Phụ lục B.1.2, E.4, K); mã: https://github.com/HUST-AI-HYZ/MemoryAgentBench (`utils/eval_other_utils.py` SubEM, `utils/templates.py` prompt, `conversation_creator.py` chunk, `main.py`, `configs/data_conf/Conflict_Resolution/Factconsolidation_*.yaml`); dữ liệu: https://huggingface.co/datasets/ai-hyz/MemoryAgentBench (xem dòng qua `datasets-server.huggingface.co/rows?...split=Conflict_Resolution`).
+- LongMemEval: https://arxiv.org/abs/2410.10813, https://github.com/xiaowu0162/LongMemEval (`src/evaluation/evaluate_qa.py`), https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned (kích thước file).

@@ -5,6 +5,8 @@
 > Sơ đồ bên trong các phương pháp có thể tái dựng (MRAG, DyG-RAG, TG-RAG, TA-RAG, VersionRAG, LongMemEval): [`02_REPRODUCIBLE_METHODS.md`](02_REPRODUCIBLE_METHODS.md).
 >
 > Kế hoạch đánh giá (mỗi cơ chế chạy bộ nào, so phương pháp nào, đo chỉ số nào): [`03_EVALUATION_PLAN_BY_MECHANISM.md`](03_EVALUATION_PLAN_BY_MECHANISM.md).
+>
+> Ba bài chọn làm trước (MRAG, TG-RAG, FactConsolidation), giải thích dễ hiểu: dữ liệu có gì, bao nhiêu câu, kết quả, khác mình thế nào: [`04_THREE_CHOSEN_PAPERS.md`](04_THREE_CHOSEN_PAPERS.md).
 
 > Thư mục này trả lời một câu hỏi: **chạy hệ thống của đồ án trên bộ dữ liệu công khai nào để so sánh với các bài đã công bố**, cho từng cơ chế. Mỗi file là một bài báo cùng bộ dữ liệu của nó: nguồn, quy mô, chỉ số đo, baseline có số, ưu nhược, cách ánh xạ vào hệ thống của đồ án. Cách chọn: ưu tiên tiếng Anh, quy mô vừa phải (loại bộ quá lớn như ComplexTempQA 100 triệu câu), có baseline với số công bố, và phản ánh đúng cơ chế.
 >
