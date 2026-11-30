@@ -385,3 +385,62 @@ Hai nguồn **bổ sung nhau**: FactConsolidation là cổng so với văn liệ
 - TG-RAG / ECT-QA: https://arxiv.org/html/2510.13590 (§IV-B, §V-A, §V-C, §V-D, Bảng II–V, Phụ lục: "Local Query Prediction Evaluation Prompt", "Global Query Prediction Evaluation Prompt"); mã và dữ liệu: https://github.com/hanjiale/Temporal-GraphRAG (`ect-qa/corpus/{base,new}.jsonl.gz`, `ect-qa/questions/{local,global}_{base,new}.jsonl`, `tgrag/configs/prompts.yaml`); bản Hugging Face (README nhắc, chưa mở): https://huggingface.co/datasets/austinmyc/ECT-QA.
 - MemoryAgentBench: https://arxiv.org/html/2507.05257 (Mục 3.1, 3.3, 4.1, Bảng 3, 5, 10, 14, 15; Phụ lục B.1.2, E.4, K); mã: https://github.com/HUST-AI-HYZ/MemoryAgentBench (`utils/eval_other_utils.py` SubEM, `utils/templates.py` prompt, `conversation_creator.py` chunk, `main.py`, `configs/data_conf/Conflict_Resolution/Factconsolidation_*.yaml`); dữ liệu: https://huggingface.co/datasets/ai-hyz/MemoryAgentBench (xem dòng qua `datasets-server.huggingface.co/rows?...split=Conflict_Resolution`).
 - LongMemEval: https://arxiv.org/abs/2410.10813, https://github.com/xiaowu0162/LongMemEval (`src/evaluation/evaluate_qa.py`), https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned (kích thước file).
+
+### 5.8. Hỏi đáp bổ sung (2026-11-30)
+
+**Vì sao số "Correct" của ECT-QA không làm y hệt được?** Để chấm Correct phải có đúng prompt của LLM judge cho câu **có đáp án**. Bản HTML của bài (Phụ lục, "Local Query Prediction Evaluation Prompt") chỉ in prompt cho gold = `unanswerable` (đếm `correctly refusal` và `incorrect`), không có prompt nào cho nhãn Correct; repo `hanjiale/Temporal-GraphRAG` không có script đánh giá (nguồn: mục 5.4, 5.7). Cái bài công bố chỉ là **định nghĩa** (Correct = ý đúng, có bằng chứng, đúng phạm vi thời gian; judge GPT-4o-mini; khớp chính xác trừ khi nghĩa tương đương rõ ràng). Hệ quả:
+- Không đặt số Correct của mình cạnh số trong bài (0,599…) được, vì judge của mình khác.
+- **Vẫn công bằng được** bằng cách tự viết judge theo định nghĩa của họ, rồi chạy **tất cả hệ trong cùng điều kiện** (hệ mình, NaiveRAG, TG-RAG cài lại) với cùng judge. Khi đó so được khoảng cách giữa các hệ, không so số tuyệt đối với bài.
+- ROUGE-L và token F1 là chấm bằng luật, nên đặt cạnh số bài được (chuẩn hóa chuỗi của họ không tìm thấy, nên ghi rõ chuẩn hóa mình dùng).
+- Chưa kiểm: bản Hugging Face `austinmyc/ECT-QA` (README repo nhắc, chưa mở) có thể có file chấm; có thể hỏi tác giả.
+
+**Cơ chế 1: có bài nào mà kho nhỏ, load hết được, không cần thu hẹp?** Có, và vì "thổi phồng" làm số kém ý nghĩa nên đây là lựa chọn tốt hơn TempRAGEval. Từ ghi chú `temporal_retrieval/` (chưa tải dữ liệu, chưa đọc lại PDF):
+
+| Bài / bộ | Kho đầy đủ | Câu hỏi | Chỉ số | Số baseline | Vấn đề |
+|---|---|---|---|---|---|
+| **DyG-RAG / TimeQA hard** (arXiv 2507.13396) | **3.159 tài liệu, khoảng 1,82M token** (bằng cỡ kho của mình; 556 trang, 16.740 chunk) | 2.613 | Accuracy, Recall (mức token) | 8 baseline + Vanilla RAG (Vanilla 37,58 / 44,14; DyG-RAG 58,78 / 67,02) | Công thức Accuracy/Recall không có trong bài; cần đọc `reproduce/` của repo `RingBDStack/DyG-RAG`; chưa rõ 2.613 câu thuộc split nào; bài là đồ thị sự kiện (kỹ thuật thuộc Cơ chế 2) nhưng đánh giá trên câu hỏi tại một mốc; cùng miền TimeQA như bộ của mình, nên không đo được sang miền khác. Chồng khoảng 45% với bộ `real` |
+| **TempRetriever / ChroniclingAmericaQA** (arXiv 2502.21024) | **151.485 passage** (nạp hết được, MIT) | test 1.268 | Top-k accuracy (có chứa đáp án), nDCG, MAP | 9 hệ (không có BM25) | Chỉ 5,3% câu hỏi có năm (khoảng 95% không có mốc `T_req`), repo trống, phải huấn luyện: **không hợp làm bộ chính** |
+| **TEMPO** (arXiv 2601.09523), từng domain | Cả bộ 1,65M tài liệu (quá lớn), nhưng từng domain nhỏ (ví dụ Quant. Finance 28.785 tài liệu / 34 câu; Workplace 64.659 / 36 câu; IOTA 10.372 / 10 câu) | 1.730 tổng | NDCG@10, TC@k, TP@k (LLM judge) | 12 hệ | Câu hỏi dài (~300 từ), không có `T_req` rõ, chấm thời gian bằng LLM judge; chỉ nên làm phụ |
+
+Kết luận: nếu muốn **không thu hẹp kho**, bộ phù hợp nhất cho Cơ chế 1 là **DyG-RAG / TimeQA hard** (kho 3.159 tài liệu nạp hết được). Cần làm trước: lấy `datasets/` và `reproduce/` của repo, xác nhận công thức Accuracy/Recall, và chạy lại Vanilla RAG trong hạ tầng của mình cùng LLM (Qwen2.5-14B + BGE-M3 nếu muốn khớp bài, ghi rõ nếu dùng LLM khác). TempRAGEval giữ làm bộ phụ để đo ER@k (có gold evidence), chỉ so khoảng cách giữa các hệ cùng kho.
+
+### 5.9. DyG-RAG trên TimeQA hard (Cơ chế 1): đọc trực tiếp bài và mã
+
+> Nguồn: https://arxiv.org/html/2507.13396 (đọc nguyên văn bản HTML, v1); repo https://github.com/RingBDStack/DyG-RAG (`README.md`, `LICENSE`, `requirements.txt`, `datasets/link.txt`, `graphrag/graphrag.py`, `_op.py`, `evaluate.py`, `_storage/vdb_timestamp.py`, `reproduce/{timeqa,tempreason,complextr}.py`). Chưa đọc: PDF, hình (Hình 4 ablation, Hình 5 hiệu năng), `graphrag/prompt.py` (prompt trích sự kiện và `dynamic_QA`), `base.py`, tệp trên Google Drive. Mô tả dưới là **những gì mã làm**; nhiều chỗ khác bài.
+
+**Có dùng graph không? Có, nhưng là đồ thị sự kiện trong bộ nhớ, và không lọc cứng theo thời gian.**
+- **Nút** = "Dynamic Event Unit": một câu sự kiện tự đủ nghĩa kèm mốc thời gian (`event_id` = băm(câu + mốc), `timestamp`, `sentence`, `context`, `source_id` = chunk gốc, `entities_involved`).
+- **Cạnh** nối hai sự kiện có **ít nhất 1 thực thể chung**; trọng số trong mã = `0.75 × min(1, 0.3 × số thực thể chung) + 0.25 × exp(−0.02 × số ngày chênh)`, mỗi sự kiện giữ tối đa 6 ứng viên. **Bài ghi Jaccard × giảm theo thời gian (Eq. 4–5) và ngưỡng Δt; mã không có** (chọn theo mã, ghi lại).
+- **Lưu trữ mặc định:** NetworkX trong bộ nhớ + NanoVectorDB (JSON); **không có GraphDB** (Neo4j chỉ là tùy chọn, hỗ trợ GraphDB khác còn là việc phải làm theo README).
+- **Thời gian dùng ở đâu:** (a) mã hóa mốc thành vector 16 chiều (sin/cos nhiều tần số, `t = (năm − 1900)/200`) rồi **nối vào embedding BGE-M3**; (b) trọng số cạnh theo số ngày; (c) LLM trích `start_time`/`end_time` từ câu hỏi, phần thời gian của vector truy vấn nhân 0,1; (d) sắp xếp sự kiện theo thời gian trong prompt (Time-CoT). **Không có lọc cứng `start_time ≤ T_req`**; tham số `time_filter` có nhưng không được dùng; cross-encoder nhận ràng buộc thời gian nhưng không dùng. Chỉ có điểm mềm qua vector.
+
+**Các bước (mã):**
+- *Index:* chunk 1.200 token chồng 64 (tiktoken cl100k) → LLM trích sự kiện (2 lời gọi mỗi chunk: trích + 1 vòng gleaning) → NER `dslim/bert-base-NER` (GPU) → gộp nút, tính cạnh → ghi vector và đồ thị.
+- *Truy vấn:* LLM #1 trích thời gian và thực thể → vector (`topk1`) → cross-encoder TinyBERT (0,8 × điểm CE + 0,2 × tỉ lệ khớp thực thể) lấy 20 hạt giống → đi bộ ngẫu nhiên (độ sâu 2, 3 lượt, 5 nút mỗi hạt, xác suất theo trọng số cạnh) → đếm `source_id` lấy ≤ 20 chunk (theo tần suất, không theo điểm) → dựng timeline "Event #i [thời gian]: câu" → LLM #2 trả lời.
+
+**Chấm điểm (mã `graphrag/evaluate.py`; bài chỉ nói "token-level evaluation protocol", không có công thức; README ghi "exact match" nhưng mã không phải):**
+- Chuẩn hóa: hạ chữ, bỏ dấu câu, bỏ a/an/the, gộp khoảng trắng; Yes/No → yes/no.
+- **Accuracy = 1 nếu gold (đã chuẩn hóa) là chuỗi con ký tự của dự đoán (đã chuẩn hóa)**, không theo ranh giới từ (gold "2" khớp dự đoán "2013"). Nhiều đáp án (tách theo `|` hoặc dấu phẩy): Accuracy = 1 chỉ khi **tất cả** đáp án xuất hiện.
+- **Recall** = số token trùng / số token gold (token F1 tính cùng chỗ).
+- Trung bình trên các câu có `status == 'success'`; **câu lỗi bị bỏ khỏi mẫu số**.
+- Tương ứng với mình: Accuracy của họ ≈ **`contains`** của mình (chuỗi con), không phải EM và không phải `strict` của judge. Chấm bằng luật, không cần LLM judge → **không có vấn đề prompt judge** như ECT-QA.
+
+**Dữ liệu:**
+- `datasets/` trong repo chỉ có `link.txt` trỏ tới Google Drive (chưa mở). Cần `datasets/TimeQA/Corpus.json` (trường `title`, `context`) và `Question.json` (`id`, `question`, `answer`).
+- Số liệu (Bảng 2 của bài): TimeQA hard **3.159 tài liệu, 1.819.999 token, 2.613 câu**; TempReason 2.721 / 2.667.820 / 5.397; ComplexTR 112 / 240.165 / 312.
+- **Một kho dùng chung** cho cả bộ (không phải tài liệu riêng từng câu); README ghi kho được "dựng bằng cách gộp ngữ cảnh gốc của các câu hỏi, bỏ tài liệu trùng". Vì vậy mức khó truy xuất khác kho TimeQA gốc.
+- **Split của 2.613 câu: không tìm thấy** (bài chỉ ghi "hard mode"); không có danh sách ID. Ví dụ duy nhất trong bài: *"Which team did Bruno Pereirinha play for in May 2013?"* → S.S. Lazio.
+
+**Kết quả của họ (Bảng 3, Accuracy / Recall %, TimeQA hard):** Vanilla RAG 37,58 / 44,14; GraphRAG-L 40,26 / 46,28; HippoRAG 39,99 / 45,39; E2GraphRAG 40,48 / 50,19; **DyG-RAG 58,78 / 67,02**. Cấu hình bài khẳng định dùng chung: Qwen2.5-14B, BGE-M3, chunk 1.200/64, top-20, đầu vào cắt 16.384 token; bài không nêu rõ mỗi bảng tính trên bao nhiêu câu (ngầm là cả 2.613). **Mã baseline không có trong repo**, nên không kiểm chứng được baseline chạy đúng cấu hình đó.
+
+**Tái lập:** `pip install -r requirements.txt` (có `vllm==0.8.4`, `faiss-gpu`, `cupy-cuda12x`), `models/download.py` (cross-encoder ~67 MB, NER ~1,2 GB), cần server vLLM tương thích OpenAI (`VLLM_BASE_URL`, `QWEN_BEST`), BGE-M3 cục bộ (`LOCAL_BGE_PATH`), GPU (bài: 4 × V100). Giấy phép repo: MIT; giấy phép dữ liệu: không nêu. Lệnh `python timeqa.py` của README chỉ đúng khi chạy từ thư mục gốc theo đường dẫn tương đối trong mã (nên `python reproduce/timeqa.py`). Chi phí và thời gian index: bài không có con số dạng văn bản (chỉ trong hình).
+
+**Điều kiện công bằng khi so trên TimeQA hard:** cùng kho (`Corpus.json`) và cùng 2.613 câu (cùng ID); cùng LLM, cùng embedding, cùng định dạng văn bản nạp (`"Title: …\nDocument ID: …\n\n…"`, tiền tố này vào embedding), cùng chunk và ngân sách (20 chunk, 16.384 token); cùng script chấm `evaluate.py`, báo cả số câu lỗi vì câu lỗi bị loại khỏi mẫu số; ghi rõ prompt trả lời (prompt `dynamic_QA` + Time-CoT của họ có thể đóng góp nhiều, bài không có ablation tách phần prompt); chạy trên thư mục làm việc sạch (có cache LLM theo băm prompt).
+
+**Khác mình:** họ là đồ thị sự kiện + mã hóa thời gian mềm, đi bộ ngẫu nhiên, không lọc cứng; mình là hybrid vector (dense + BM25), lọc cứng `start_time ≤ T_req` kèm decay, Query Profiler (LLM) cho `T_req` và `bound`. Cùng đoạn tài liệu, mình **chặn được chunk của tương lai**, họ thì không. Nhưng Accuracy chuỗi con của họ lỏng, nên ngoài số của họ nên báo thêm `strict` của judge mình.
+
+### 5.10. Judge cho ECT-QA: tự dùng judge của mình, đọc tay một mẫu
+
+- **Không cần "đúng prompt của họ"**: vì số tuyệt đối của mình không đặt cạnh số bài (khác LLM, khác kho), điều quyết định là (1) **cùng một judge cho mọi hệ** trong cùng lượt so, (2) **rubric đúng định nghĩa** của họ (Correct / Refusal / Incorrect, chấm từng ý, khớp chính xác trừ khi nghĩa tương đương rõ ràng), (3) **đối chiếu đọc tay** trên một mẫu để biết judge có đúng không.
+- Dùng cách mình đã làm cho Cơ chế 1 (judge GLM-5.3, `judge_m1`): viết rubric ECT-QA, chạy judge, đọc tay một mẫu (đã đọc 100 câu ở Cơ chế 1: `strict` 100/100, `verdict` 89/100), sửa rubric nếu lệch. Mô hình judge (GLM, DeepSeek hay GPT) ít quan trọng hơn rubric và việc kiểm bằng đọc tay; chỉ cần cố định mô hình và báo cáo.
+- Ghi rõ trong báo cáo: "Correct" của mình **không cùng định nghĩa cài đặt** với "Correct" của bài; ROUGE-L và token F1 (chấm bằng luật) là số có thể đặt cạnh.
