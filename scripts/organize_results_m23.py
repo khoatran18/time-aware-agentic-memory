@@ -30,6 +30,8 @@ def m2_rows(od):
     R = [json.loads(l) for l in open(f"output/{od}/results.jsonl")]
     out = defaultdict(list)
     for r in R:
+        if r.get("local_cache_hit") or r.get("cache_hits"):
+            r = dict(r, input_tokens=None, output_tokens=None, cached_input_tokens=None, wall_s=None)  # trúng cache cục bộ: không có token thật
         if "v" in r:
             sy = FIXED.get(r["v"], r["v"])
             out[sy].append(dict(system=sy, qid=r["qid"], type=r["type"], answer=r.get("answer", r.get("selected")), fail=r.get("fail"), page_ok=r.get("page_ok"),

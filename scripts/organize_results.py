@@ -51,8 +51,10 @@ def run_rows(d):
             a = answer_line(r["answer"] or "")
             rows[r["idx"]] = dict(id=r["idx"], domain=None, question=r["question"], targets=r["targets"], answer=a,
                                   refused=bool(REFUSAL.search(a)) or not a.strip(), steps=r["steps"], tool_calls=r["tool_calls"],
-                                  input_tokens=r["input_tokens"], output_tokens=r["output_tokens"], cached_input_tokens=r.get("cached_input_tokens"),
-                                  llm_time_s=r.get("llm_time_s"), attempts=r.get("attempts"), wall_s=r["wall_s"])
+                                  cache_hits=r.get("cache_hits", 0), wall_s=r["wall_s"],
+                                  # dòng có bước trúng cache cục bộ: token/thời gian là của lần chạy gốc, không phải lần này -> để trống
+                                  **({k: r.get(k) for k in ("input_tokens", "output_tokens", "cached_input_tokens", "llm_time_s", "attempts")} if not r.get("cache_hits")
+                                     else dict(input_tokens=None, output_tokens=None, cached_input_tokens=None, llm_time_s=None, attempts=None)))
     return rows
 
 
