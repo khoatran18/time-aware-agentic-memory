@@ -8,6 +8,8 @@
 >
 > Ba bài chọn làm trước (MRAG, TG-RAG, FactConsolidation), giải thích dễ hiểu: dữ liệu có gì, bao nhiêu câu, kết quả, khác mình thế nào: [`04_THREE_CHOSEN_PAPERS.md`](04_THREE_CHOSEN_PAPERS.md).
 
+> Đợt tìm bổ sung (2026-12-01, đủ model, dữ liệu, cách chấm; bài đạt trước, bài loại sau kèm lý do): Cơ chế 1 ở [`temporal_retrieval/05_NEW_TEMPORAL_RETRIEVAL_CANDIDATES.md`](temporal_retrieval/05_NEW_TEMPORAL_RETRIEVAL_CANDIDATES.md) (DyG-RAG, IA-RAG, Chronos, TNP; bài lọc tương tự); Cơ chế 3 ở [`conflict_resolution/06_NEW_TEMPORAL_CONFLICT_CANDIDATES.md`](conflict_resolution/06_NEW_TEMPORAL_CONFLICT_CANDIDATES.md) (MEME, MINTEval).
+
 > Thư mục này trả lời một câu hỏi: **chạy hệ thống của đồ án trên bộ dữ liệu công khai nào để so sánh với các bài đã công bố**, cho từng cơ chế. Mỗi file là một bài báo cùng bộ dữ liệu của nó: nguồn, quy mô, chỉ số đo, baseline có số, ưu nhược, cách ánh xạ vào hệ thống của đồ án. Cách chọn: ưu tiên tiếng Anh, quy mô vừa phải (loại bộ quá lớn như ComplexTempQA 100 triệu câu), có baseline với số công bố, và phản ánh đúng cơ chế.
 >
 > Ghi ngày 2026-10-30. Cơ chế 1 = Temporal Retrieval (câu hỏi tại một mốc), Cơ chế 2 = Timeline Summarization (diễn biến theo thời gian), Cơ chế 3 = Conflict Resolution (thông tin mới đè thông tin cũ, hoặc tin sai).

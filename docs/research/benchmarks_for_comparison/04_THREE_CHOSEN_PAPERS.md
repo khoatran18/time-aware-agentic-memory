@@ -444,3 +444,56 @@ Kết luận: nếu muốn **không thu hẹp kho**, bộ phù hợp nhất cho 
 - **Không cần "đúng prompt của họ"**: vì số tuyệt đối của mình không đặt cạnh số bài (khác LLM, khác kho), điều quyết định là (1) **cùng một judge cho mọi hệ** trong cùng lượt so, (2) **rubric đúng định nghĩa** của họ (Correct / Refusal / Incorrect, chấm từng ý, khớp chính xác trừ khi nghĩa tương đương rõ ràng), (3) **đối chiếu đọc tay** trên một mẫu để biết judge có đúng không.
 - Dùng cách mình đã làm cho Cơ chế 1 (judge GLM-5.3, `judge_m1`): viết rubric ECT-QA, chạy judge, đọc tay một mẫu (đã đọc 100 câu ở Cơ chế 1: `strict` 100/100, `verdict` 89/100), sửa rubric nếu lệch. Mô hình judge (GLM, DeepSeek hay GPT) ít quan trọng hơn rubric và việc kiểm bằng đọc tay; chỉ cần cố định mô hình và báo cáo.
 - Ghi rõ trong báo cáo: "Correct" của mình **không cùng định nghĩa cài đặt** với "Correct" của bài; ROUGE-L và token F1 (chấm bằng luật) là số có thể đặt cạnh.
+
+### 5.11. TempRAGEval khác TimeQA hard thế nào, kích thước, chạy DyG-RAG ở đâu (2026-11-30)
+
+Số liệu tính trực tiếp từ dữ liệu đã tải (`dataset/full_dataset/`, `local/external/temprageval/test.csv`); chưa chạy LLM.
+
+| | **TempRAGEval** (nửa TimeQA) | **TimeQA hard** (bộ DyG-RAG dùng) | **`real` của mình** |
+|---|---|---|---|
+| Nguồn | Phần test của TimeQA, người viết lại thêm quan hệ thời gian (in / between / before…) | `C/test.hard` của TimeQA (nhóm C: câu sinh từ mẫu). Số dòng **2.613 khớp** số câu của DyG-RAG (khớp số lượng; chưa đối chiếu ID) | `D` (nhóm D: câu người viết): 365 `D/test` + 35 `D/train`, rồi chia tune/valid/test_clean |
+| Số câu | 624 hàng TimeQA (124 câu gốc + biến thể); sau lọc của mình 260 | 2.613 | 595 / 399 / 400 |
+| Có gold evidence (câu văn)? | **Có** (1–2 câu) | Không, chỉ đáp án | Có gold chunk (mình dựng) |
+| Kho | Wikipedia 12/2021, 33,1M chunk (không phát hành kèm) | Corpus.json 3.159 tài liệu, 1,82M token (Google Drive); chưa rõ dựng thế nào ngoài "gộp ngữ cảnh của câu hỏi" | `pages.jsonl` 4.815 trang (98 MB); mình dùng 556 trang |
+| Chỉ số | AR@k, ER@k, EM, F1 | Accuracy (chuỗi con), Recall (token) | hit@k, mrr, EM, strict/lenient |
+
+- Easy/hard trong TimeQA là hai chế độ của **cùng bộ câu hỏi** (cùng số dòng); hard dành cho câu cần suy luận thời gian ngầm định. Mình đã tải đủ cả hai (`C/{train,dev,test}.{easy,hard}`, `D/{train,test}.{easy,hard}`); **`real` của mình lấy từ nhóm D (câu người viết), còn TimeQA hard của DyG-RAG là nhóm C (câu sinh từ mẫu)**, nên không phải cùng bộ câu hỏi.
+- `C/test.hard` có 2.613 câu nhưng chỉ **738 trang khác nhau** (7,5 MB, ~1,36M từ), trong khi `Corpus.json` của DyG-RAG ghi 3.159 tài liệu / 1,82M token. Hai con số khác nhau, nên kho của họ **không phải** đúng 738 trang này (có thể tách theo mục hoặc thêm trang khác; chưa xác nhận). Muốn đúng kho phải lấy file từ Google Drive của họ.
+- **Kích thước TempRAGEval:** file câu hỏi 572 kB (bản local 470 KB). 120 trang TimeQA của bộ, 119 có trong `pages.jsonl`, chỉ khoảng 2,5 MB; 22 trang trùng với 556 trang của mình. Kho 33,1M chunk không có trong repo hay dataset card, kích thước không tìm thấy; nên chỉ dùng kho thu nhỏ.
+- **GPU:** Kaggle chạy được nhưng cần điều chỉnh. Bài dùng 4 × V100 (32 GB), Qwen2.5-14B bản đầy đủ khoảng 28 GB; Kaggle có T4 hai card (16 GB mỗi card) hoặc P100 (16 GB), nên cần bản lượng tử hóa 4-bit (AWQ/GPTQ). Hạn mức giờ GPU và độ dài phiên của Kaggle: theo hiểu biết hiện có, **chưa kiểm lại**. Phương án gọn hơn: dùng **LLM API như các hệ của mình** (DeepSeek) cho cả index và trả lời, chỉ cần GPU cho BGE-M3, NER (`bert-base-NER`, 1,2 GB) và cross-encoder nhỏ, có thể chạy trên Kaggle hoặc CPU. Khi đó **mọi hệ** (Vanilla RAG, DyG-RAG cài lại, hệ mình) chạy cùng một LLM, nên so công bằng giữa các hệ, nhưng không so số tuyệt đối với Bảng 3 của họ.
+- Ước lượng chi phí LLM khi index (số của mình, chưa đo): khoảng 1,82M token / 1.200 ≈ 1.500+ chunk, mỗi chunk 2 lời gọi (trích + gleaning) ⇒ ~3.000+ lời gọi, cộng 2 lời gọi mỗi câu hỏi lúc truy vấn (5.200+ cho 2.613 câu).
+
+### 5.12. Kaggle cho Qwen2.5-14B, kho ATLAS, link dữ liệu DyG-RAG, đổi LLM (2026-11-30)
+
+**Link dữ liệu DyG-RAG** (`datasets/link.txt`, nguyên văn): `https://drive.google.com/drive/folders/1S8l4YGyBy4hywR2ca32UL3WyiKf5WYJ3?usp=sharing`. Thư mục Drive mở được, gồm 3 thư mục con `ComplexTR`, `TempReason`, `TimeQA` (ngày 16/7/2025); không hiện kích thước; chưa mở thư mục con nên **chưa xác nhận** có `Corpus.json` và `Question.json`. `reproduce/README.md`: "Built unified corpus by aggregating context from original question" (kho do họ tự dựng và khử trùng lặp); nguồn gốc dữ liệu: `wenhuchen/Time-Sensitive-QA`, `DAMO-NLP-SG/TempReason`, `tonytan48/complex-tr`.
+
+**Kaggle chạy Qwen2.5-14B?** (tìm kiếm web, chưa thử):
+- Dung lượng trọng số: khoảng 28 GB (BF16) và khoảng 9,9 GB (GPTQ-Int4) theo [benchmark của Qwen](https://qwen.readthedocs.io/en/v2.5/benchmark/speed_benchmark.html); bản 4-bit nằm vừa trong tổng 32 GB của hai T4, còn dư chỗ cho KV cache.
+- T4 (SM75) không có bf16, phải dùng `--dtype float16`. Một cấu hình Kaggle T4×2 đã kiểm với mô hình 3B: `--tensor-parallel-size 2 --dtype float16 --max-model-len 2048 --gpu-memory-utilization 0.70 --enforce-eager --disable-custom-all-reduce` ([nguồn](https://huggingface.co/waqasm86/vllm-kaggle-models)).
+- **Chưa tìm thấy báo cáo chạy đúng 14B AWQ/GPTQ trên Kaggle T4×2.** DyG-RAG cần ngữ cảnh dài (chunk 1.200 token + prompt có ví dụ few-shot; bài cắt đầu vào ở 16.384 token), nên `--max-model-len 2048` không đủ; cần thử tăng và theo dõi bộ nhớ (suy luận của mình).
+- Hạn mức: khoảng 30 giờ GPU/tuần, phiên 9–12 giờ (các nguồn mâu thuẫn); một nguồn 2026 nói P100 đã bị bỏ từ 15/9/2026 nhưng chưa có nguồn thứ hai xác nhận. Xem hạn mức thật trong tài khoản Kaggle.
+
+**Mình có cần dựng đồ thị lúc index và trích ràng buộc lúc truy vấn không?** Chỉ khi **cài lại DyG-RAG làm đối thủ**. Cơ chế 1 của mình không có đồ thị: bước tương ứng là (1) gán nhãn thời gian cho chunk lúc nạp (`ingestion_time` v3), (2) Query Profiler lúc truy vấn. Hệ của mình **vẫn phải tự nạp 3.159 tài liệu** của họ (gán `start_time`/`end_time` cho chunk bằng LLM) vì bộ không có nhãn thời gian từng chunk.
+
+**Có mô phỏng lại code của họ với LLM khác được không, có phải tune lại prompt không?** (từ `graphrag/prompt.py`, `_llm.py`, `_op.py`, `reproduce/timeqa.py`; phần đổi LLM là suy luận của agent đọc, chưa chạy)
+- **Không cần cài lại.** Mã dùng client OpenAI tương thích (`AsyncOpenAI`) trỏ vào `VLLM_BASE_URL`, tên model lấy từ biến môi trường `QWEN_BEST`; không có tên Qwen cứng trong các file đã đọc. Đổi LLM = đổi endpoint và tên model, và sửa `api_key="EMPTY"` cứng trong `reproduce/timeqa.py`.
+- **Prompt:** tiếng Anh, đầu ra JSON thuần (`dynamic_event_units`: `{"events":[{"event_id","sentence","context","time"}]}` kèm 2 ví dụ; `time_entity_extraction`: 7 ví dụ; `dynamic_QA`: văn bản tự do). Không thấy phụ thuộc hành vi riêng của Qwen. **Khuyến nghị: giữ nguyên prompt** (để công bằng), chỉ đo tỉ lệ lỗi parse.
+- **Rủi ro parse:** mã không đặt `response_format` hay `guided_json`; thử `json.loads`, nếu lỗi thì cắt từ "{" đầu đến "}" cuối rồi thử lại, nếu vẫn lỗi thì chunk đó **không có sự kiện, không gọi lại LLM**. Biến `failed_chunks` không bao giờ được tăng (tỉ lệ thành công luôn in 100%), nên **phải tự thêm bộ đếm** lỗi parse. Vòng gleaning dừng sớm nếu LLM trả "Yes." có dấu chấm (chuỗi chỉ được so với "yes" sau khi bỏ nháy, không bỏ dấu chấm). Nhiệt độ, max_tokens, stop không được đặt (lấy mặc định của server): phải ghi lại giá trị dùng.
+- Số vòng gleaning: `event_extract_max_gleaning = 3` là mặc định trong `_op.py`, còn lớp `GraphRAG` truyền cấu hình khác (báo cáo trước ghi 1): **cần xác nhận khi chạy**.
+- Đổi LLM nghĩa là kết quả **không còn là kết quả của bài** (bài dùng Qwen2.5-14B). Công bằng hơn: chạy lại Vanilla RAG, DyG-RAG và hệ mình cùng LLM.
+- Chưa đọc được `evaluate.py` lần này (nhưng đã đọc ở lượt trước, xem 5.9) và `_splitter.py`, `models/download.py`; raw `graphrag.py` ở gốc trả 404 do sai đường dẫn (file thật ở `graphrag/graphrag.py`).
+
+**Kho ATLAS cho TempRAGEval (repo `facebookresearch/atlas`, README + `preprocessing/download_corpus.py`):**
+- Tải được công khai: `python preprocessing/download_corpus.py --corpus corpora/wiki/enwiki-dec2021 --output_directory <thư mục>`; tệp `https://dl.fbaipublicfiles.com/atlas/corpora/wiki/enwiki-dec2021/text-list-100-sec.jsonl` (+ `infobox.jsonl`). Bảng README: dec2021 = 37,5M (**33,1M text**, 4,3M infobox). Mỗi dòng: `id`, `title`, `text`, (tùy chọn `section`). Khoảng 100 từ mỗi đoạn (suy từ tên tệp và README). **Dung lượng GB: không tìm thấy.**
+- Chỉ mục dựng sẵn chỉ có cho **dec2018** (28,4M text), không có cho dec2021. Muốn dùng kho 33,1M phải tự embed bằng Contriever; phép tính của agent (không từ repo): 33,1M × 768 chiều × 2 byte ≈ 51 GB chỉ riêng vector fp16.
+- **Repo MRAG không có bước dựng truy xuất từ kho:** `metriever.py` đọc `contriever_output` đã tính sẵn (jsonl, khóa `ctxs`); không có script tạo; một số đường dẫn trỏ máy của tác giả (`psgs_w100.json`). Phải tự viết bước Contriever top-1000.
+- Giấy phép: dữ liệu wiki CC-BY-SA, mã ATLAS CC-BY-NC (theo tóm tắt README, **chưa đọc nguyên văn**); repo ATLAS ghi "no longer maintained".
+- **Kết luận cho TempRAGEval:** tái lập đúng bài là có thể về nguyên tắc (kho công khai) nhưng rất nặng (embed 33,1M đoạn, tự viết bước truy xuất); dùng kho thu nhỏ thì không đặt số cạnh số bài. Vì vậy TempRAGEval chỉ làm bộ phụ cho so sánh giữa các hệ cùng kho nhỏ.
+
+**Những gì MRAG thật sự làm (đọc `metriever.py`, `prompts.py`, khác một số điều ở mục 1.4):** phân loại quan hệ thời gian bằng **luật** (`before/as of/by/until`, `after`, `between`, `other`) chứ không có prompt tách MC/TC; LLM chỉ rút từ khóa (prompt 11 ví dụ), viết tóm tắt từng đoạn (`LLMGenerations`) và làm reader; `--ctx-topk 100`, `--QFS-topk 5`, `--snt-topk 200`, LLM Llama-3.1-8B, reranker NV-Embed-v2, hybrid 0,8/0,2 khi dùng BM25.
+
+### 5.13. Quyết định (người dùng, 2026-11-30)
+
+- **Bỏ hẳn kho 33,1M của TempRAGEval** (không tải, không thu nhỏ để so). Cơ chế 1 so với **DyG-RAG trên TimeQA hard** (kho 3.159 tài liệu, 2.613 câu từ Google Drive của họ). TempRAGEval chỉ còn là bộ phụ giữa các hệ cùng kho nhỏ, nếu còn cần; mục 0 và 1 ở trên đọc kèm quyết định này.
+- Chạy DyG-RAG bằng **LLM của mình (DeepSeek)** với **prompt gốc giữ nguyên** (không tune lại); chỉ sửa endpoint, tên model, `api_key` (cứng `"EMPTY"` trong `reproduce/timeqa.py`) và thêm bộ đếm lỗi parse. Điều kiện chi tiết: mục 5.9 (công bằng) và 5.12 (đổi LLM).
+- **Cơ chế 2 và 3 dùng GPT-4o-mini** (người dùng, 2026-11-30): các bài so sánh dùng nhiều model khác nhau (MemoryAgentBench đổi model theo từng dòng bảng: GPT-4o, GPT-4o-mini, GPT-4.1-mini, Gemini-2.0-Flash, Claude-3.7-Sonnet; ECT-QA dùng GPT-4o-mini trả lời và chấm), nên chọn GPT-4o-mini làm LLM trả lời, và làm judge cho ECT-QA với prompt tự thiết kế theo định nghĩa của họ (đọc tay một mẫu). Cơ chế 3 so với dòng GPT-4o-mini của Bảng 10 (SH 63 / 58 / 45 ở 32K / 64K / 262K). Chưa xác nhận backbone của nhóm RAG/bộ nhớ trong bài (mục 4.1, Phụ lục F). Mỗi cấu hình chạy một lần, không tune lặp. Câu `unanswerable` (261 câu ECT-QA): hệ từ chối là đúng, đưa đáp án cụ thể là sai (prompt đếm `correctly refusal` / `incorrect` trong phụ lục bài).
