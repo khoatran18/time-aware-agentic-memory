@@ -66,3 +66,19 @@ def test_range_profiler_rejects_bad_partial_date():
     out = RangeExtraction(semantic_query="x", t_start="mid 1990")
     with pytest.raises(ValueError, match="không hợp lệ"):
         RangeProfiler(_FakeLLM(out)).profile("câu hỏi", T_NOW)
+
+
+def test_repair_before_moves_end_to_start_only_when_enabled():
+    out = RangeExtraction(semantic_query="x", t_end="2015-10", bound="before")
+    off = RangeProfiler(_FakeLLM(out)).profile("câu hỏi", T_NOW)
+    assert off.t_req == utc(T_NOW.year, T_NOW.month, T_NOW.day)  # hành vi cũ (M1): coi như không có mốc
+    on = RangeProfiler(_FakeLLM(out), repair_before=True).profile("câu hỏi", T_NOW)
+    assert on.t_req == utc(2015, 10, 1) and on.t_end == utc(2015, 10, 1)
+    ok = RangeExtraction(semantic_query="x", t_start="2015-10", bound="before")  # đúng chỗ thì không đổi
+    assert RangeProfiler(_FakeLLM(ok), repair_before=True).profile("câu hỏi", T_NOW).t_req == utc(2015, 10, 1)
+
+
+def test_use_facets_false_drops_domain_and_country():
+    out = {"t_start": "2015-10", "t_end": None, "bound": "exact", "use_t_now": False, "semantic_query": "q", "domain": "sports", "country": "gb"}
+    assert RangeProfiler(_FakeLLM(out)).profile("câu hỏi", T_NOW).filters == {"domain": "sports", "country": "GB"}
+    assert RangeProfiler(_FakeLLM(out), use_facets=False).profile("câu hỏi", T_NOW).filters == {}

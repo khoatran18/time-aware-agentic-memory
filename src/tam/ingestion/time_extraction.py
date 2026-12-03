@@ -75,6 +75,23 @@ class BatchTimes(BaseModel):
     items: list[ChunkTime]
 
 
+class ChunkTimeExtra(ChunkTime):
+    """Mục cho prompt `extra`: thêm `dates`, LLM liệt kê năm trước khi chọn `start`/`end` (docs/eval/17). Không đụng `ChunkTime` của M1."""
+
+    dates: list[str] | None = Field(
+        default=None,
+        description="Every year or date written in the chunk text that belongs to its own facts (full dates, month-year, "
+                    "bare years, both ends of a range, decades, dates in words such as 'mid-2009' -> '2009'). Empty only "
+                    "if the text has no such year",
+    )
+
+
+class BatchTimesExtra(BaseModel):
+    """Đầu ra có cấu trúc của prompt `extra`: một mục cho mỗi chunk."""
+
+    items: list[ChunkTimeExtra]
+
+
 def parse_partial_date(raw: str, *, end: bool) -> datetime:
     """'1985' / '1985-06' / '1985-06-15' -> datetime UTC. Mốc đầu lấy ngày đầu kỳ, mốc cuối lấy ngày cuối kỳ (bao gồm).
 
@@ -125,7 +142,18 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
-def ongoing_evidence_ok(evidence: str, corpus_norm: str) -> bool:
+def _norm_loose(text: str) -> str:
+    """Như `_norm` nhưng bỏ khoảng trắng quanh dấu câu và đưa các dấu gạch về `-` (chỉ cho prompt `extra`).
+
+    Văn bản chunk tách từ có khoảng trắng trước dấu câu ("July 1 , 2020", "2017–present") còn LLM hay chép "July 1, 2020", "2017-present";
+    `_norm` cho bằng chứng đúng bị hạ oan (docs/eval/17, mục 31, 32). `_norm` giữ nguyên để M1 không đổi."""
+    t = re.sub(r"[\u2010-\u2015\u2212]", "-", text)
+    t = re.sub(r"\s+([,.;:!?)\]])", r"\1", t)
+    t = re.sub(r"([(\[])\s+", r"\1", t)
+    return _norm(re.sub(r"\s*-\s*", "-", t))
+
+
+def ongoing_evidence_ok(evidence: str, corpus_norm: str, norm=_norm) -> bool:
     """Bằng chứng `ongoing` đạt khi (a) nằm nguyên văn trong văn bản của lô chunk (cả trang) và (b) chứa dấu hiệu còn hiệu lực.
 
     Cho phép bằng chứng ở chunk khác của trang: cùng một sự việc có thể được nói tiếp ở chunk sau (vd chunk 0 "joined City
@@ -133,8 +161,38 @@ def ongoing_evidence_ok(evidence: str, corpus_norm: str) -> bool:
 
     Bỏ qua dấu ngoặc kép bao quanh. Đây là kiểm tra heuristic cho tiếng Anh; xem docs/decisions/02_END_TIME_ONGOING.md.
     """
-    ev = _norm(evidence).strip("\"'` ")
+    ev = norm(evidence).strip("\"'` ")
     return bool(ev) and ev in corpus_norm and bool(_ONGOING_CUES.search(ev))
+
+
+_YEAR_IN_TEXT = re.compile(r"\b(1[0-9]{3}|20[0-3][0-9])\b")
+_DATE_IN_STR = re.compile(r"\d{4}(?:-\d{2})?")
+EXTRA_VERSION = "extra"  # prompt_version bật các tùy chọn bên dưới; file prompt ingest_extra_m1.md (M1 dùng v1 đến v3, không đổi)
+
+
+def add_year_hints(body: str) -> str:
+    """Thêm dưới mỗi chunk `[i] ...` một dòng liệt kê các năm bốn chữ số mã quét thấy (danh sách kiểm cho LLM, prompt extra)."""
+    parts = []
+    for part in re.split(r"(?m)^(?=\[\d+\] )", body):
+        if not part.strip():
+            continue
+        years = sorted(set(_YEAR_IN_TEXT.findall(part)))
+        parts.append(f"{part.rstrip()}\n(Years found in this chunk by a text scan: {', '.join(years) if years else 'none'})\n")
+    return "\n".join(parts)
+
+
+def end_from_dates(item: ChunkTime) -> bool:
+    """Quy tắc mã sau LLM: `end` rỗng, chunk không ongoing và `dates` của chính LLM có từ hai năm khác nhau thì `end` = mốc muộn nhất.
+
+    LLM hay ghi đủ `dates` nhưng để `end` rỗng (docs/eval/17, mục 19). Không áp khi mốc muộn nhất sớm hơn `start`. Trả True nếu đã sửa."""
+    dates = getattr(item, "dates", None)
+    if item.end or item.ongoing or not item.start or not dates:
+        return False
+    found = sorted({m for d in dates for m in _DATE_IN_STR.findall(str(d))})
+    if len({y[:4] for y in found}) < 2 or found[-1][:4] < item.start[:4]:
+        return False
+    item.end = found[-1]
+    return True
 
 
 class TimeExtractor:
@@ -143,17 +201,28 @@ class TimeExtractor:
     def __init__(
         self, llm: BaseChatModel, *, prompt: str | None = None, batch_size: int = 30, max_attempts: int = 3,
         cache: CacheStore | None = None, prompt_version: str = PROMPT_VERSION,
+        year_hints: bool | None = None, retry_missing: bool | None = None, end_from_dates: bool | None = None,
     ) -> None:
         """`llm`: chat model (role ingestion_time). `batch_size`: số chunk tối đa trong một lệnh gọi.
 
-        `prompt_version`: phiên bản file prompt (`ingestion_time_<v>.md`); mặc định `v1` giữ nguyên hành vi cũ. `prompt` (nội dung) thắng nếu có."""
+        `prompt_version`: phiên bản file prompt (`ingestion_time_<v>.md`); mặc định `v1` giữ nguyên hành vi cũ. `prompt` (nội dung) thắng nếu có.
+
+        `prompt_version == "extra"` (file `ingest_extra_m1.md`, dùng cho bộ extra, GPT-4o-mini) bật thêm: schema có `dates`, `year_hints` (dòng năm
+        quét bằng mã dưới mỗi chunk), `retry_missing` (hỏi lại chunk LLM bỏ sót), `end_from_dates` (mã điền `end`), so khớp bằng chứng `ongoing`
+        chịu dấu câu và dấu gạch. Ba tùy chọn để None thì theo `prompt_version`; v1 đến v3 (M1) giữ nguyên hành vi và schema."""
+        extra = prompt_version == EXTRA_VERSION
+        self._schema = BatchTimesExtra if extra else BatchTimes
+        self._norm = _norm_loose if extra else _norm
         self._llm = llm
-        self._chain = llm.with_structured_output(BatchTimes)
+        self._chain = llm.with_structured_output(self._schema)
         self.prompt_version = prompt_version
         self._prompt = prompt if prompt is not None else prompt_path(prompt_version).read_text(encoding="utf-8")
         self._batch_size = batch_size
         self._max_attempts = max_attempts
         self._cache = cache
+        self._year_hints = extra if year_hints is None else year_hints
+        self._retry_missing = extra if retry_missing is None else retry_missing
+        self._end_from_dates = extra if end_from_dates is None else end_from_dates
 
     def extract(self, doc_title: str, chunks: Sequence[RawChunk]) -> list[TimeResult]:
         """Kết quả cùng thứ tự với `chunks`. Chunk LLM bỏ sót được coi là không có mốc."""
@@ -166,17 +235,23 @@ class TimeExtractor:
         """Một lệnh gọi LLM cho một lô; index trong lô bắt đầu từ 0."""
         system = self._prompt.replace("{doc_title}", doc_title).replace("{domains}", domains_prompt())
         body = "\n\n".join(f"[{i}] {c.text}" for i, c in enumerate(batch))
+        if self._year_hints:
+            body = add_year_hints(body)
         messages = [("system", system), ("human", body)]
-        out = invoke_structured(self._llm, self._chain, BatchTimes, messages, max_attempts=self._max_attempts, cache=self._cache)
+        out = invoke_structured(self._llm, self._chain, self._schema, messages, max_attempts=self._max_attempts, cache=self._cache)
         if out is None:  # lỗi định dạng sau mọi lần thử: không đoán, đánh dấu riêng để không lẫn với "không có mốc"
             return [TimeResult(None, "llm_error") for _ in batch]
-        corpus = _norm(" ".join(c.text for c in batch))
+        if self._retry_missing:
+            out = self._ask_missing(out, system, body, len(batch))
+        corpus = self._norm(" ".join(c.text for c in batch))
         downgraded: set[int] = set()
         for item in out.items:
-            if item.ongoing and not ongoing_evidence_ok(item.ongoing_evidence, corpus):
+            if item.ongoing and not ongoing_evidence_ok(item.ongoing_evidence, corpus, self._norm):
                 logger.warning("Hạ ongoing (chunk %d): bằng chứng không đạt: %r", item.index, item.ongoing_evidence[:80])
                 item.ongoing = False
                 downgraded.add(item.index)
+            if self._end_from_dates and end_from_dates(item):
+                logger.debug("end_from_dates (chunk %d): end=%s từ dates=%s", item.index, item.end, item.dates)
             logger.debug("Mốc chunk %d: start=%s end=%s ongoing=%s | %s | %s", item.index, item.start, item.end,
                          item.ongoing, item.reason_end_date, item.reason_domain)
         by_index = {item.index: item for item in out.items}
@@ -188,3 +263,18 @@ class TimeExtractor:
             res = to_span(by_index[i])
             results.append(replace(res, ongoing_downgraded=True) if i in downgraded else res)
         return results
+
+    def _ask_missing(self, out, system: str, body: str, n: int):
+        """LLM hay bỏ mục ở cuối lô (docs/eval/17, mục 13): hỏi lại đúng các chunk thiếu, tối đa 2 lần; lỗi thì giữ kết quả đang có."""
+        for _ in range(2):
+            missing = sorted(set(range(n)) - {it.index for it in out.items})
+            if not missing:
+                break
+            note = (f"\n\nYour answer is missing the items for chunk(s) {', '.join(map(str, missing))}. Return an item ONLY for these "
+                    "chunk(s), with the same index numbers; use the other chunks as context. Do not repeat the others.")
+            more = invoke_structured(self._llm, self._chain, self._schema, [("system", system), ("human", body + note)],
+                                     max_attempts=self._max_attempts, cache=self._cache)
+            if more is None:
+                break
+            out.items.extend(it for it in more.items if it.index in missing)
+        return out

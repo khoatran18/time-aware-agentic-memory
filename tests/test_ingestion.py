@@ -285,3 +285,79 @@ def test_prompt_version_selects_file():
     with pytest.raises(ValueError, match="phiên bản"):
         prompt_path("v9")
     assert TimeExtractor(FakeLLM(by_text({})), prompt_version="v2").prompt_version == "v2"
+
+
+# ---- prompt `extra` (bộ extra, GPT-4o-mini; M1 không đổi) ----
+def test_m1_versions_keep_old_behaviour_and_extra_is_separate():
+    from tam.ingestion.time_extraction import BatchTimesExtra, prompt_path
+
+    for v in ("v1", "v2", "v3"):
+        ext = TimeExtractor(FakeLLM(by_text({})), prompt_version=v)
+        assert ext._schema is BatchTimes and not (ext._year_hints or ext._retry_missing or ext._end_from_dates)
+    assert prompt_path("v3").name == "ingest_m1.md"
+    class AnyLlm:
+        def with_structured_output(self, schema):
+            return None
+
+    ext = TimeExtractor(AnyLlm(), prompt_version="extra")
+    assert ext._schema is BatchTimesExtra and ext._year_hints and ext._retry_missing and ext._end_from_dates
+    assert prompt_path("extra").name == "ingest_extra_m1.md"
+    text = prompt_path("extra").read_text(encoding="utf-8")
+    assert text.count("{doc_title}") == 1 and text.count("{domains}") == 1
+
+
+def test_norm_loose_handles_spaces_before_punctuation_and_dashes():
+    from tam.ingestion.time_extraction import _norm, _norm_loose, ongoing_evidence_ok
+
+    corpus = _norm_loose("As of July 1 , 2020 , she is also a board member . Shown on TV 2017–present .")
+    assert ongoing_evidence_ok("As of July 1, 2020", corpus, _norm_loose)
+    assert ongoing_evidence_ok("2017-present", corpus, _norm_loose)
+    assert not ongoing_evidence_ok("As of July 1, 2021", corpus, _norm_loose)
+    assert not ongoing_evidence_ok("As of July 1, 2020", _norm("As of July 1 , 2020 ,"), _norm)  # `_norm` của M1 giữ nguyên, vẫn chặt
+
+
+def test_add_year_hints_lists_years_per_chunk():
+    from tam.ingestion.time_extraction import add_year_hints
+
+    out = add_year_hints("[0] In 1999 and 2003 he moved .\n\n[1] Nothing here .")
+    assert "[0] In 1999 and 2003 he moved .\n(Years found in this chunk by a text scan: 1999, 2003)" in out
+    assert "[1] Nothing here .\n(Years found in this chunk by a text scan: none)" in out
+
+
+def test_end_from_dates_rule():
+    from tam.ingestion.time_extraction import ChunkTimeExtra, end_from_dates
+
+    it = ChunkTimeExtra(index=0, start="1990", dates=["1990", "1996-03", "2000"])
+    assert end_from_dates(it) and it.end == "2000"
+    assert not end_from_dates(ChunkTimeExtra(index=0, start="1990", dates=["1990", "1990-05"]))            # một năm
+    assert not end_from_dates(ChunkTimeExtra(index=0, start="1990", end="1995", dates=["1990", "2000"]))   # đã có end
+    assert not end_from_dates(ChunkTimeExtra(index=0, start="1990", ongoing=True, dates=["1990", "2000"]))
+    assert not end_from_dates(ChunkTimeExtra(index=0, start="2005", dates=["1990", "2000"]))               # mốc muộn nhất sớm hơn start
+
+
+def test_extra_asks_missing_chunks_and_fills_end():
+    from tam.ingestion.time_extraction import BatchTimesExtra, ChunkTimeExtra
+
+    doc = make_doc([(f"S{i}", f"year {1990 + i} text") for i in range(3)])
+    calls = []
+
+    class Llm:
+        def with_structured_output(self, schema):
+            assert schema is BatchTimesExtra
+            outer = self
+
+            class _Chain:
+                def invoke(self, messages):
+                    calls.append(messages)
+                    if len(calls) == 1:   # lần đầu bỏ sót chunk 2; lần hai trả đúng chunk thiếu
+                        return BatchTimesExtra(items=[ChunkTimeExtra(index=0, start="1990", dates=["1990", "1995"]),
+                                                      ChunkTimeExtra(index=1, start="1991")])
+                    assert "missing the items for chunk(s) 2" in messages[1][1]
+                    return BatchTimesExtra(items=[ChunkTimeExtra(index=2, start="1992")])
+
+            return _Chain()
+
+    res = TimeExtractor(Llm(), prompt_version="extra").extract(doc.title, chunk_document(doc))
+    assert len(calls) == 2 and "Years found in this chunk by a text scan: 1990" in calls[0][1][1]
+    assert all(r.span is not None for r in res)
+    assert res[0].span.end.year == 1995 and res[0].end_status == "known"

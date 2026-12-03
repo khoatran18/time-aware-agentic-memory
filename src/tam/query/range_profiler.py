@@ -43,11 +43,14 @@ class RangeExtraction(BaseModel):
 class RangeProfiler:
     """Biến câu hỏi thô thành ProfiledQuery có `t_req` (= qs) và `t_end` (= qe). LLM và đồng hồ đều được tiêm vào."""
 
-    def __init__(self, llm: BaseChatModel, *, prompt: str | None = None, cache: CacheStore | None = None, before_lower: str = "point") -> None:
-        """`before_lower`: cận dưới của "before X": `point` (qs = qe = X, mặc định) hoặc `min` (mở về 0001-01-01), xem `expand_range`."""
+    def __init__(self, llm: BaseChatModel, *, prompt: str | None = None, cache: CacheStore | None = None, before_lower: str = "point",
+                 repair_before: bool = False, use_facets: bool = True) -> None:
+        """`before_lower`: cận dưới của "before X": `point` (qs = qe = X, mặc định) hoặc `min` (mở về 0001-01-01), xem `expand_range`.
+        `repair_before`: "before X" mà LLM đặt X ở `t_end` và để `t_start` rỗng thì chuyển X sang `t_start` (nếu không, `expand_range` coi như không có mốc và trả hôm nay). Mặc định tắt (M1 giữ hành vi cũ); bộ extra bật. `use_facets`: False thì bỏ `domain`/`country` khỏi `filters` (mặc định True như cũ)."""
         if before_lower not in BEFORE_LOWER_MODES:
             raise ValueError(f"before_lower không hợp lệ: {before_lower!r}; cho phép {BEFORE_LOWER_MODES}")
-        self._llm, self._cache, self._before_lower = llm, cache, before_lower
+        self._llm, self._cache, self._before_lower, self._repair_before = llm, cache, before_lower, repair_before
+        self._use_facets = use_facets  # False (bộ extra): bỏ domain/country của profile; kho extra không có payload country, domain khác nhãn ingest
         self._chain = llm.with_structured_output(RangeExtraction)
         self._prompt = prompt if prompt is not None else PROMPT_PATH.read_text(encoding="utf-8")
 
@@ -71,14 +74,16 @@ class RangeProfiler:
         """Từ đầu ra thô của LLM dựng ProfiledQuery (tách riêng để script ghi được cả đầu ra thô mà không gọi LLM hai lần)."""
         if t_now.tzinfo is None:
             t_now = t_now.replace(tzinfo=timezone.utc)
+        if self._repair_before and out.bound == "before" and not out.t_start and out.t_end:
+            out = out.model_copy(update={"t_start": out.t_end, "t_end": None})
         try:
             qs, qe = expand_range(out.t_start, out.t_end, out.bound, t_now, before_lower=self._before_lower)
         except ValueError as exc:
             raise ValueError(f"LLM trả mốc thời gian không hợp lệ: {exc} (câu hỏi: {question!r})") from exc
         filters = {}
-        if out.domain and out.domain.strip():
+        if self._use_facets and out.domain and out.domain.strip():
             filters["domain"] = out.domain.strip().lower()
-        if out.country and out.country.strip():
+        if self._use_facets and out.country and out.country.strip():
             filters["country"] = out.country.strip().upper()
         assert set(filters) <= FACET_KEYS
         semantic_query = out.semantic_query.strip() or question.strip()

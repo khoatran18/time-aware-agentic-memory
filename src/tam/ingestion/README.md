@@ -9,7 +9,7 @@
 | `types.py` | Kiểu trung gian (dataclass bất biến): `Section`, `RawDoc`, `RawChunk`, `TimeSpan`, `TimeResult` | (không) |
 | `loaders/timeqa.py` | `load_pages(path, page_ids=None)`: đọc `pages.jsonl` của TimeQA, mỗi dòng một trang Wikipedia → `RawDoc` | `types` |
 | `chunking.py` | `chunk_document(doc)`: mỗi section một chunk; `content_hash(text)` | `types` |
-| `time_extraction.py` | `TimeExtractor.extract(title, chunks)`: LLM trích khoảng hiệu lực theo lô; `to_span`, `parse_partial_date` | LLM (tiêm vào), prompt `ingestion_time_v1.md` |
+| `time_extraction.py` | `TimeExtractor.extract(title, chunks)`: LLM trích khoảng hiệu lực theo lô; `to_span`, `parse_partial_date` | LLM (tiêm vào), prompt `ingestion_time_v1.md`; `prompt_version="extra"` (bộ extra) bật thêm `dates`, năm quét bằng mã, hỏi lại chunk thiếu, `end_from_dates` |
 | `pipeline.py` | `IngestionPipeline.run(docs)`: **nơi duy nhất gọi các file còn lại**; `Sink` (ABC), `VectorSink`, `IngestStats` | `chunking`, `time_extraction`, `Sink` |
 
 `chunking.py`, `time_extraction.py` và loader **không gọi nhau**; chỉ `pipeline.py` nối chúng.
