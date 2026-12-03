@@ -387,3 +387,85 @@ Hệ đồ án (`m1_v4`): LLM gán `[start, end]` + `ongoing` + `end_status` (kn
 - **Cái còn lại để gọi là đề xuất** là **thiết kế tích hợp có đo đạc**, không phải kỹ thuật đơn lẻ: (1) trạng thái chunk có phân biệt `known` / `ongoing` / `unknown` kèm kiểm bằng chứng `ongoing` nguyên văn; (2) lọc cứng chống rò rỉ tương lai kết hợp điểm thời gian theo trạng thái chunk và hybrid dense + BM25; (3) tách Evolution và Falsehood (`end_time` so với `invalidated_at`; **ingestion hiện chưa tự gán `invalidated_at`**, dành cho Cơ chế 3); (4) bảng đo có kiểm soát trên cùng dữ liệu: 15 hệ (10 pipeline, 5 agent) trên `tune`, `valid`, `test_clean` với judge LLM và kiểm tay.
 - Cách gọi gợi ý trong luận văn: "pipeline truy xuất theo khoảng hiệu lực với lọc cứng chống rò rỉ tương lai", nêu rõ nền từ các bài trên và phần khác biệt ở mục 13.2; **không** gọi là "phương pháp mới" nếu chưa có ablation chứng minh từng phần.
 - Bằng chứng ủng hộ mức "đề xuất có điều kiện": các bài khác cho thấy lọc cứng **chỉ có lợi khi mốc sạch** (mục 12.5), nên ablation ba chế độ (không lọc, lọc cứng, lọc mềm) trên mốc LLM gán là phần cần có để biện minh.
+
+## 14. Đã kiểm dữ liệu DyG-RAG thật (2026-12-01)
+
+Vị trí: `dataset/external/dyg_rag/{TimeQA,TempReason,ComplexTR}/` (mỗi bộ có `Corpus.json`, `Question.json`, `statistics.json`). Tải từ Drive của tác giả, ngày file 05/2025 (TimeQA) và 06/2025 (hai bộ kia).
+
+| | TimeQA | TempReason (L2) | ComplexTR |
+|---|---:|---:|---:|
+| Số tài liệu | 3.159 | 2.721 | 112 |
+| Số câu hỏi | 2.613 | 5.397 | **329** (bài DyG-RAG ghi 312) |
+| Tổng token | 1,82M | 2,67M | 0,24M |
+| Token/tài liệu (TB) | 576 | 980 | 2.144 |
+| Tài liệu có xuống dòng | 0 | 1.928 | 0 |
+| Trường câu hỏi | id, question, answer | + date, original_id | id, question, answer |
+| Trường tài liệu | doc_id, title, context | + tokens | doc_id, title, context |
+
+- **Không bộ nào có nhãn đoạn vàng** (câu hỏi không có `doc_id`), nên không đo được retrieval theo chunk, chỉ đo đáp án cuối.
+- **TimeQA**: mỗi tài liệu là một *mục* của trang Wikipedia (title kiểu "Club career", "Early life"; 3.159 mục / 738 trang của `C/test.hard`). 2.613/2.613 câu khớp văn bản với `C/test.hard.jsonl`; 2.602/2.613 đáp án xuất hiện trong kho. Dữ liệu mốc thời gian của bộ gốc (`time_start`, `answers.para`) không có trong bản này. Văn bản đã tách token ("( ; )").
+- **TempReason, ComplexTR**: mỗi tài liệu là một trang đã gộp (tiêu đề dính tên: "Jaroslav PelikanJaroslav Jan"); TempReason có `date` đầy đủ trong câu hỏi.
+- Dạng câu hỏi (đếm theo mẫu chữ, tự phân loại): TimeQA "in <mốc>" 1.064, "between X and Y" 1.007, "before/after" 409, khác 133; TempReason 100% "in <tháng, năm>"; ComplexTR before/after 183, in 72, from..to 49, khác 25. Chủ đề: TimeQA team/position/employer/school/party; TempReason Who was the (1.627), team (1.336), position (1.142), employer (893), party (154); ComplexTR employer 93+19, party 38+15, position 20+9, đa đáp án (số nhiều) ~48.
+
+### 14.1 Kho TimeQA của DyG-RAG gộp đoạn của nhiều người theo tên mục (kiểm 2026-12-01)
+
+- `Corpus.json` TimeQA có 3.159 tài liệu, **title không trùng nhau**: mọi đoạn cùng tên mục ("Club career", "International career", "Biography", "Early life"...) của **các trang khác nhau** bị nối thành một tài liệu. Ví dụ doc 1 "Club career" 9.131 từ, doc 2 "International career" 15.000 từ, trộn câu của nhiều cầu thủ, không có dấu ngăn, không có tên người ở đầu. 71 tài liệu dài hơn 2.000 từ, chiếm 469k/1,32M từ (36%).
+- Tổng nội dung tương đương `pages.jsonl` của bạn cho 738 trang của `C/test.hard`: 20.203 đoạn, 1,30M từ, ~1,79M token (so với 1,82M token của họ). Cùng văn bản, khác cách nhóm.
+- Hệ quả: câu như "Which team did Attaphol Buspakom play for in 1987?" cần đoạn Club career không còn tên người trong tài liệu gộp. Khả năng cao đây là gốc issue #13 (chưa đọc nội dung issue).
+- Chi phí ingest Mechanism 1 (ước, chưa chạy; giá DeepSeek Flash 0,15/0,60 USD mỗi triệu token vào/ra): ~1,8M token đoạn + lời nhắc ~3M vào, ~0,3M ra → khoảng 0,6 USD. Truy vấn: 2.613 câu x ~3k token → khoảng 1–2 USD cho mỗi hệ pipeline; hệ agent nhiều hơn.
+
+### 14.2 Đọc bài và repo DyG-RAG về cách dựng kho (2026-12-01, qua agent đọc web, chưa đối chiếu bản gốc)
+
+- Bài mục 4.1.1: chỉ nói "chuyển thành kho tài liệu thống nhất". `reproduce/README.md`: "tổng hợp ngữ cảnh từ câu hỏi gốc", "bỏ tài liệu trùng và dư", "gộp nội dung chồng lấn". Script dựng `Corpus.json`/`Question.json`: **không có trong repo**; không có khóa gộp nào được nêu.
+- `reproduce/{timeqa,tempreason,complextr}.py` gần giống hệt nhau: đọc `datasets/<Bộ>/Corpus.json`, `Question.json`, dựng mỗi tài liệu = `Title: <title>\nDocument ID: <số thứ tự dòng>\n\n<context>`, `insert` một lần, truy vấn top_k=20 mode dynamic, chấm F1/ACC. **Không xử lý, gộp hay khử trùng gì**; không đọc file gốc nào.
+- `_op.py`: chunk theo từng tài liệu, cửa sổ 1.200 token, bước 1.136; tiêu đề chỉ gắn làm metadata `doc_title` cho mỗi chunk và đưa vào prompt trích sự kiện ("Title: ..."). Id chunk = hash nội dung, chunk giống hệt nhau từ hai tài liệu bị ghi đè. Thực thể của sự kiện do NER BERT, không phải LLM; không thấy chỗ nào thêm tên người cho từng sự kiện.
+- Kiểm dữ liệu: kho TimeQA của họ chỉ chứa đoạn của 738 trang `C/test.hard` (298/300 đoạn mẫu có mặt; 0/300 từ 4.077 trang còn lại của `pages.jsonl`). Chiều ngược lại 259/300 đầu tài liệu của họ tìm thấy trong `pages.jsonl` (41 mẫu không khớp 80 ký tự đầu, chưa tìm nguyên nhân).
+
+### 14.3 TempReason/ComplexTR: dạng tài liệu và dạng câu hỏi (kiểm 2026-12-01, tự phân loại bằng mẫu chữ)
+
+- **Sửa nhận định trước:** tài liệu TempReason không toàn là bài Wikipedia. Có tài liệu là **danh sách sự kiện kiểu Wikidata**, title là mấy chữ đầu câu. Ví dụ doc "Goran Tomić is" (60 từ): "Goran Tomić is the head coach of HNK Rijeka from Mar, 2021 to May, 2022. Fausto Budicin is the head coach of HNK Rijeka from Jul, 2022 to Dec, 2022. Simon Rožman ... Igor Bišćan ...". Câu "Who was the head coach of HNK Rijeka in Jul, 2019?" (đáp án Igor Bišćan) được trả lời bằng tài liệu của huấn luyện viên, có nhắc tên đội và đủ khoảng start–end. Doc đội "HNK Rijeka" (1.395 từ) không chứa tên các huấn luyện viên đó.
+- Dạng câu hỏi theo bộ: TimeQA (= `C/test.hard`) in 40,7% / between 38,5% / before-after 15,7% / khác 5,1%; TempReason in 100%; ComplexTR before/after 55,6% (183) / in 21,9% (72) / from..to 14,9% (49) / khác 7,6% (25).
+- Bộ câu hỏi của đồ án (`test_clean`, 400 câu; nguồn D/test 266, D/train 117, C 17): in ~45,0% (180) / between 40,5% (162) / before-after 13,2% (53) / khác 1,2% (5). Mẫu chữ có thể đếm thiếu "in" khi câu viết kiểu "In feb 1998, ...".
+
+### 14.4 Cách chấm của DyG-RAG (đọc mã, 2026-12-01; qua agent đọc web, cần đối chiếu bản gốc khi trích)
+
+Nguồn: https://github.com/RingBDStack/DyG-RAG/blob/main/graphrag/evaluate.py (340 dòng, đọc đủ). Đầu file ghi "tham khảo từ https://github.com/JayLZhou/GraphRAG" (chưa đọc). Bài (2507.13396 mục 4.2; IA-RAG 2606.06044 mục 4.1) chỉ nói "theo giao thức token-level của Zhou et al. 2025 (arXiv:2503.04338), báo Accuracy và Recall", **không có công thức**; F1 không xuất hiện trong bài.
+
+- **Chuẩn hóa:** chữ thường, bỏ dấu câu (không chèn cách: "U.S." -> "us"), bỏ mạo từ `a|an|the`, gộp khoảng trắng; không stemming. Token = tách theo khoảng trắng sau chuẩn hóa. Dự đoán: `|` và xuống dòng thành khoảng trắng.
+- **Tách đáp án vàng:** có `|` thì tách theo `|`; nếu không có mà có `"` thì đọc bằng csv; nếu không thì có `,` thì tách theo dấu phẩy; còn lại là một đáp án. Mọi phần đều bắt buộc, không coi là phương án thay thế.
+- **ACC (mỗi câu):** một đáp án: chuẩn hóa(vàng) **là chuỗi con** của chuẩn hóa(dự đoán) thì 1, ngược lại 0 (không phải khớp chính xác, không ngưỡng; vàng rỗng thì luôn 1). Nhiều phần: 1 khi mọi phần đều là chuỗi con.
+- **Recall (mỗi câu):** một đáp án: `số token trùng / số token của vàng` (trùng tính theo `Counter`); nhiều phần: `số phần có mặt / tổng số phần`.
+- **F1:** `2PR/(P+R)` trên token trùng; nhiều phần thì F1 = recall. Tính nhưng không ghi vào file `_eval.json` (chỉ ghi accuracy và f1; bài không báo F1).
+- **Dự đoán rỗng:** F1 = 0, ACC = 0 trừ khi vàng rỗng.
+- **Gộp:** trung bình cộng theo câu (macro), nhân 100; chỉ tính các dòng có `status == "success"`.
+- **Mẫu so:** dùng cùng hàm này cho hệ của đồ án để phần cách chấm khớp; ACC là chuỗi con nên câu trả lời dài dễ được điểm, giữ câu trả lời ngắn (họ dùng `response_type = "Short Answer or Direct Response"`).
+
+### 14.5 Điểm benchmark: Qwen2.5-14B-Instruct và GPT-4o-mini (2026-12-02)
+
+Mục đích: có căn cứ để thay Qwen2.5-14B-Instruct (model của DyG-RAG, cần GPU) bằng GPT-4o-mini (gọi qua API) khi không có GPU. Nguồn: bảng instruct trong bài [Qwen2.5-LLM](https://qwenlm.github.io/blog/qwen2.5-llm/) (19/09/2024); số do nhóm Qwen tự công bố, mỗi số một lần chạy, chưa kiểm độc lập (agent đọc web, cần đối chiếu bản gốc khi trích). Trang `qwen.ai/blog?id=qwen2.5-llm` không hiển thị nội dung khi đọc tự động nên đọc bản gốc tại `qwenlm.github.io`.
+
+Chỉ chọn các chỉ số liên quan đến tác vụ (đọc hiểu văn bản tiếng Anh, làm đúng định dạng); bỏ lập trình, toán và tiếng Trung vì tác vụ không dùng. Số lớn hơn trong mỗi hàng in đậm.
+
+| Benchmark | Đo gì và vì sao liên quan | GPT-4o-mini | Qwen2.5-14B-Instruct | Chênh |
+|---|---|---|---|---|
+| MMLU-Pro | Kiến thức và suy luận trắc nghiệm khó, tiếng Anh; phản ánh khả năng hiểu văn bản | 63,1 | **63,7** | 0,6 |
+| MMLU-redux | MMLU đã sửa lỗi nhãn; cùng ý nghĩa với dòng trên | **81,5** | 80,0 | 1,5 |
+| LiveBench 0831 | Bộ kiểm tổng hợp, câu hỏi mới nên khó "học thuộc" | 43,3 | **44,4** | 1,1 |
+| IFEval (strict-prompt) | Làm đúng các ràng buộc có thể kiểm tự động trong chỉ dẫn; gần với việc xuất JSON đúng định dạng | 80,4 | **81,0** | 0,6 |
+
+Kết luận có thể viết: hai model ngang nhau (chênh dưới 2 điểm) về hiểu văn bản tổng quát và làm theo chỉ dẫn định dạng.
+
+Giới hạn cần ghi kèm:
+- Không benchmark nào trong bảng đo trực tiếp trích xuất thông tin, xuất JSON hoàn chỉnh hay suy luận ngày tháng; bằng chứng trực tiếp cho tác vụ ingest là phép chạy cùng prompt trên cùng trang (xem `local/tune_ingest`, chỉ số "lọc nhầm").
+- Các chỉ số bị bỏ có chênh rõ: GPQA (Qwen hơn 5,3), MATH (Qwen hơn 9,8), Arena-Hard (GPT-4o-mini hơn 6,6), HumanEval (GPT-4o-mini hơn 4,9), MBPP (GPT-4o-mini hơn 3,7). Nêu cả hai chiều khi viết báo cáo.
+- Điểm của nhóm Qwen có thể dùng prompt và cách chấm riêng; đây là số công bố, không phải số mình chạy lại.
+
+Cách viết trong báo cáo (văn phong, giữ phạm vi và nguồn; chênh khoảng 1 điểm không có kiểm định thống kê nên không viết "bằng nhau"):
+- Tiếng Việt: "Theo các số liệu do nhóm Qwen công bố, GPT-4o-mini và Qwen2.5-14B-Instruct cho điểm tương đương (chênh dưới 2 điểm) trên các benchmark về hiểu văn bản tổng quát (MMLU-Pro, MMLU-redux, LiveBench) và làm theo chỉ dẫn định dạng (IFEval). Vì vậy hai model được coi là có năng lực ở mức so sánh được (comparable), và GPT-4o-mini được dùng thay Qwen2.5-14B-Instruct trong thực nghiệm do không có GPU để chạy model gốc. Các chỉ số này không đo trực tiếp việc trích xuất thông tin thời gian, nên có bổ sung đối chiếu trực tiếp trên tác vụ ingest bằng chỉ số lọc nhầm."
+- Tiếng Anh: "According to the figures reported by the Qwen team, GPT-4o-mini and Qwen2.5-14B-Instruct perform comparably (within 2 points) on general language understanding (MMLU-Pro, MMLU-redux, LiveBench) and format-constrained instruction following (IFEval)."
+- Nên dùng: "so sánh được" (comparable), "cùng mức" (on par), "chênh lệch nhỏ" (differences within about 2 points). Tránh: "giống nhau", "bằng nhau", "không khác biệt", "tốt hơn" cho một bên, và kết luận chung "hai model tương đương" không nêu chỉ số nào.
+
+
+### 14.6 Bằng chứng thực nghiệm trên ingest (bổ sung 2026-12-02)
+
+Ngoài điểm benchmark ở 14.5, đã so trực tiếp Qwen2.5-14B và GPT-4o-mini trên bước gán mốc (ingest) với cùng prompt q2 trên 90 trang TimeQA dev.hard (A60 + B30): cùng năm `start` cho 72% chunk (lệch không quá một năm 76%), tương quan theo trang r ≈ 0,6 đến 0,7, và với nhãn tham chiếu đọc tay (144 chunk) không phát hiện khác biệt có ý nghĩa (66 so với 60, McNemar p = 0,43), nhưng profile lỗi khác nhau (GPT `start` đúng hơn, Qwen `end` đủ hơn). Chưa đủ để nói "tương đương trong ±5 điểm" (khoảng tin cậy chưa loại được chênh 5 đến 7 điểm). Chi tiết, bảng số, khoảng tin cậy và cách viết: `docs/eval/17_INGEST_PROMPT_TUNE_20PAGES.md` mục 20 đến 22.
