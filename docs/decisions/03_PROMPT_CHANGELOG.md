@@ -12,6 +12,9 @@ Mỗi dòng: ngày, file prompt, đổi gì, vì sao, hiệu quả đo được 
 |---|---|---|
 | `ingestion_time` | `v1` | Bản mặc định, dùng ở mọi kết quả đến 2026-10-20 |
 | `ingestion_time` | `v3` | **Đã chạy cả bộ thật** (2026-10-21; kết quả `eval/05` mục 6.13): v2 + phân biệt "các giai đoạn riêng" với "một nhiệm kỳ đang diễn ra" khi chunk có nhiều mốc. Chọn bằng `--prompt-version v3` |
+| `ingestion_time` | `extra` | **Chỉ cho bộ extra, không phải M1** (2026-12-02; file `ingest_extra_m1.md`, = q9 của `eval/17`): v3 + `dates`, dòng năm quét bằng mã, quy tắc cùng giai đoạn. Kèm mã hỏi lại chunk thiếu, `end_from_dates`. M1 vẫn dùng v3 |
+| `time_extractor` (Profiler) | `extra` | **Chỉ cho bộ extra, không phải M1** (2026-12-02; file `profiler_extra_m1.md`): v2 + early/mid/late (4 năm đầu/3 giữa/3 cuối) + "before X" đặt X ở `t_start`, kèm mã `repair_before` (X ở `t_end` thì chuyển sang `t_start`). 64/66 và 47/50 câu đúng (`eval/17` mục 34); "before X" giữ `before_lower="point"`. M1 vẫn dùng v2 Dùng với `RangeProfiler(repair_before=True, use_facets=False)`: bỏ `domain`/`country` khỏi bộ lọc (kho extra không có `country`; xem docs/eval/17 mục 36.6). |
+| `ingest_extra_m2` | `v10` | **Chỉ cho bộ extra của M2 (ECT-QA, so với TG-RAG), không thay `ingest_m2`** (2026-12-03; file `ingest_extra_m2.md`): v3 thêm grounding và `evidence` nguyên văn, v8 thêm `kind`/`scope` và bỏ danh sách khóa, v10 thêm `basis` hai nhãn và `is_current`. Chạy kèm mã `postfilter.py` (lọc, chuẩn hóa khóa, gán kỳ). Trên 6 bài: bịa 1/167; trên EOG 20 quý: 14/15 câu evidence chuẩn có mặt, 10/11 câu hỏi đủ evidence. Các bản v0–v9 ở `archive/` |
 | `ingestion_time` | `v2` | **Thử nghiệm** (2026-10-20): sự việc một lần khác sự việc mở trạng thái; chunk nhiều mốc lấy mốc sớm nhất và muộn nhất; chunk mở đầu về chủ thể. Chọn bằng `scripts/ingest.py --prompt-version v2` (mặc định `v1`); nạp vào collection riêng `tam_chunks_dev_real_v2` |
 | `time_extractor` (Profiler) | `v1` | Trả một điểm `t_req` (`Profiler`, schema `Extraction`); dùng ở mọi kết quả đến 2026-10-20 |
 | `time_extractor` (Profiler) | `v2` | Trả khoảng `t_start`/`t_end` ở độ mịn câu hỏi + `bound` (exact/after/before/none) (`RangeProfiler`, schema `RangeExtraction`); decisions/07 đề xuất 1. Khác schema nên là lớp riêng, `v1` không đổi |
@@ -99,3 +102,27 @@ Prompt sinh câu trả lời ngắn từ các chunk đã truy xuất (`src/tam/g
 Δ EM so với v1 (ghép cặp, gộp hai hệ thống, n = 196): v2 +0.010 ± 0.028; v3 +0.000 ± 0.019; v4 +0.036 ± 0.027. Không prompt nào hơn v1 từ 2 sai số chuẩn trở lên nên chọn **v1** (quy tắc đặt trước: giữ phiên bản đơn giản hơn khi không phân biệt được). Lỗi phát hiện ở lần chạy đầu: v1/v2 từ chối cả khi đáp án nằm trong ngữ cảnh (23/27 câu bị từ chối ở Temporal có đáp án trong 15 chunk), nên viết v3/v4; nới từ chối chỉ chuyển câu từ "từ chối" sang "trả lời sai" nên EM gần như không đổi. Bản lặp đầu của quy tắc 4 khuyến khích liệt kê nhiều đáp án, đã sửa thành "chỉ một đáp án" trước mọi lần chạy valid chính thức. Chi tiết: [`eval/07`](../eval/07_TUNE_VALID_RESULTS.md) mục 7.
 
 **Kiểm lại ở top-5 (2026-10-28, 29):** trên `valid`, top-5 (98 câu, 2 hệ thống), Δ EM so với v1: Gemini 3.1 v2 −0.005 ± 0.017, v3 +0.015 ± 0.015, v4 +0.031 ± 0.023; Gemini 3.5 v2 +0.010 ± 0.020, v3 +0.010 ± 0.018, v4 +0.000 ± 0.022; Gemma 26B v4 +0.036 ± 0.022; Gemma 31B v3 +0.046 ± 0.017, v4 +0.036 ± 0.018. Với Gemini (hai LLM dùng cho test) không prompt nào hơn v1 từ 2 sai số chuẩn nên **v1 vẫn là prompt chính**; v4 chạy thêm trên test (Gemini 3.5, top-5) để so sánh, mức tăng EM +0.013 đến +0.025 chưa phân biệt được. Chi tiết: [`eval/07`](../eval/07_TUNE_VALID_RESULTS.md) mục 7.
+
+- 2026-12-03: `ingest_extra_m2.md` (v10) cho ECT-QA: các bản v0–v9 ở `src/tam/llm/prompts/archive/ingest_extra_m2_v*.md`; vòng tune, mã lọc và số liệu ở `docs/research/benchmarks_for_comparison/07_SELECTION_CRITERIA.md` mục 4.1f–4.1g.
+
+## `profiler_extra_m2.md`, `answer_extra_m2.md`, `judge_extra_m2.md` (ECT-QA, M2, 2026-12-03)
+
+GPT-4o-mini qua Surplus; nhóm tune 50 câu (10 refuse + 40 trả lời được) trong 91 câu nhắc EOG, SPG, Autodesk (`local/profiler/tune50_idx.json`, `group91_idx.json`). Mỗi bản chạy một lần, không đo nhiễu giữa các lần.
+
+**Profiler** (`scripts/ect_extra_m2/profile_tune.py`, `profile_track_check.py`): v0 cửa sổ khớp đúng 37/40, track 29/40 (5 câu trả `[]`; câu 357 "each quarter in 2021" trả null-null). Bản hiện tại (luật "có năm thì không null", "mơ hồ thì cửa sổ rộng", lưỡng lự thì liệt kê cả hai track, mô tả deferred revenue/RPO → `balance_sheet`, billings → `revenue`, retention → `operations_kpi`): cửa sổ khớp đúng 38/40, track 34/40 (5 trong 6 câu lệch do phép ghép bằng chứng). Trên 81 câu có bằng chứng của nhóm 91: cửa sổ 76/81, track 68/81.
+
+**Prompt trả lời** (`scripts/ect_extra_m2/answer_tune.py`), 50 câu tune, K = 5 mỗi công ty, graph theo metric:
+
+| Bản | Khác nhau | Correct (40) | Incorrect | Từ chối nhầm | Refuse đúng (10) |
+|---|---|---|---|---|---|
+| a1 | quy tắc chung (chỉ dùng sự kiện, metric phải khớp, danh sách khi từ chối) | 24 | 16 | 0 | 5 |
+| a2 | + bảng `checks` từng mục, luật từ chối | 26 | 9 | 5 | 8 |
+| **a3** | + số âm / "use of cash" là giá trị, chỉ từ chối khi so sánh thiếu mục, câu liệt kê thiếu thì trả phần có | **29** | 11 | 0 | 7 |
+| a4 | a3 + ép mỗi công ty trong câu có một mục, quy đổi đơn vị | 26 | 13 | 1 | 5 |
+
+Chọn **a3**. a3 với K = 15: 27 correct. Thêm vào header một dòng do mã tính ("công ty trong câu hỏi không có sự kiện thuộc track được hỏi trong kỳ hỏi"): không đổi kết quả (29/40, 7/10), giữ lại. Trên cả 91 câu (81 trả lời được, 10 refuse): K = 5 theo metric 57 correct / 23 incorrect / 1 từ chối nhầm, refuse đúng 7/10; K = 20 theo metric 54 / 25 / 2, 7/10; theo track K = 5 54 / 25 / 2, 8/10; K = 20 52 / 27 / 2, 6/10. Chốt graph theo metric.
+
+**Judge** (`judge_extra_m2.md`): nhãn correct/incorrect/refusal tách dữ kiện chính; prompt của mình, chưa có mã chấm gốc của paper. Chưa kiểm chéo bằng người; thấy sai nhẹ ở 41 và 78 (88% so với 88,5%).
+
+**Judge `judge_extra_m2.md` đổi sang kiểu paper (2026-12-03):** j1 chấm cả câu một nhãn (nghiêm: đúng 2/3 dữ kiện thì Incorrect cả câu); paper chấm từng yếu tố của câu trả lời. j2 liệt kê yếu tố và trả số đếm; luật hậu xử lý theo định nghĩa (gold `unanswerable` thì từ chối là từ chối đúng, gold có đáp án thì từ chối là từ chối nhầm) vì judge từng gán nhầm 30% câu không trả lời được. Trên 656 câu: j1 Correct 0,630 / Refusal 0,041 / Incorrect 0,329 (K = 5); j2 0,772 / 0,074 / 0,154 (K = 5), 0,792 / 0,050 / 0,158 (K = 20). j2 không phạt ý bị bỏ sót (như cách đếm của paper); số câu đúng trọn vẹn 0,619.
+
