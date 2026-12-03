@@ -1,0 +1,1102 @@
+[
+ {
+  "q": "Seb Hines played for which team after Dec 2006?",
+  "out": {
+   "semantic_query": "team Seb Hines played for",
+   "t_start": "2006-12",
+   "t_end": null,
+   "bound": "after",
+   "use_t_now": false,
+   "domain": "sports",
+   "country": null
+  },
+  "exp": {
+   "bound": "after",
+   "qs": "2006-12-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "2006-12-01",
+   "qe": "2026-12-02"
+  },
+  "ok": true
+ },
+ {
+  "q": "What position did Martin Archer-Shee take between Jan 1920 and Jun 1922?",
+  "out": {
+   "semantic_query": "position Martin Archer-Shee",
+   "t_start": "1920-01",
+   "t_end": "1922-06",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1920-01-01",
+   "qe": "1922-06-30"
+  },
+  "got": {
+   "qs": "1920-01-01",
+   "qe": "1922-06-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did Amar Osim play for between Dec 1996 and 1997?",
+  "out": {
+   "semantic_query": "team Amar Osim played for",
+   "t_start": "1996-12",
+   "t_end": "1997",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1996-12-01",
+   "qe": "1997-12-31"
+  },
+  "got": {
+   "qs": "1996-12-01",
+   "qe": "1997-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did the player Román Golobart belong to between Sep 2011 and Oct 2011?",
+  "out": {
+   "semantic_query": "team Román Golobart belonged to",
+   "t_start": "2011-09",
+   "t_end": "2011-10",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2011-09-01",
+   "qe": "2011-10-31"
+  },
+  "got": {
+   "qs": "2011-09-01",
+   "qe": "2011-10-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did the player Masahiko Inoha belong to in Apr 2011?",
+  "out": {
+   "semantic_query": "team Masahiko Inoha belonged to",
+   "t_start": "2011-04",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2011-04-01",
+   "qe": "2011-04-30"
+  },
+  "got": {
+   "qs": "2011-04-01",
+   "qe": "2011-04-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did Morgaro Gomis play for after Nov 2014?",
+  "out": {
+   "semantic_query": "team Morgaro Gomis played for",
+   "t_start": "2014-11",
+   "t_end": null,
+   "bound": "after",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "after",
+   "qs": "2014-11-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "2014-11-01",
+   "qe": "2026-12-02"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which political party did Guy Aldred belong to between Nov 1934 and Dec 1934?",
+  "out": {
+   "semantic_query": "political party Guy Aldred belonged to",
+   "t_start": "1934-11",
+   "t_end": "1934-12",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": "politics",
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1934-11-01",
+   "qe": "1934-12-31"
+  },
+  "got": {
+   "qs": "1934-11-01",
+   "qe": "1934-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Henry Addington took which position before Mar 1803?",
+  "out": {
+   "semantic_query": "position of Henry Addington",
+   "t_start": "1803-03",
+   "t_end": null,
+   "bound": "before",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "before",
+   "qs": "1803-03-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "1803-03-01",
+   "qe": "1803-03-01"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who directed or managed Corpus vasorum antiquorum between Dec 2002 and 2003?",
+  "out": {
+   "semantic_query": "director or manager of Corpus vasorum antiquorum",
+   "t_start": "2002-12",
+   "t_end": "2003",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2002-12-01",
+   "qe": "2003-12-31"
+  },
+  "got": {
+   "qs": "2002-12-01",
+   "qe": "2003-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did the player Masahiko Inoha belong to in Aug 2012?",
+  "out": {
+   "semantic_query": "team Masahiko Inoha belonged to",
+   "t_start": "2012-08",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2012-08-01",
+   "qe": "2012-08-31"
+  },
+  "got": {
+   "qs": "2012-08-01",
+   "qe": "2012-08-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Paolo Tornaghi played for which team between Dec 2008 and 2009?",
+  "out": {
+   "semantic_query": "team Paolo Tornaghi played for",
+   "t_start": "2008-12",
+   "t_end": "2009",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2008-12-01",
+   "qe": "2009-12-31"
+  },
+  "got": {
+   "qs": "2008-12-01",
+   "qe": "2009-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Quim Torra took which position before Oct 2015?",
+  "out": {
+   "semantic_query": "position Quim Torra held",
+   "t_start": null,
+   "t_end": "2015-10",
+   "bound": "before",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "before",
+   "qs": "2015-10-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "2026-12-02",
+   "qe": "2026-12-02"
+  },
+  "ok": false
+ },
+ {
+  "q": "Which team did Mihály Kozma play for in Dec 1973?",
+  "out": {
+   "semantic_query": "team Mihály Kozma played for",
+   "t_start": "1973-12",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1973-12-01",
+   "qe": "1973-12-31"
+  },
+  "got": {
+   "qs": "1973-12-01",
+   "qe": "1973-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "What position did Kamala Harris take in May 2017?",
+  "out": {
+   "semantic_query": "position Kamala Harris took",
+   "t_start": "2017-05",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2017-05-01",
+   "qe": "2017-05-31"
+  },
+  "got": {
+   "qs": "2017-05-01",
+   "qe": "2017-05-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who did Philip A. Kuhn work for in Jul 1981?",
+  "out": {
+   "semantic_query": "Philip A. Kuhn work for",
+   "t_start": "1981-07",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1981-07-01",
+   "qe": "1981-07-31"
+  },
+  "got": {
+   "qs": "1981-07-01",
+   "qe": "1981-07-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which party was Aleksandar Vulin a member of before Oct 1993?",
+  "out": {
+   "semantic_query": "party Aleksandar Vulin was a member of",
+   "t_start": "1993-10",
+   "t_end": null,
+   "bound": "before",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "before",
+   "qs": "1993-10-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "1993-10-01",
+   "qe": "1993-10-01"
+  },
+  "ok": true
+ },
+ {
+  "q": "What was the manufacturer of Volvo 9700 after Jul 2009?",
+  "out": {
+   "semantic_query": "manufacturer of Volvo 9700",
+   "t_start": "2009-07",
+   "t_end": null,
+   "bound": "after",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "after",
+   "qs": "2009-07-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "2009-07-01",
+   "qe": "2026-12-02"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which position did Doug Anthony hold between Apr 1971 and Jun 1971?",
+  "out": {
+   "semantic_query": "position Doug Anthony held",
+   "t_start": "1971-04",
+   "t_end": "1971-06",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1971-04-01",
+   "qe": "1971-06-30"
+  },
+  "got": {
+   "qs": "1971-04-01",
+   "qe": "1971-06-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who was Ian Beale 's spouse between Nov 1991 and Mar 1996?",
+  "out": {
+   "semantic_query": "Ian Beale's spouse",
+   "t_start": "1991-11",
+   "t_end": "1996-03",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1991-11-01",
+   "qe": "1996-03-31"
+  },
+  "got": {
+   "qs": "1991-11-01",
+   "qe": "1996-03-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "What position did Robert Guibé take between Mar 1513 and Sep 1513?",
+  "out": {
+   "semantic_query": "position Robert Guibé took",
+   "t_start": "1513-03",
+   "t_end": "1513-09",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1513-03-01",
+   "qe": "1513-09-30"
+  },
+  "got": {
+   "qs": "1513-03-01",
+   "qe": "1513-09-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which position did Connie Hedegaard hold in Dec 2009?",
+  "out": {
+   "semantic_query": "position Connie Hedegaard held",
+   "t_start": "2009-12",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2009-12-01",
+   "qe": "2009-12-31"
+  },
+  "got": {
+   "qs": "2009-12-01",
+   "qe": "2009-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who did François Pachet work for between Jun 1995 and May 1996?",
+  "out": {
+   "semantic_query": "François Pachet work for",
+   "t_start": "1995-06",
+   "t_end": "1996-05",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1995-06-01",
+   "qe": "1996-05-31"
+  },
+  "got": {
+   "qs": "1995-06-01",
+   "qe": "1996-05-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Charles Holden published which notable work in Mar 1931?",
+  "out": {
+   "semantic_query": "notable work published by Charles Holden",
+   "t_start": "1931-03",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1931-03-01",
+   "qe": "1931-03-31"
+  },
+  "got": {
+   "qs": "1931-03-01",
+   "qe": "1931-03-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "What position did Charles Clarke take in Jun 2007?",
+  "out": {
+   "semantic_query": "position Charles Clarke took",
+   "t_start": "2007-06",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2007-06-01",
+   "qe": "2007-06-30"
+  },
+  "got": {
+   "qs": "2007-06-01",
+   "qe": "2007-06-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Michael Manley took which position after Oct 1972?",
+  "out": {
+   "semantic_query": "position Michael Manley took",
+   "t_start": "1972-10",
+   "t_end": null,
+   "bound": "after",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "after",
+   "qs": "1972-10-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "1972-10-01",
+   "qe": "2026-12-02"
+  },
+  "ok": true
+ },
+ {
+  "q": "What position did Sheila Dikshit take in Dec 2004?",
+  "out": {
+   "semantic_query": "position Sheila Dikshit took",
+   "t_start": "2004-12",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2004-12-01",
+   "qe": "2004-12-31"
+  },
+  "got": {
+   "qs": "2004-12-01",
+   "qe": "2004-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who did Andrew D. Martin work for between May 1999 and Apr 2000?",
+  "out": {
+   "semantic_query": "who Andrew D. Martin worked for",
+   "t_start": "1999-05",
+   "t_end": "2000-04",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1999-05-01",
+   "qe": "2000-04-30"
+  },
+  "got": {
+   "qs": "1999-05-01",
+   "qe": "2000-04-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "What was the official name of Archives station in late 2000s?",
+  "out": {
+   "semantic_query": "official name of Archives station",
+   "t_start": "2000",
+   "t_end": "2009",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2007-01-01",
+   "qe": "2009-12-31"
+  },
+  "got": {
+   "qs": "2000-01-01",
+   "qe": "2009-12-31"
+  },
+  "ok": false
+ },
+ {
+  "q": "David Bentley played for which team between Jul 2012 and Nov 2012?",
+  "out": {
+   "semantic_query": "team David Bentley played for",
+   "t_start": "2012-07",
+   "t_end": "2012-11",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": "sports",
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2012-07-01",
+   "qe": "2012-11-30"
+  },
+  "got": {
+   "qs": "2012-07-01",
+   "qe": "2012-11-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who was the chair of Norwegian Association for Women's Rights between Nov 1890 and Jun 1893?",
+  "out": {
+   "semantic_query": "chair of Norwegian Association for Women's Rights",
+   "t_start": "1890-11",
+   "t_end": "1893-06",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": "NO"
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1890-11-01",
+   "qe": "1893-06-30"
+  },
+  "got": {
+   "qs": "1890-11-01",
+   "qe": "1893-06-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "What was Erich Topp afflicted to in Sep 1938?",
+  "out": {
+   "semantic_query": "Erich Topp afflicted",
+   "t_start": "1938-09",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1938-09-01",
+   "qe": "1938-09-30"
+  },
+  "got": {
+   "qs": "1938-09-01",
+   "qe": "1938-09-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Joseph Kalang Tie played for which team in late 2000s?",
+  "out": {
+   "semantic_query": "team Joseph Kalang Tie played for",
+   "t_start": "2000",
+   "t_end": "2009",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": "sports",
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2007-01-01",
+   "qe": "2009-12-31"
+  },
+  "got": {
+   "qs": "2000-01-01",
+   "qe": "2009-12-31"
+  },
+  "ok": false
+ },
+ {
+  "q": "Which team did the player Cammy Bell belong to in Mar 2015?",
+  "out": {
+   "semantic_query": "team Cammy Bell belonged to",
+   "t_start": "2015-03",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2015-03-01",
+   "qe": "2015-03-31"
+  },
+  "got": {
+   "qs": "2015-03-01",
+   "qe": "2015-03-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which employer did David L. Gunn work for in May 1966?",
+  "out": {
+   "semantic_query": "employer David L. Gunn",
+   "t_start": "1966-05",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1966-05-01",
+   "qe": "1966-05-31"
+  },
+  "got": {
+   "qs": "1966-05-01",
+   "qe": "1966-05-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who was the spouse of William Asher between Oct 1959 and Nov 1960?",
+  "out": {
+   "semantic_query": "spouse of William Asher",
+   "t_start": "1959-10",
+   "t_end": "1960-11",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1959-10-01",
+   "qe": "1960-11-30"
+  },
+  "got": {
+   "qs": "1959-10-01",
+   "qe": "1960-11-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did Ivan Turina play for between May 2008 and Aug 2008?",
+  "out": {
+   "semantic_query": "team Ivan Turina played for",
+   "t_start": "2008-05",
+   "t_end": "2008-08",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2008-05-01",
+   "qe": "2008-08-31"
+  },
+  "got": {
+   "qs": "2008-05-01",
+   "qe": "2008-08-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Diana Liverman was an employee for whom between Sep 2004 and Dec 2004?",
+  "out": {
+   "semantic_query": "employee of Diana Liverman",
+   "t_start": "2004-09",
+   "t_end": "2004-12",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2004-09-01",
+   "qe": "2004-12-31"
+  },
+  "got": {
+   "qs": "2004-09-01",
+   "qe": "2004-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Wetten, dass..? was presented by whom before Jan 1986?",
+  "out": {
+   "semantic_query": "presenter of Wetten, dass..?",
+   "t_start": "1986-01",
+   "t_end": null,
+   "bound": "before",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "before",
+   "qs": "1986-01-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "1986-01-01",
+   "qe": "1986-01-01"
+  },
+  "ok": true
+ },
+ {
+  "q": "What was the name of the employer Aurelio Lampredi work for in late 1940s?",
+  "out": {
+   "semantic_query": "employer Aurelio Lampredi",
+   "t_start": "1947",
+   "t_end": "1949",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1947-01-01",
+   "qe": "1949-12-31"
+  },
+  "got": {
+   "qs": "1947-01-01",
+   "qe": "1949-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who did Kizzmekia Corbett work for in early 2010s?",
+  "out": {
+   "semantic_query": "Kizzmekia Corbett work for",
+   "t_start": "2010",
+   "t_end": "2013",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2010-01-01",
+   "qe": "2013-12-31"
+  },
+  "got": {
+   "qs": "2010-01-01",
+   "qe": "2013-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did the player Darryl Flahavan belong to between Sep 2007 and Dec 2007?",
+  "out": {
+   "semantic_query": "team Darryl Flahavan belonged to",
+   "t_start": "2007-09",
+   "t_end": "2007-12",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2007-09-01",
+   "qe": "2007-12-31"
+  },
+  "got": {
+   "qs": "2007-09-01",
+   "qe": "2007-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "What was the position of Homer Thornberry between Oct 1947 and Dec 1947?",
+  "out": {
+   "semantic_query": "position of Homer Thornberry",
+   "t_start": "1947-10",
+   "t_end": "1947-12",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1947-10-01",
+   "qe": "1947-12-31"
+  },
+  "got": {
+   "qs": "1947-10-01",
+   "qe": "1947-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Darren Carter played for which team between Dec 2012 and 2013?",
+  "out": {
+   "semantic_query": "team Darren Carter played for",
+   "t_start": "2012-12",
+   "t_end": "2013",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2012-12-01",
+   "qe": "2013-12-31"
+  },
+  "got": {
+   "qs": "2012-12-01",
+   "qe": "2013-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did the player Nicky Featherstone belong to between May 2014 and Nov 2014?",
+  "out": {
+   "semantic_query": "team Nicky Featherstone belonged to",
+   "t_start": "2014-05",
+   "t_end": "2014-11",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2014-05-01",
+   "qe": "2014-11-30"
+  },
+  "got": {
+   "qs": "2014-05-01",
+   "qe": "2014-11-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Helen Clark took which position after Feb 2010?",
+  "out": {
+   "semantic_query": "position Helen Clark took",
+   "t_start": "2010-02",
+   "t_end": null,
+   "bound": "after",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "after",
+   "qs": "2010-02-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "2010-02-01",
+   "qe": "2026-12-02"
+  },
+  "ok": true
+ },
+ {
+  "q": "Where was Nik Stauskas educated between Feb 2013 and May 2013?",
+  "out": {
+   "semantic_query": "where Nik Stauskas was educated",
+   "t_start": "2013-02",
+   "t_end": "2013-05",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2013-02-01",
+   "qe": "2013-05-31"
+  },
+  "got": {
+   "qs": "2013-02-01",
+   "qe": "2013-05-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who was Danielle Steel 's spouse in Jan 1976?",
+  "out": {
+   "semantic_query": "Danielle Steel's spouse",
+   "t_start": "1976-01",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1976-01-01",
+   "qe": "1976-01-31"
+  },
+  "got": {
+   "qs": "1976-01-01",
+   "qe": "1976-01-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which league did Indianapolis Indians play for in May 1976?",
+  "out": {
+   "semantic_query": "league Indianapolis Indians played for",
+   "t_start": "1976-05",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": "sports",
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1976-05-01",
+   "qe": "1976-05-31"
+  },
+  "got": {
+   "qs": "1976-05-01",
+   "qe": "1976-05-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Estella Leopold went to which school in Dec 1947?",
+  "out": {
+   "semantic_query": "school Estella Leopold attended",
+   "t_start": "1947-12",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1947-12-01",
+   "qe": "1947-12-31"
+  },
+  "got": {
+   "qs": "1947-12-01",
+   "qe": "1947-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did the player Steve Sidwell belong to between Nov 2002 and Dec 2002?",
+  "out": {
+   "semantic_query": "team Steve Sidwell belonged to",
+   "t_start": "2002-11",
+   "t_end": "2002-12",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2002-11-01",
+   "qe": "2002-12-31"
+  },
+  "got": {
+   "qs": "2002-11-01",
+   "qe": "2002-12-31"
+  },
+  "ok": true
+ }
+]

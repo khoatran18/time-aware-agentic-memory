@@ -1,0 +1,648 @@
+[
+ {
+  "idx": "/wiki/Corpus_vasorum_antiquorum#P1037#2",
+  "page_id": "/wiki/Corpus_vasorum_antiquorum",
+  "relation": "P1037",
+  "domain": "business",
+  "split": "D/test",
+  "source": "D/test",
+  "question_hard": "which position did Juliette de La Genière hold at CVA after May 2002 which was previously held by Edmond Pottier after May 2002?",
+  "question_easy": "which position did Juliette de La Genière hold at CVA from 2002 to 2003 which was previously held by Edmond Pottier from 2002 to 2003?",
+  "targets": [
+   "Juliette de La Genière"
+  ],
+  "time_start": "2002",
+  "time_end": "2003",
+  "gold_chunk_ids": [
+   "/wiki/Corpus_vasorum_antiquorum#14"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/Department_of_Computing,_Imperial_College_London#P2561#0",
+  "page_id": "/wiki/Department_of_Computing,_Imperial_College_London",
+  "relation": "P2561",
+  "domain": "person",
+  "split": "D/train",
+  "source": "D/train",
+  "question_hard": "What was the computing department at London's Imperial College called before Aug 1965?",
+  "question_easy": "What was the name of Department of Computing, Imperial College London from 1964 to 1966?",
+  "targets": [
+   "Computer Unit"
+  ],
+  "time_start": "1964",
+  "time_end": "1966",
+  "gold_chunk_ids": [
+   "/wiki/Department_of_Computing,_Imperial_College_London#1"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/Department_of_Computing,_Imperial_College_London#P2561#1",
+  "page_id": "/wiki/Department_of_Computing,_Imperial_College_London",
+  "relation": "P2561",
+  "domain": "person",
+  "split": "D/train",
+  "source": "D/train",
+  "question_hard": "What was the computing department at London's Imperial College called between Mar 1968 and Apr 1969?",
+  "question_easy": "What was the name of Department of Computing, Imperial College London from 1966 to 1970?",
+  "targets": [
+   "Centre for Computing and Automation"
+  ],
+  "time_start": "1966",
+  "time_end": "1970",
+  "gold_chunk_ids": [
+   "/wiki/Department_of_Computing,_Imperial_College_London#1"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/GMMTV#P749#0",
+  "page_id": "/wiki/GMMTV",
+  "relation": "P749",
+  "domain": "business",
+  "split": "D/test",
+  "source": "D/test",
+  "question_hard": "GMMTV had what owning it in late 1990s?",
+  "question_easy": "GMMTV had what owning it from Aug 1995 to Aug 2002?",
+  "targets": [
+   "GMM Grammy"
+  ],
+  "time_start": "Aug 1995",
+  "time_end": "Aug 2002",
+  "gold_chunk_ids": [
+   "/wiki/GMMTV#1"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/GMMTV#P749#1",
+  "page_id": "/wiki/GMMTV",
+  "relation": "P749",
+  "domain": "business",
+  "split": "D/test",
+  "source": "D/test",
+  "question_hard": "GMMTV had what owning it between Jun 2004 and May 2006?",
+  "question_easy": "GMMTV had what owning it from Aug 2002 to 2007?",
+  "targets": [
+   "GMM Grammy"
+  ],
+  "time_start": "Aug 2002",
+  "time_end": "2007",
+  "gold_chunk_ids": [
+   "/wiki/GMMTV#0"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/GMMTV#P749#2",
+  "page_id": "/wiki/GMMTV",
+  "relation": "P749",
+  "domain": "business",
+  "split": "D/test",
+  "source": "D/test",
+  "question_hard": "GMMTV had what owning it after Jul 2018?",
+  "question_easy": "GMMTV had what owning it from Aug 2017 to Aug 2018?",
+  "targets": [
+   "GMM Channel Holding Co. , Ltd."
+  ],
+  "time_start": "Aug 2017",
+  "time_end": "Aug 2018",
+  "gold_chunk_ids": [
+   "/wiki/GMMTV#8"
+  ],
+  "flags": [],
+  "_set": "tune100c"
+ },
+ {
+  "idx": "/wiki/HMS_Warrior_(R31)#P8047#2",
+  "page_id": "/wiki/HMS_Warrior_(R31)",
+  "relation": "P8047",
+  "domain": "business",
+  "split": "D/train",
+  "source": "D/train",
+  "question_hard": "The light aircraft carrier R31 or HMS Warrior would be seen on the registry to which nation in early 1960s?",
+  "question_easy": "What was the country of registry for HMS Warrior (R31) from 1959 to 1969?",
+  "targets": [
+   "Argentina"
+  ],
+  "time_start": "1959",
+  "time_end": "1969",
+  "gold_chunk_ids": [
+   "/wiki/HMS_Warrior_(R31)#31"
+  ],
+  "flags": [],
+  "_set": "tune100c"
+ },
+ {
+  "idx": "/wiki/Humongous_Entertainment#P749#1",
+  "page_id": "/wiki/Humongous_Entertainment",
+  "relation": "P749",
+  "domain": "business",
+  "split": "D/test",
+  "source": "D/test",
+  "question_hard": "Who was the owner of Humongous Entertainment in Nov 2003?",
+  "question_easy": "Who was the owner of Humongous Entertainment from 2000 to 2005?",
+  "targets": [
+   "Infogrames"
+  ],
+  "time_start": "2000",
+  "time_end": "2005",
+  "gold_chunk_ids": [
+   "/wiki/Humongous_Entertainment#6"
+  ],
+  "flags": [],
+  "_set": "tune100c"
+ },
+ {
+  "idx": "/wiki/Humongous_Entertainment#P749#0",
+  "page_id": "/wiki/Humongous_Entertainment",
+  "relation": "P749",
+  "domain": "business",
+  "split": "D/test",
+  "question_hard": "What company owned of Humongous Entertainment in Feb 1999?",
+  "question_easy": "What company owned of Humongous Entertainment from 1996 to 2000?",
+  "targets": [
+   "GT Interactive"
+  ],
+  "time_start": "1996",
+  "time_end": "2000",
+  "gold_chunk_ids": [
+   "/wiki/Humongous_Entertainment#6"
+  ],
+  "flags": [],
+  "source": "D/test",
+  "_set": "tune100c"
+ },
+ {
+  "idx": "/wiki/Johan_Gabriel_Oxenstierna#P463#2",
+  "page_id": "/wiki/Johan_Gabriel_Oxenstierna",
+  "relation": "P463",
+  "domain": "career",
+  "split": "D/train",
+  "source": "D/train",
+  "question_hard": "What governmental role did Oxenstierna fill in Feb 1798?",
+  "question_easy": "Johan Gabriel Oxenstierna became a member of what organization or association in Feb 1798?",
+  "targets": [
+   "cabinet member"
+  ],
+  "time_start": "Feb 1798",
+  "time_end": "Feb 1798",
+  "gold_chunk_ids": [
+   "/wiki/Johan_Gabriel_Oxenstierna#14"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/Johan_Gabriel_Oxenstierna#P463#0",
+  "page_id": "/wiki/Johan_Gabriel_Oxenstierna",
+  "relation": "P463",
+  "domain": "career",
+  "split": "D/train",
+  "source": "D/train",
+  "question_hard": "Count Oxenstierna joined which academy in 1804?",
+  "question_easy": "Johan Gabriel Oxenstierna became a member of what organization or association in 1804?",
+  "targets": [
+   "Swedish Academy of Sciences"
+  ],
+  "time_start": "1804",
+  "time_end": "1804",
+  "gold_chunk_ids": [
+   "/wiki/Johan_Gabriel_Oxenstierna#18"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/Luftflotte_3#P4791#0",
+  "page_id": "/wiki/Luftflotte_3",
+  "relation": "P4791",
+  "domain": "military",
+  "split": "C/dev",
+  "source": "C/dev",
+  "question_hard": "Who was the commander of Luftflotte 3 in early 1940s?",
+  "question_easy": "Who commanded Luftflotte 3 from Feb 1939 to Aug 1944?",
+  "targets": [
+   "Hugo Sperrle"
+  ],
+  "time_start": "Feb 1939",
+  "time_end": "Aug 1944",
+  "gold_chunk_ids": [
+   "/wiki/Luftflotte_3#27"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/MS_Costa_Allegra#P2561#2",
+  "page_id": "/wiki/MS_Costa_Allegra",
+  "relation": "P2561",
+  "domain": "person",
+  "split": "D/train",
+  "source": "D/train",
+  "question_hard": "What was the MS Costa Allegra named in Aug 1990?",
+  "question_easy": "What was the name of MS Costa Allegra from 1988 to 1992?",
+  "targets": [
+   "Panalexandra"
+  ],
+  "time_start": "1988",
+  "time_end": "1992",
+  "gold_chunk_ids": [
+   "/wiki/MS_Costa_Allegra#0"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/MS_Costa_Allegra#P2561#3",
+  "page_id": "/wiki/MS_Costa_Allegra",
+  "relation": "P2561",
+  "domain": "person",
+  "split": "D/train",
+  "source": "D/train",
+  "question_hard": "What was the MS Costa Allegra named in late 1990s?",
+  "question_easy": "What was the name of MS Costa Allegra from 1992 to 2012?",
+  "targets": [
+   "Costa Allegra"
+  ],
+  "time_start": "1992",
+  "time_end": "2012",
+  "gold_chunk_ids": [
+   "/wiki/MS_Costa_Allegra#0"
+  ],
+  "flags": [
+   "answer_in_heading"
+  ],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/MS_Costa_Allegra#P2561#1",
+  "page_id": "/wiki/MS_Costa_Allegra",
+  "relation": "P2561",
+  "domain": "person",
+  "split": "D/train",
+  "source": "D/train",
+  "question_hard": "What was the MS Costa Allegra named in Jul 1986?",
+  "question_easy": "What was the name of MS Costa Allegra from 1986 to 1988?",
+  "targets": [
+   "Regent Moon"
+  ],
+  "time_start": "1986",
+  "time_end": "1988",
+  "gold_chunk_ids": [
+   "/wiki/MS_Costa_Allegra#0"
+  ],
+  "flags": [],
+  "_set": "tune100c"
+ },
+ {
+  "idx": "/wiki/Meet_the_Press#P371#0",
+  "page_id": "/wiki/Meet_the_Press",
+  "relation": "P371",
+  "domain": "media_arts",
+  "split": "C/dev",
+  "source": "C/dev",
+  "question_hard": "Meet the Press was presented by whom in late 1940s?",
+  "question_easy": "Who was the presenter of Meet the Press from Nov 1947 to Nov 1953?",
+  "targets": [
+   "Martha Rountree"
+  ],
+  "time_start": "Nov 1947",
+  "time_end": "Nov 1953",
+  "gold_chunk_ids": [
+   "/wiki/Meet_the_Press#2"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/Meet_the_Press#P371#1",
+  "page_id": "/wiki/Meet_the_Press",
+  "relation": "P371",
+  "domain": "media_arts",
+  "split": "C/dev",
+  "source": "C/dev",
+  "question_hard": "Meet the Press was presented by whom between Apr 1959 and Nov 1963?",
+  "question_easy": "Meet the Press was presented by whom from Nov 1953 to Dec 1965?",
+  "targets": [
+   "Ned Brooks"
+  ],
+  "time_start": "Nov 1953",
+  "time_end": "Dec 1965",
+  "gold_chunk_ids": [
+   "/wiki/Meet_the_Press#11"
+  ],
+  "flags": [],
+  "_set": "tune100c"
+ },
+ {
+  "idx": "/wiki/Monir_Shahroudy_Farmanfarmaian#P69#0",
+  "page_id": "/wiki/Monir_Shahroudy_Farmanfarmaian",
+  "relation": "P69",
+  "domain": "career",
+  "split": "D/test",
+  "question_hard": "Which university did monir shahroudy farmanfarmaian an iranian artist attend in Mar 1945?",
+  "question_easy": "Which university did monir shahroudy farmanfarmaian an iranian artist attend from 1944 to 1946?",
+  "targets": [
+   "University of Tehran at the Faculty of Fine Art"
+  ],
+  "time_start": "1944",
+  "time_end": "1946",
+  "gold_chunk_ids": [
+   "/wiki/Monir_Shahroudy_Farmanfarmaian#2"
+  ],
+  "flags": [],
+  "source": "D/test",
+  "_set": "tune100c"
+ },
+ {
+  "idx": "/wiki/Quelli_che..._il_Calcio#P371#0",
+  "page_id": "/wiki/Quelli_che..._il_Calcio",
+  "relation": "P371",
+  "domain": "media_arts",
+  "split": "C/train",
+  "source": "C/train",
+  "question_hard": "Quelli che... il Calcio was presented by whom in Apr 1997?",
+  "question_easy": "Who was the presenter of Quelli che... il Calcio from 1993 to 2001?",
+  "targets": [
+   "Fabio Fazio"
+  ],
+  "time_start": "1993",
+  "time_end": "2001",
+  "gold_chunk_ids": [
+   "/wiki/Quelli_che..._il_Calcio#1"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/Quelli_che..._il_Calcio#P371#1",
+  "page_id": "/wiki/Quelli_che..._il_Calcio",
+  "relation": "P371",
+  "domain": "media_arts",
+  "split": "C/train",
+  "source": "C/train",
+  "question_hard": "Quelli che... il Calcio was presented by whom between Nov 2002 and Jul 2005?",
+  "question_easy": "Who was the presenter of Quelli che... il Calcio from 2001 to 2011?",
+  "targets": [
+   "Simona Ventura"
+  ],
+  "time_start": "2001",
+  "time_end": "2011",
+  "gold_chunk_ids": [
+   "/wiki/Quelli_che..._il_Calcio#1"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/Quelli_che..._il_Calcio#P371#2",
+  "page_id": "/wiki/Quelli_che..._il_Calcio",
+  "relation": "P371",
+  "domain": "media_arts",
+  "split": "C/train",
+  "source": "C/train",
+  "question_hard": "Quelli che... il Calcio was presented by whom in Sep 2011?",
+  "question_easy": "Who was the presenter of Quelli che... il Calcio from 2011 to 2013?",
+  "targets": [
+   "Victoria Cabello"
+  ],
+  "time_start": "2011",
+  "time_end": "2013",
+  "gold_chunk_ids": [
+   "/wiki/Quelli_che..._il_Calcio#1"
+  ],
+  "flags": [],
+  "_set": "tune100c"
+ },
+ {
+  "idx": "/wiki/Sergey_Sirotkin_(racing_driver)#P641#3",
+  "page_id": "/wiki/Sergey_Sirotkin_(racing_driver)",
+  "relation": "P641",
+  "domain": "sports",
+  "split": "D/train",
+  "source": "D/train",
+  "question_hard": "Tell me the sport that Sergey Sirotkin participated in between May 2015 and Oct 2015?",
+  "question_easy": "What sport did Sergey Sirotkin (racing driver) participate from 2015 to 2016?",
+  "targets": [
+   "GP2 Series"
+  ],
+  "time_start": "2015",
+  "time_end": "2016",
+  "gold_chunk_ids": [
+   "/wiki/Sergey_Sirotkin_(racing_driver)#10"
+  ],
+  "flags": [
+   "answer_in_heading"
+  ],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/Sergey_Sirotkin_(racing_driver)#P641#1",
+  "page_id": "/wiki/Sergey_Sirotkin_(racing_driver)",
+  "relation": "P641",
+  "domain": "sports",
+  "split": "D/train",
+  "source": "D/train",
+  "question_hard": "Name the sport that Sergey Sirotkin take part in between Oct 2010 and Nov 2010?",
+  "question_easy": "What sport did Sergey Sirotkin (racing driver) participate from 2010 to 2011?",
+  "targets": [
+   "Formula Abarth"
+  ],
+  "time_start": "2010",
+  "time_end": "2011",
+  "gold_chunk_ids": [
+   "/wiki/Sergey_Sirotkin_(racing_driver)#2"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/Simferopol#P1376#2",
+  "page_id": "/wiki/Simferopol",
+  "relation": "P1376",
+  "domain": "place",
+  "split": "D/train",
+  "source": "D/train",
+  "question_hard": "The city of Simferopol was the administrative center of which region between Jan 1927 and Jun 1937?",
+  "question_easy": "Simferopol was the capital of what from Oct 1921 to Jun 1945?",
+  "targets": [
+   "Crimean Autonomous Soviet Socialist Republic"
+  ],
+  "time_start": "Oct 1921",
+  "time_end": "Jun 1945",
+  "gold_chunk_ids": [
+   "/wiki/Simferopol#8"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/Supreme_Council_of_the_Armed_Forces#P488#0",
+  "page_id": "/wiki/Supreme_Council_of_the_Armed_Forces",
+  "relation": "P488",
+  "domain": "business",
+  "split": "D/test",
+  "source": "D/test",
+  "question_hard": "Egypt's Supreme Council of the Armed Forces had which person at its top before Mar 1996?",
+  "question_easy": "Egypt's Supreme Council of the Armed Forces had which person at its top from May 1991 to Aug 2012?",
+  "targets": [
+   "Mohamed Hussein Tantawi"
+  ],
+  "time_start": "May 1991",
+  "time_end": "Aug 2012",
+  "gold_chunk_ids": [
+   "/wiki/Supreme_Council_of_the_Armed_Forces#2"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/Telekids#P371#1",
+  "page_id": "/wiki/Telekids",
+  "relation": "P371",
+  "domain": "media_arts",
+  "split": "C/dev",
+  "source": "C/dev",
+  "question_hard": "Telekids was presented by whom in Aug 1991?",
+  "question_easy": "Telekids was presented by whom from 1991 to 1992?",
+  "targets": [
+   "Anniko van Santen"
+  ],
+  "time_start": "1991",
+  "time_end": "1992",
+  "gold_chunk_ids": [
+   "/wiki/Telekids#2"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/Telekids#P371#0",
+  "page_id": "/wiki/Telekids",
+  "relation": "P371",
+  "domain": "media_arts",
+  "split": "C/dev",
+  "source": "C/dev",
+  "question_hard": "Telekids was presented by whom between Aug 1990 and Nov 1990?",
+  "question_easy": "Who was the presenter of Telekids from 1989 to 1991?",
+  "targets": [
+   "Irene Moors"
+  ],
+  "time_start": "1989",
+  "time_end": "1991",
+  "gold_chunk_ids": [
+   "/wiki/Telekids#1"
+  ],
+  "flags": [],
+  "_set": "tune100c"
+ },
+ {
+  "idx": "/wiki/The_Chris_Gethard_Show#P449#0",
+  "page_id": "/wiki/The_Chris_Gethard_Show",
+  "relation": "P449",
+  "domain": "media_arts",
+  "split": "C/dev",
+  "source": "C/dev",
+  "question_hard": "Who was the original broadcaster of The Chris Gethard Show in Jul 2012?",
+  "question_easy": "Who was the original broadcaster of The Chris Gethard Show from Jun 2011 to 2015?",
+  "targets": [
+   "Manhattan Neighborhood Network"
+  ],
+  "time_start": "Jun 2011",
+  "time_end": "2015",
+  "gold_chunk_ids": [
+   "/wiki/The_Chris_Gethard_Show#0"
+  ],
+  "flags": [],
+  "_set": "tune100c"
+ },
+ {
+  "idx": "/wiki/Toungoo_dynasty#P36#2",
+  "page_id": "/wiki/Toungoo_dynasty",
+  "relation": "P36",
+  "domain": "place",
+  "split": "D/test",
+  "question_hard": "Where was the Restored Taungoo Dynasty's capital city in early 1610s?",
+  "question_easy": "Where was the Restored Taungoo Dynasty's capital city from 1599 to 1613?",
+  "targets": [
+   "Ava"
+  ],
+  "time_start": "1599",
+  "time_end": "1613",
+  "gold_chunk_ids": [
+   "/wiki/Toungoo_dynasty#5"
+  ],
+  "flags": [],
+  "source": "D/test",
+  "_set": "tune100c"
+ },
+ {
+  "idx": "/wiki/Volvo_9700#P176#2",
+  "page_id": "/wiki/Volvo_9700",
+  "relation": "P176",
+  "domain": "business",
+  "split": "D/test",
+  "question_hard": "Which company made Volvo 9700s in Sep 2008?",
+  "question_easy": "Which company made Volvo 9700s in Sep 2008?",
+  "targets": [
+   "Carrus Delta",
+   "Ajokki"
+  ],
+  "time_start": "Sep 2008",
+  "time_end": "Sep 2008",
+  "gold_chunk_ids": [
+   "/wiki/Volvo_9700#2",
+   "/wiki/Volvo_9700#13"
+  ],
+  "flags": [],
+  "source": "D/test",
+  "_set": "tune100c"
+ },
+ {
+  "idx": "/wiki/Washington_Spirit#P115#0",
+  "page_id": "/wiki/Washington_Spirit",
+  "relation": "P115",
+  "domain": "sports",
+  "split": "D/train",
+  "source": "D/train",
+  "question_hard": "What stadium was the Washington Spirit's home field in Dec 2014?",
+  "question_easy": "What was the home venue of Washington Spirit from 2012 to Aug 2018?",
+  "targets": [
+   "Maryland SoccerPlex"
+  ],
+  "time_start": "2012",
+  "time_end": "Aug 2018",
+  "gold_chunk_ids": [
+   "/wiki/Washington_Spirit#18"
+  ],
+  "flags": [],
+  "_set": "tune100"
+ },
+ {
+  "idx": "/wiki/William_D._Leahy#P410#2",
+  "page_id": "/wiki/William_D._Leahy",
+  "relation": "P410",
+  "domain": "military",
+  "split": "D/test",
+  "question_hard": "William D. Leahy's rank in the military consisted of what between May 1911 and Oct 1912?",
+  "question_easy": "William D. Leahy's rank in the military consisted of what from Sep 1909 to Aug 1916?",
+  "targets": [
+   "Lt . Cmdr"
+  ],
+  "time_start": "Sep 1909",
+  "time_end": "Aug 1916",
+  "gold_chunk_ids": [
+   "/wiki/William_D._Leahy#9"
+  ],
+  "flags": [],
+  "source": "D/test",
+  "_set": "tune100c"
+ }
+]

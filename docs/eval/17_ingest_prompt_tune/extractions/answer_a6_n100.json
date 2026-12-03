@@ -1,0 +1,1233 @@
+{
+ "summary": {
+  "20": {
+   "accuracy": 53.0,
+   "recall": 63.5,
+   "precision": 57.7,
+   "f1": 58.9,
+   "em": 34.0,
+   "ctx_mrr": 0.666,
+   "context_has_answer": 94.0,
+   "null_answers": 0
+  }
+ },
+ "rows": [
+  {
+   "k": 20,
+   "q": "Dean Keates was the coach of which team between Sep 2017 and Dec 2017?",
+   "asked": "2017-09 to 2017-12",
+   "gold": "Wrexham",
+   "pred": "Wrexham",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which position did Mark Drakeford hold in Apr 2016?",
+   "asked": "2016-04",
+   "gold": "Cabinet Secretary for Finance and Local Government",
+   "pred": "Cabinet Secretary for Finance",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Frank O'Farrell played for which team between Apr 1951 and Dec 1951?",
+   "asked": "1951-04 to 1951-12",
+   "gold": "West Ham",
+   "pred": "West Ham United",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did the player Bacary Sagna belong to between Apr 2014 and Dec 2015?",
+   "asked": "2014-04 to 2015-12",
+   "gold": "Manchester City",
+   "pred": "Manchester City",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which position did Mary Fallin hold before Jan 1992?",
+   "asked": "before 1992-01",
+   "gold": "Oklahoma House of Representatives",
+   "pred": "Oklahoma House of Representatives",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which school did Alexander Dvorkin go to between Jan 1981 and Oct 1981?",
+   "asked": "1981-01 to 1981-10",
+   "gold": "Saint Vladimirs Orthodox Theological Seminary",
+   "pred": "Hunter College | Saint Vladimirs Orthodox Theological Seminary",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Jim Henson Company Lot was owned by whom after Jun 1966?",
+   "asked": "after 1966-06",
+   "gold": "A&M Records",
+   "pred": "Herb Alpert and Jerry Moss",
+   "evidence": [
+    4
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who owned Villa Le Balze in Dec 1979?",
+   "asked": "1979-12",
+   "gold": "Georgetown University",
+   "pred": "Margaret Rockefeller Strong",
+   "evidence": [
+    2
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Jean de Quen worked in  which location between Nov 1642 and Mar 1644?",
+   "asked": "1642-11 to 1644-03",
+   "gold": "Quebec | Sillery",
+   "pred": "Sillery",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did Julio César Laffatigue play for in Nov 1999?",
+   "asked": "1999-11",
+   "gold": "El Porvenir",
+   "pred": "Club Atlético All Boys",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which title was conferred to Lothar Schmid in 1952?",
+   "asked": "1952",
+   "gold": "10th Olympiad",
+   "pred": "International Master",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What sport did Valtteri Bottas participate in Oct 2007?",
+   "asked": "2007-10",
+   "gold": "Formula Renault Northern European Cup",
+   "pred": "Junior formulae",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who was the owner of No. 5, 1948 between Mar 1980 and May 1986?",
+   "asked": "1980-03 to 1986-05",
+   "gold": "Alfonso A . Ossorio | David Geffen",
+   "pred": "David Geffen",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What award was endowed to Umberto Veronesi in 2012?",
+   "asked": "2012",
+   "gold": "Art , Science and Peace Prize",
+   "pred": "Art , Science and Peace Prize",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Ron Kind went to which school before Jan 1984?",
+   "asked": "before 1984-01",
+   "gold": "Harvard College",
+   "pred": "University of Minnesota Law School | London School of Economics",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": false
+  },
+  {
+   "k": 20,
+   "q": "Which team did Danny Glover (footballer) play for in Feb 2007?",
+   "asked": "2007-02",
+   "gold": "Port Vale",
+   "pred": "Port Vale",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Rafael Correa was an employee for whom between Aug 2005 and Aug 2005?",
+   "asked": "2005-08 to 2005-08",
+   "gold": "government of Ecuador | Alfredo Palacio",
+   "pred": "Minister for the Economy under President Alfredo Palacio",
+   "evidence": [
+    6
+   ],
+   "acc": 0,
+   "ctx_has": false
+  },
+  {
+   "k": 20,
+   "q": "Which team did Patrick Ogunsoto play for between Oct 2008 and Dec 2008?",
+   "asked": "2008-10 to 2008-12",
+   "gold": "Ergotelis",
+   "pred": "Westerlo",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did John Buttigieg (footballer) play for between Jul 1983 and Apr 1984?",
+   "asked": "1983-07 to 1984-04",
+   "gold": "Sliema Wanderers",
+   "pred": "Sliema Wanderers",
+   "evidence": [
+    1,
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Where was Gary Payton II educated between Apr 2011 and May 2011?",
+   "asked": "2011-04 to 2011-05",
+   "gold": "Westwind Preparatory Academy",
+   "pred": "Spring Valley High School",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What position did Ram Vilas Paswan take in Jun 1997?",
+   "asked": "1997-06",
+   "gold": "Union Railway Minister",
+   "pred": "Union Minister of Labour and Welfare",
+   "evidence": [
+    2
+   ],
+   "acc": 0,
+   "ctx_has": false
+  },
+  {
+   "k": 20,
+   "q": "Which team did Milton Caraglio play for between Sep 2010 and Dec 2010?",
+   "asked": "2010-09 to 2010-12",
+   "gold": "Rosario Central",
+   "pred": "Rosario Central",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did the player Rivaldo belong to between Feb 1992 and Aug 1992?",
+   "asked": "1992-02 to 1992-08",
+   "gold": "Mogi Mirim | Corinthians",
+   "pred": "Mogi Mirim",
+   "evidence": [
+    3
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did the player Gary Locke (Scottish footballer) belong to in Sep 2008?",
+   "asked": "2008-09",
+   "gold": "Kilmarnock",
+   "pred": "Kilmarnock",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which school did John Katko go to in 1980?",
+   "asked": "1980",
+   "gold": "Niagara University",
+   "pred": "Bishop Ludden High School",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did the player Hiram Mier belong to between Sep 2010 and Dec 2010?",
+   "asked": "2010-09 to 2010-12",
+   "gold": "CF Monterrey",
+   "pred": "Monterrey",
+   "evidence": [
+    1,
+    3,
+    4
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which school did Galia Sabar go to before Apr 1984?",
+   "asked": "before 1984-04",
+   "gold": "Tel Aviv University",
+   "pred": "Tel Aviv University",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the position of Carl August Ehrensvärd (1858–1944) between Jul 1909 and Feb 1910?",
+   "asked": "1909-07 to 1910-02",
+   "gold": "head of the Ministry for Naval Affairs",
+   "pred": "Minister for Naval Affairs 1907–1911",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the name of the employer John George Adami work for between Jun 1925 and Aug 1925?",
+   "asked": "1925-06 to 1925-08",
+   "gold": "University of Liverpool",
+   "pred": "University of Liverpool",
+   "evidence": [
+    1,
+    4
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Aleksei Loktev was an employee for whom in Jan 1979?",
+   "asked": "1979-01",
+   "gold": "Little Theatre",
+   "pred": "Moscow Pushkin Drama Theatre | Maly Theater",
+   "evidence": [
+    1,
+    2
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Henry Dundas, 1st Viscount Melville took which position in late 1770s?",
+   "asked": "1777 to 1779",
+   "gold": "Lord Advocate",
+   "pred": "Lord Advocate",
+   "evidence": [
+    4
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Apostol Popov played for which team before Mar 2004?",
+   "asked": "before 2004-03",
+   "gold": "Spartak Plovdiv",
+   "pred": "Spartak Plovdiv | Belite Orli | Haskovo",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Department of Computer Science, University of Manchester was managed or directed by whom between Jul 2008 and May 2010?",
+   "asked": "2008-07 to 2010-05",
+   "gold": "Norman Paton",
+   "pred": "Norman Paton",
+   "evidence": [
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did Magnus Hedman play for in Jan 2001?",
+   "asked": "2001-01",
+   "gold": "following Kirklands transfer to Liverpool",
+   "pred": "Coventry City",
+   "evidence": [
+    3
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the position of Nicholas Ridley, Baron Ridley of Liddesdale between Jan 1983 and Apr 1983?",
+   "asked": "1983-01 to 1983-04",
+   "gold": "Financial Secretary to the Treasury",
+   "pred": "Financial Secretary to the Treasury",
+   "evidence": [
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who was the chair of National Council of French Women between Sep 2012 and Nov 2012?",
+   "asked": "2012-09 to 2012-11",
+   "gold": "Martine Marandel-Joly",
+   "pred": "Martine Marandel-Joly",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who was the spouse of Alma Rubens after Feb 1927?",
+   "asked": "after 1927-02",
+   "gold": "Ricardo Cortez",
+   "pred": "Ricardo Cortez",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the official name of VFA-83 between Apr 1954 and Jul 1955?",
+   "asked": "1954-04 to 1955-07",
+   "gold": "Fighter Squadron Eighty Three ( VF-83 )",
+   "pred": "Fighter Squadron Eighty Three ( VF-83 ) | attack squadron VA-83",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which country did Balaklava belong to in Jul 1996?",
+   "asked": "1996-07",
+   "gold": "Ukraine",
+   "pred": "Ukraine",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What position did Don Cazayoux take between Jul 2008 and Aug 2008?",
+   "asked": "2008-07 to 2008-08",
+   "gold": "United States Representative from Louisianas 6th congressional district",
+   "pred": "Democratic United States Representative from Louisiana's 6th congressional district",
+   "evidence": [
+    2,
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What citizenship did John Fugh hold between Nov 1954 and Feb 1955?",
+   "asked": "1954-11 to 1955-02",
+   "gold": "China",
+   "pred": "U.S.",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did the player Miguel Rosa belong to in May 2009?",
+   "asked": "2009-05",
+   "gold": "A.D . Carregado",
+   "pred": "G.D. Estoril Praia",
+   "evidence": [
+    2
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Manuel Lanzarote played for which team between Aug 2010 and Oct 2010?",
+   "asked": "2010-08 to 2010-10",
+   "gold": "CD Atlético Baleares | SD Eibar",
+   "pred": "CD Atlético Baleares | SD Eibar",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "78th Infantry Division (United States) was officially named what between Sep 2006 and Nov 2007?",
+   "asked": "2006-09 to 2007-11",
+   "gold": "78th Division",
+   "pred": "78th Division ( Training Support )",
+   "evidence": [
+    7
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Manuel Lanzarote played for which team in late 2000s?",
+   "asked": "2000 to 2009",
+   "gold": "Real Oviedo | UE Sant Andreu",
+   "pred": "Real Oviedo | UE Sant Andreu",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Vito Volterra was an employee for whom in early 1890s?",
+   "asked": "1890 to 1893",
+   "gold": "University of Pisa",
+   "pred": "University of Turin",
+   "evidence": [
+    2
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the position of Tarō Asō in Mar 2009?",
+   "asked": "2009-03",
+   "gold": "Secretary-General of the Liberal Democratic Party | LDP President",
+   "pred": "Prime Minister of Japan",
+   "evidence": [
+    1,
+    3
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Papu Gómez played for which team between Aug 2013 and Sep 2013?",
+   "asked": "2013-08 to 2013-09",
+   "gold": "Metalist Kharkiv",
+   "pred": "Metalist Kharkiv",
+   "evidence": [
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Lee Boylan played for which team in Mar 2011?",
+   "asked": "2011-03",
+   "gold": "Thurrock",
+   "pred": "Chelmsford City",
+   "evidence": [
+    5
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What position did Esperanza Aguirre take in Feb 1985?",
+   "asked": "1985-02",
+   "gold": "municipal councillor | CP spokeswoman on the areas of Culture , Education , Youth and Sports Affairs , and the Moncloa-Aravaca district | city council",
+   "pred": "member of the Standing Committee of the Madrid City Council",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Lasse Schöne played for which team in Nov 2003?",
+   "asked": "2003-11",
+   "gold": "under-17 | under-18",
+   "pred": "De Graafschap",
+   "evidence": [
+    4
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the military branch of George A. White between May 1932 and Oct 1935?",
+   "asked": "1932-05 to 1935-10",
+   "gold": "Oregon National Guard",
+   "pred": "41st Infantry Division , Oregon National Guard",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who was the owner of Aftonbladet between Feb 1997 and Apr 1997?",
+   "asked": "1997-02 to 1997-04",
+   "gold": "Schibsted",
+   "pred": "Schibsted | Swedish Trade Union Confederation",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which employer did Milton Glick work for in late 1990s?",
+   "asked": "1997 to 1999",
+   "gold": "Arizona State University",
+   "pred": "Arizona State University",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Heritage Bank Center was named after what between Jan 2008 and May 2011?",
+   "asked": "2008-01 to 2011-05",
+   "gold": "U.S . Bank",
+   "pred": "Firstar Center",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Fraser Franks played for which team between Oct 2015 and Nov 2015?",
+   "asked": "2015-10 to 2015-11",
+   "gold": "Stevenage",
+   "pred": "Stevenage",
+   "evidence": [
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did Fatih Tekke play for between Dec 2000 and Aug 2001?",
+   "asked": "2000-12 to 2001-08",
+   "gold": "Gaziantepspor | Turkish national team",
+   "pred": "Trabzonspor",
+   "evidence": [
+    2
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did Stephen Darby play for between Feb 2011 and Dec 2011?",
+   "asked": "2011-02 to 2011-12",
+   "gold": "Rochdale",
+   "pred": "Rochdale",
+   "evidence": [
+    4
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which school did Marshall Sahlins go to between Aug 1951 and Nov 1951?",
+   "asked": "1951-08 to 1951-11",
+   "gold": "Columbia University",
+   "pred": "University of Chicago",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": false
+  },
+  {
+   "k": 20,
+   "q": "What organization or association or team did Issai Schur join in 1922?",
+   "asked": "1922",
+   "gold": "Prussian Academy of Sciences",
+   "pred": "Prussian Academy of Sciences",
+   "evidence": [
+    4
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the capital of Tobolsk between Nov 1958 and Aug 1996?",
+   "asked": "1958-11 to 1996-08",
+   "gold": "Tobolsky District",
+   "pred": "Tobolsk",
+   "evidence": [
+    3
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who was in charge of Melhus between May 2013 and Jul 2013?",
+   "asked": "2013-05 to 2013-07",
+   "gold": "Jorid Jagtøyen",
+   "pred": "Jorid Jagtøyen ( Sp )",
+   "evidence": [
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the position of Pete Wilson between Jun 1996 and Jun 1997?",
+   "asked": "1996-06 to 1997-06",
+   "gold": "Governor of California",
+   "pred": "Governor of California",
+   "evidence": [
+    1,
+    3,
+    17
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Where did Heinrich Brandler live in Sep 1904?",
+   "asked": "1904-09",
+   "gold": "Bremen",
+   "pred": "Bremen",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Lee Boylan played for which team in Nov 1997?",
+   "asked": "1997-11",
+   "gold": "West Ham",
+   "pred": "West Ham United",
+   "evidence": [
+    1,
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Thibaut Courtois played for which team in Oct 2017?",
+   "asked": "2017-10",
+   "gold": "Chelsea",
+   "pred": "Chelsea",
+   "evidence": [
+    5
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Jamal Mohamed played for which team in Sep 2011?",
+   "asked": "2011-09",
+   "gold": "Liga I",
+   "pred": "Kazma | Târgu Mureş",
+   "evidence": [
+    2,
+    8
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the operator of Fort Astoria before Feb 1812?",
+   "asked": "before 1812-02",
+   "gold": "Pacific Fur Company ( PFC )",
+   "pred": "Pacific Fur Company",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which school did Kyriakos Mitsotakis go to between May 1988 and Mar 1989?",
+   "asked": "1988-05 to 1989-03",
+   "gold": "Harvard University",
+   "pred": "Harvard University",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which position did Godfried Danneels hold in late 1980s?",
+   "asked": "1980 to 1989",
+   "gold": "Archbishopric of Mechelen-Brussels",
+   "pred": "Metropolitan Archbishop of Mechelen-Brussels | Cardinal",
+   "evidence": [
+    1,
+    3
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Aodhán Ó Ríordáin took which position between Oct 2016 and Jan 2019?",
+   "asked": "2016-10 to 2019-01",
+   "gold": "Senator for the Industrial and Commercial Panel",
+   "pred": "Minister of State",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did John Buttigieg (footballer) play for after Feb 1999?",
+   "asked": "after 1999-02",
+   "gold": "Valletta",
+   "pred": "Valletta",
+   "evidence": [
+    6
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Sir George Elliot, 1st Baronet took which position between Oct 1891 and May 1892?",
+   "asked": "1891-10 to 1892-05",
+   "gold": "MP for Monmouth Boroughs",
+   "pred": "MP for Monmouth Boroughs",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Jacob Timpano played for which team after Mar 2013?",
+   "asked": "after 2013-03",
+   "gold": "South Coast Wolves",
+   "pred": "Dapto Dandaloo Fury",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What position did John Mann, Baron Mann take in Oct 2010?",
+   "asked": "2010-10",
+   "gold": "Labour Party Member of Parliament",
+   "pred": "Member of the House of Lords",
+   "evidence": [
+    1,
+    2
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did the player Paul Stephenson (footballer) belong to between Jan 1991 and May 1992?",
+   "asked": "1991-01 to 1992-05",
+   "gold": "Millwall",
+   "pred": "Millwall | Gillingham",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "VP-21 was officially named what in Mar 1939?",
+   "asked": "1939-03",
+   "gold": "Patrol Squadron 7",
+   "pred": "Patrol Squadron 11 ( VP-11 )",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Dan Monson was the coach of which team between Jun 1998 and Aug 1998?",
+   "asked": "1998-06 to 1998-08",
+   "gold": "Gonzaga",
+   "pred": "Gonzaga",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Damien Abad took which position in Aug 2011?",
+   "asked": "2011-08",
+   "gold": "member of the European Parliament",
+   "pred": "Member of the European Parliament",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did Fatih Tekke play for between Jan 1997 and Nov 1997?",
+   "asked": "1997-01 to 1997-11",
+   "gold": "Altay",
+   "pred": "Trabzonspor",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Where was Roger Wicker educated before Nov 1968?",
+   "asked": "before 1968-11",
+   "gold": "University of Mississippi",
+   "pred": "University of Mississippi",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "512th Operations Group was officially named what after Mar 1993?",
+   "asked": "after 1993-03",
+   "gold": "512th Operations Group",
+   "pred": "512th Operations Group",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who was Lutgard of Salzwedel 's spouse between Mar 1143 and Dec 1143?",
+   "asked": "1143-03 to 1143-12",
+   "gold": "Frederick II of Sommerschenburg",
+   "pred": "Eric of Denmark",
+   "evidence": [
+    3
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who was the chair of Oviedo after May 2020?",
+   "asked": "after 2020-05",
+   "gold": "Alfredo Canteli",
+   "pred": "Oviedo",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": false
+  },
+  {
+   "k": 20,
+   "q": "Who was in charge of Fulda between Feb 2006 and May 2013?",
+   "asked": "2006-02 to 2013-05",
+   "gold": "Gerhard Möller",
+   "pred": "Dr . Wolfgang Dippel : 2004–2014",
+   "evidence": [
+    9
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the position of Ian Gibson (politician) between Nov 2003 and Jan 2005?",
+   "asked": "2003-11 to 2005-01",
+   "gold": "Member of Parliament ( MP ) for Norwich North | Science and Technology Committee in the House of Commons",
+   "pred": "Chair of the Science and Technology Committee",
+   "evidence": [
+    1,
+    4
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did Julio César Laffatigue play for between Mar 2003 and Aug 2003?",
+   "asked": "2003-03 to 2003-08",
+   "gold": "Deportivo Armenio",
+   "pred": "Club Atlético All Boys",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": false
+  },
+  {
+   "k": 20,
+   "q": "Which position did Return J. Meigs Jr. hold between Jun 1814 and Apr 1819?",
+   "asked": "1814-06 to 1819-04",
+   "gold": "Postmaster general",
+   "pred": "United States Postmaster General",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which position did Job Cohen hold before Mar 1991?",
+   "asked": "before 1991-03",
+   "gold": "rector magnificus of the State University of Limburg",
+   "pred": "professor of methods and techniques at the faculty of law | rector magnificus of the State University of Limburg",
+   "evidence": [
+    1,
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "George O'Leary was an employee for whom in Mar 1992?",
+   "asked": "1992-03",
+   "gold": "San Diego Chargers",
+   "pred": "San Diego Chargers",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did the player Bruno Cortez belong to between May 2009 and Nov 2009?",
+   "asked": "2009-05 to 2009-11",
+   "gold": "Quissamã",
+   "pred": "Quissamã",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which country did Ravensburg belong to between Apr 1879 and Apr 1888?",
+   "asked": "1879-04 to 1888-04",
+   "gold": "Kingdom of Württemberg",
+   "pred": "Kingdom of Württemberg",
+   "evidence": [
+    4
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which political party did Gabriela Rivadeneira belong to before Jun 2005?",
+   "asked": "before 2005-06",
+   "gold": "Pachakutik party",
+   "pred": "Pachakutik",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did Craig Sutherland play for between Apr 2014 and Sep 2014?",
+   "asked": "2014-04 to 2014-09",
+   "gold": "Cowdenbeath",
+   "pred": "Queens Park | Cowdenbeath",
+   "evidence": [
+    2,
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Lasse Schöne played for which team before Jun 2002?",
+   "asked": "before 2002-06",
+   "gold": "Denmark national under-16 team | youth team of Eredivisie club Heerenveen | under-17",
+   "pred": "De Graafschap",
+   "evidence": [
+    4
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What operated LSWR S11 class between Dec 1936 and Jan 1939?",
+   "asked": "1936-12 to 1939-01",
+   "gold": "Southern Railway",
+   "pred": "LSWR and Southern",
+   "evidence": [
+    2
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did Stanislav Manolev play for in May 2011?",
+   "asked": "2011-05",
+   "gold": "Dutch club PSV Eindhoven",
+   "pred": "PSV Eindhoven",
+   "evidence": [
+    5
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Where did Ryan Gander work in early 2000s?",
+   "asked": "2000 to 2003",
+   "gold": "Maastricht | Amsterdam",
+   "pred": "Jan van Eyck Akademie in Maastricht , Netherlands | Rijksakademie van Beeldende Kunsten in Amsterdam , Netherlands",
+   "evidence": [
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who was the presenter of The Late Late Show (American talk show) between Jun 1995 and Dec 1996?",
+   "asked": "1995-06 to 1996-12",
+   "gold": "Tom Snyder",
+   "pred": "Tom Snyder",
+   "evidence": [
+    1,
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the name of the employer Milton W. Humphreys work for between Jul 1870 and Jul 1873?",
+   "asked": "1870-07 to 1873-07",
+   "gold": "Washington and Lee",
+   "pred": "Washington and Lee University",
+   "evidence": [
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  }
+ ]
+}

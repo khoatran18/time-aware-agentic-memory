@@ -1,0 +1,599 @@
+{
+ "summary": {
+  "5": {
+   "accuracy": 46.0,
+   "recall": 50.7,
+   "precision": 46.6,
+   "f1": 47.7,
+   "em": 36.0,
+   "ctx_mrr": 0.647,
+   "context_has_answer": 88.0,
+   "null_answers": 9
+  }
+ },
+ "rows": [
+  {
+   "k": 5,
+   "q": "Who was the spouse of Joan Blondell in Jan 1949?",
+   "asked": "1949-01",
+   "gold": "Mike Todd",
+   "pred": "Mike Todd",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Where was Barbara P. McCarthy educated in 1925?",
+   "asked": "1925",
+   "gold": "American School of Classical Studies in Athens",
+   "pred": "Pembroke College",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Where was Steve Horn educated before Dec 1952?",
+   "asked": "before 1952-12",
+   "gold": "Stanford University",
+   "pred": "Stanford University",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which position did Rosario Crocetta hold in Mar 2008?",
+   "asked": "2008-03",
+   "gold": "Mayor of Gela",
+   "pred": "Mayor of Gela",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which team did the player Irfan Bachdim belong to between Feb 2007 and Sep 2008?",
+   "asked": "2007-02 to 2008-09",
+   "gold": "FC Utrecht",
+   "pred": "FC Utrecht",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "What was the position of Wu Yi (politician) between Jun 2003 and Jun 2004?",
+   "asked": "2003-06 to 2004-06",
+   "gold": "Vice Premier of the State Council",
+   "pred": "Minister of Health | Vice Premier of the State Council",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which title was conferred to Roman Chytilek in 2004?",
+   "asked": "2004",
+   "gold": "Grandmaster",
+   "pred": "Grandmaster",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "What was the position of Bernat Solé between Aug 2007 and Nov 2010?",
+   "asked": "2007-08 to 2010-11",
+   "gold": "member of Republican Left of Catalonia | communication secretary for ERCs Urgell county branch",
+   "pred": "mayor of Agramunt",
+   "evidence": [
+    4
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "VP-20 was officially named what between Nov 1931 and Feb 1933?",
+   "asked": "1931-11 to 1933-02",
+   "gold": "Patrol Squadron 8-S",
+   "pred": "VP-8S",
+   "evidence": [
+    2
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "What was the residence of Cristina Perincioli before Sep 1961?",
+   "asked": "before 1961-09",
+   "gold": "Bern , Switzerland",
+   "pred": "Bern",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which school did Val Ackerman go to between May 1980 and Oct 1980?",
+   "asked": "1980-05 to 1980-10",
+   "gold": "University of Virginia",
+   "pred": "Hopewell Valley Central High School",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "What was the position of Bernat Solé between Jun 2020 and Oct 2020?",
+   "asked": "2020-06 to 2020-10",
+   "gold": "Catalonias Minister of Foreign Action , Institutional Relations and Transparency",
+   "pred": "Minister of Foreign Action, Institutional Relations and Transparency",
+   "evidence": [
+    1,
+    3
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which team did Mihkel Aksalu play for between Dec 2001 and 2002?",
+   "asked": "2001-12 to 2002-12",
+   "gold": "Kuressaare",
+   "pred": "Kuressaare",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "What was the position of Arthur Kennedy (colonial administrator) between Oct 1851 and Dec 1851?",
+   "asked": "1851-10 to 1851-12",
+   "gold": "position in the Colonial Service",
+   "pred": "null",
+   "evidence": [],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Who was the spouse of Rita Hayworth between Apr 1949 and Jan 1950?",
+   "asked": "1949-04 to 1950-01",
+   "gold": "Prince Aly Khan",
+   "pred": "Prince Aly Khan",
+   "evidence": [
+    1,
+    2,
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Where was Barbara P. McCarthy educated in Jul 1925?",
+   "asked": "1925-07",
+   "gold": "Yale University",
+   "pred": "Pembroke College",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which employer did Angela Ahrendts work for in Nov 1997?",
+   "asked": "1997-11",
+   "gold": "Henri Bendel",
+   "pred": "Henri Bendel",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which team did Delvin N'Dinga play for in Jul 2013?",
+   "asked": "2013-07",
+   "gold": "Olympiacos",
+   "pred": "Monaco | Olympiacos",
+   "evidence": [
+    2,
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which team did Mihkel Aksalu play for between Feb 2007 and Jun 2007?",
+   "asked": "2007-02 to 2007-06",
+   "gold": "Flora",
+   "pred": "Flora",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "What was the position of Gordon Brown between Feb 1993 and Feb 1994?",
+   "asked": "1993-02 to 1994-02",
+   "gold": "Shadow Chancellor",
+   "pred": "Shadow Chancellor of the Exchequer",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which position did Isabella Lövin hold between Oct 2019 and Dec 2019?",
+   "asked": "2019-10 to 2019-12",
+   "gold": "Minister for the Environment",
+   "pred": "Minister for the Environment",
+   "evidence": [
+    1,
+    2,
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "What was the position of Gordon Brown in May 1990?",
+   "asked": "1990-05",
+   "gold": "Shadow Secretary of State for Trade and Industry",
+   "pred": "Shadow Secretary of State for Trade and Industry",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Vincenzo Montella was the coach of which team in Apr 2018?",
+   "asked": "2018-04",
+   "gold": "Sevilla FC",
+   "pred": "Sevilla",
+   "evidence": [
+    2
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "VP-20 was officially named what in Jul 1946?",
+   "asked": "1946-07",
+   "gold": "Patrol Squadron 120",
+   "pred": "Heavy Patrol Squadron ( Landplane ) 10 ( VP-HL-10 )",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which team did the player Besart Berisha belong to between Jan 2004 and Feb 2004?",
+   "asked": "2004-01 to 2004-02",
+   "gold": "Aalborg Boldspilklub",
+   "pred": "Hamburger SV",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Who was the chair of Liberal Democrats (UK) between Jan 2014 and Aug 2014?",
+   "asked": "2014-01 to 2014-08",
+   "gold": "Tim Farron",
+   "pred": null,
+   "evidence": [],
+   "acc": 0,
+   "ctx_has": false
+  },
+  {
+   "k": 5,
+   "q": "Vincenzo Montella was the coach of which team before Sep 2017?",
+   "asked": "before 2017-09",
+   "gold": "Milan",
+   "pred": "Milan",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Christ and the Woman Taken in Adultery (Bruegel) was owned by whom in late 1950s?",
+   "asked": "1957 to 1959",
+   "gold": "Antoine Seilern",
+   "pred": null,
+   "evidence": [],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Where did Bronisław Komorowski (priest) live in Feb 1899?",
+   "asked": "1899-02",
+   "gold": "Barłożno",
+   "pred": null,
+   "evidence": [],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which position did József Ángyán hold before Mar 2008?",
+   "asked": "before 2008-03",
+   "gold": "MP of the Pest county regional list",
+   "pred": "State Secretary in the Ministry of Rural Development",
+   "evidence": [
+    2
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Who was the office holder of Speaker of the House of Commons (United Kingdom) between Nov 2007 and Jan 2009?",
+   "asked": "2007-11 to 2009-01",
+   "gold": "Michael Martin",
+   "pred": null,
+   "evidence": [],
+   "acc": 0,
+   "ctx_has": false
+  },
+  {
+   "k": 5,
+   "q": "Which employer did Louis Frémaux work for in Jun 1969?",
+   "asked": "1969-06",
+   "gold": "Orchestre National de Lyon | CBSO",
+   "pred": "Opéra de Monte-Carlo | Orchestre Philharmonique Rhône-Alpes | City of Birmingham Symphony Orchestra",
+   "evidence": [
+    1,
+    3
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Christ and the Woman Taken in Adultery (Bruegel) was owned by whom between May 1794 and Jun 1883?",
+   "asked": "1794-05 to 1883-06",
+   "gold": "Jan Brueghel the Younger",
+   "pred": null,
+   "evidence": [],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Who was the spouse of Joan Blondell before Mar 1935?",
+   "asked": "before 1935-03",
+   "gold": "George Barnes",
+   "pred": "George Barnes",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Who was the chair of Liberal Democrats (UK) between Apr 2015 and Jun 2015?",
+   "asked": "2015-04 to 2015-06",
+   "gold": "Sal Brinton",
+   "pred": null,
+   "evidence": [],
+   "acc": 0,
+   "ctx_has": false
+  },
+  {
+   "k": 5,
+   "q": "Who was the office holder of Speaker of the House of Commons (United Kingdom) between Jun 1998 and Apr 1999?",
+   "asked": "1998-06 to 1999-04",
+   "gold": "Betty Boothroyd",
+   "pred": null,
+   "evidence": [],
+   "acc": 0,
+   "ctx_has": false
+  },
+  {
+   "k": 5,
+   "q": "What was the residence of Henry Cohen (rabbi) in Aug 1883?",
+   "asked": "1883-08",
+   "gold": "England",
+   "pred": "Cape Town Colony",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Who was in charge of Malvik between Jun 2019 and Dec 2019?",
+   "asked": "2019-06 to 2019-12",
+   "gold": "Trond Hoseth",
+   "pred": "Bernt-Ole Ravlum",
+   "evidence": [
+    3
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Where was Joe Burrow educated between May 2012 and Nov 2013?",
+   "asked": "2012-05 to 2013-11",
+   "gold": "Athens High School",
+   "pred": null,
+   "evidence": [],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "What was the residence of Henry Cohen (rabbi) between Feb 1878 and Apr 1878?",
+   "asked": "1878-02 to 1878-04",
+   "gold": "London , England",
+   "pred": null,
+   "evidence": [],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which team did the player Ashlyn Harris belong to between Jul 2012 and Dec 2012?",
+   "asked": "2012-07 to 2012-12",
+   "gold": "FCR 2001 Duisburg",
+   "pred": "null",
+   "evidence": [],
+   "acc": 0,
+   "ctx_has": false
+  },
+  {
+   "k": 5,
+   "q": "Which position did William J. Devlin hold between Feb 1927 and Mar 1929?",
+   "asked": "1927-02 to 1929-03",
+   "gold": "rector",
+   "pred": "rector",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "What was the official name of Gorham Manufacturing Company between Nov 1846 and Aug 1847?",
+   "asked": "1846-11 to 1847-08",
+   "gold": "Gorham Silver",
+   "pred": "Gorham Silver",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which site was the heritage designation of Bellevue House between Jun 1993 and Jan 1994?",
+   "asked": "1993-06 to 1994-01",
+   "gold": "National Historic Site of Canada",
+   "pred": "Bellevue House National Historic Site of Canada",
+   "evidence": [
+    5
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Where was Anson Chan educated in Nov 1951?",
+   "asked": "1951-11",
+   "gold": "Sacred Heart Canossian College",
+   "pred": "null",
+   "evidence": [],
+   "acc": 0,
+   "ctx_has": false
+  },
+  {
+   "k": 5,
+   "q": "Pedro Roberto Silva Botelho played for which team in Apr 2011?",
+   "asked": "2011-04",
+   "gold": "Rayo Vallecano",
+   "pred": "FC Cartagena | Rayo Vallecano",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Who was the head coach of the team FC Cincinnati after Mar 2020?",
+   "asked": "after 2020-03",
+   "gold": "Ron Jans",
+   "pred": "Jaap Stam",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which team did the player Guillermo Ochoa belong to between Oct 2011 and Dec 2012?",
+   "asked": "2011-10 to 2012-12",
+   "gold": "Ajaccio",
+   "pred": "Ajaccio",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which team did the player Irfan Bachdim belong to in Aug 2013?",
+   "asked": "2013-08",
+   "gold": "Chonburi",
+   "pred": "Chonburi",
+   "evidence": [
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 5,
+   "q": "Which team did Jim Brown (soccer, born 1908) play for in late 1930s?",
+   "asked": "1937 to 1939",
+   "gold": "Guildford City",
+   "pred": "Guildford City",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  }
+ ]
+}

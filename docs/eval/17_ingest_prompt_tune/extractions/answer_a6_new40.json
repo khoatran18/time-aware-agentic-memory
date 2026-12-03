@@ -1,0 +1,503 @@
+{
+ "summary": {
+  "20": {
+   "accuracy": 62.5,
+   "recall": 65.7,
+   "precision": 62.5,
+   "f1": 61.5,
+   "em": 45.0,
+   "ctx_mrr": 0.691,
+   "context_has_answer": 97.5,
+   "null_answers": 0
+  }
+ },
+ "rows": [
+  {
+   "k": 20,
+   "q": "VFA-113 was officially named what between Dec 1960 and Jun 1977?",
+   "asked": "1960-12 to 1977-06",
+   "gold": "Attack Squadron One Hundred Thirteen ( VA-113 )",
+   "pred": "VA-113",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which title was conferred to Roman Chytilek in 2001?",
+   "asked": "2001",
+   "gold": "International Master",
+   "pred": "FIDE international master title",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did Jim Brown (soccer, born 1908) play for before Jun 1928?",
+   "asked": "before 1928-06",
+   "gold": "Newark Skeeters",
+   "pred": "Plainfield Soccer Club | Bayonne Rovers",
+   "evidence": [
+    2
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which title was conferred to Viacheslav Ragozin in 1951?",
+   "asked": "1951",
+   "gold": "International Arbiter",
+   "pred": "International Arbiter",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Vicente Guaita played for which team before Apr 2005?",
+   "asked": "before 2005-04",
+   "gold": "Valencia",
+   "pred": "Valencia | Getafe | Recreativo",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the residence of Henry Cohen (rabbi) in Apr 1887?",
+   "asked": "1887-04",
+   "gold": "United States",
+   "pred": "Kingston , Jamaica",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who was the spouse of Rita Hayworth in Jul 1941?",
+   "asked": "1941-07",
+   "gold": "Edward C . Judson",
+   "pred": "Edward C. Judson",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who did David Zinman work for after Oct 1992?",
+   "asked": "after 1992-10",
+   "gold": "Baltimore Symphony",
+   "pred": "Tonhalle-Orchester Zürich",
+   "evidence": [
+    3
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which position did Richard Bancroft hold in Jan 1604?",
+   "asked": "1604-01",
+   "gold": "Archbishop of Canterbury",
+   "pred": "Archbishop of Canterbury",
+   "evidence": [
+    1,
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the position of Arthur Kennedy (colonial administrator) between Oct 1873 and Dec 1875?",
+   "asked": "1873-10 to 1875-12",
+   "gold": "Governor of Hong Kong",
+   "pred": "7th Governor of Hong Kong",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did the player Guillermo Ochoa belong to in Aug 2004?",
+   "asked": "2004-08",
+   "gold": "club América",
+   "pred": "Club América",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Vicente Guaita played for which team between Feb 2014 and Apr 2014?",
+   "asked": "2014-02 to 2014-04",
+   "gold": "Getafe",
+   "pred": "Valencia",
+   "evidence": [
+    3
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which position did Stephen Twigg hold in Feb 2001?",
+   "asked": "2001-02",
+   "gold": "Member of Parliament for Enfield Southgate",
+   "pred": "Parliamentary Secretary to the Leader of the House of Commons",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the position of Wu Yi (politician) in Oct 2007?",
+   "asked": "2007-10",
+   "gold": "leader",
+   "pred": "Vice Premier of the State Council",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who was the head coach of the team FC Cincinnati in Jun 2019?",
+   "asked": "2019-06",
+   "gold": "Yoann Damet",
+   "pred": "Yoann Damet",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who was the spouse of Marge Champion in Apr 1979?",
+   "asked": "1979-04",
+   "gold": "Boris Sagal",
+   "pred": "Boris Sagal",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which organization owned Rocketdyne in late 1960s?",
+   "asked": "1967 to 1969",
+   "gold": "North American Rockwell corporation",
+   "pred": "Rockwell International",
+   "evidence": [
+    1,
+    2
+   ],
+   "acc": 0,
+   "ctx_has": false
+  },
+  {
+   "k": 20,
+   "q": "Which league did FC Aarau play for after Apr 2011?",
+   "asked": "after 2011-04",
+   "gold": "Swiss Challenge League",
+   "pred": "Swiss Challenge League",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the residence of Henry Cohen (rabbi) between Nov 1882 and Dec 1882?",
+   "asked": "1882-11 to 1882-12",
+   "gold": "Cape Town Colony , South Africa",
+   "pred": "Cape Town Colony, South Africa",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Bernard A. Maguire took which position in late 1860s?",
+   "asked": "1867 to 1869",
+   "gold": "president of Georgetown University",
+   "pred": "president of Georgetown University",
+   "evidence": [
+    1,
+    5
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which position did Richard Bancroft hold in early 1600s?",
+   "asked": "1600 to 1603",
+   "gold": "Bishop of London",
+   "pred": "Bishop of London",
+   "evidence": [
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which league did Penn FC play for in Jul 2014?",
+   "asked": "2014-07",
+   "gold": "USL Pro",
+   "pred": "USL Pro",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Where was Steve Horn educated in Jan 1953?",
+   "asked": "1953-01",
+   "gold": "Harvards Graduate School of Public Administration",
+   "pred": "Stanford University",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who was in charge of Malvik before Dec 2008?",
+   "asked": "before 2008-12",
+   "gold": "Terje Granmo",
+   "pred": "Asbjørn Nøstmo ( Ap )",
+   "evidence": [
+    3
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Where did Bronisław Komorowski (priest) live between Feb 1909 and Apr 1909?",
+   "asked": "1909-02 to 1909-04",
+   "gold": "Eastern Pomerania",
+   "pred": "Barloschno (today known as Barłożno)",
+   "evidence": [
+    2
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Where was Jewel Plummer Cobb educated in Feb 1942?",
+   "asked": "1942-02",
+   "gold": "Talladega College in Alabama",
+   "pred": "Talladega College",
+   "evidence": [
+    2
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did the player Chris Robertson (footballer, born 1986) belong to in Mar 2012?",
+   "asked": "2012-03",
+   "gold": "Preston North End",
+   "pred": "Preston North End",
+   "evidence": [
+    1,
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did the player Dave Durie belong to between Oct 1955 and Dec 1960?",
+   "asked": "1955-10 to 1960-12",
+   "gold": "Blackpool",
+   "pred": "Blackpool",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who was the chair of Liberal Democrats (UK) in May 2020?",
+   "asked": "2020-05",
+   "gold": "Mark Pack",
+   "pred": "Ed Davey",
+   "evidence": [
+    16
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Who was the spouse of Rita Hayworth after Jul 1960?",
+   "asked": "after 1960-07",
+   "gold": "James Hill",
+   "pred": "James Hill",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Pedro Roberto Silva Botelho played for which team in Nov 2007?",
+   "asked": "2007-11",
+   "gold": "UD Salamanca",
+   "pred": "UD Salamanca",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the name of the employer Rajeev Kumar Varshney work for between Jul 2007 and Mar 2008?",
+   "asked": "2007-07 to 2008-03",
+   "gold": "ICRISAT",
+   "pred": "ICRISAT | Generation Challenge Programme",
+   "evidence": [
+    3,
+    4
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did Joe Thompson (footballer) play for after Feb 2015?",
+   "asked": "after 2015-02",
+   "gold": "Carlisle United",
+   "pred": "Carlisle United | Rochdale",
+   "evidence": [
+    2,
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the position of Gordon Brown in Jun 2007?",
+   "asked": "2007-06",
+   "gold": "Prime Minister of the United Kingdom",
+   "pred": "Chancellor of the Exchequer",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the position of Gordon Brown before Nov 1989?",
+   "asked": "before 1989-11",
+   "gold": "Shadow Chief Secretary to the Treasury",
+   "pred": "Shadow Chief Secretary to the Treasury",
+   "evidence": [
+    2
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which team did the player Chris Robertson (footballer, born 1986) belong to in Apr 2009?",
+   "asked": "2009-04",
+   "gold": "Torquay United",
+   "pred": "Torquay United",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the residence of Cristina Perincioli in early 2000s?",
+   "asked": "2000 to 2003",
+   "gold": "Berlin",
+   "pred": "Berlin, Germany",
+   "evidence": [
+    1,
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which league did Penn FC play for after Oct 2020?",
+   "asked": "after 2020-10",
+   "gold": "USL League One",
+   "pred": "USL League One",
+   "evidence": [
+    1
+   ],
+   "acc": 1,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "What was the position of Bernat Solé between Nov 2019 and Jan 2020?",
+   "asked": "2019-11 to 2020-01",
+   "gold": "mayor of Agramunt | elected to the Parliament of Catalonia",
+   "pred": "Minister of Foreign Action , Institutional Relations and Transparency of Catalonia",
+   "evidence": [
+    1
+   ],
+   "acc": 0,
+   "ctx_has": true
+  },
+  {
+   "k": 20,
+   "q": "Which political party did Pierre Poujade belong to after Jan 1956?",
+   "asked": "after 1956-01",
+   "gold": "UDCA",
+   "pred": "UDCA",
+   "evidence": [
+    3
+   ],
+   "acc": 1,
+   "ctx_has": true
+  }
+ ]
+}

@@ -1,0 +1,1394 @@
+[
+ {
+  "q": "Which team did the player Givanildo Oliveira belong to in early 1970s?",
+  "out": {
+   "semantic_query": "team Givanildo Oliveira belonged to",
+   "t_start": "1970",
+   "t_end": "1973",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  }
+ },
+ {
+  "q": "Which team did the player Givanildo Oliveira belong to between Mar 1977 and Dec 1977?",
+  "out": {
+   "semantic_query": "team Givanildo Oliveira belonged to",
+   "t_start": "1977-03",
+   "t_end": "1977-12",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1977-03-01",
+   "qe": "1977-12-31"
+  },
+  "got": {
+   "qs": "1977-03-01",
+   "qe": "1977-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Steny Hoyer went to which school between Mar 1964 and Jun 1964?",
+  "out": {
+   "semantic_query": "school Steny Hoyer attended",
+   "t_start": "1964-03",
+   "t_end": "1964-06",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1964-03-01",
+   "qe": "1964-06-30"
+  },
+  "got": {
+   "qs": "1964-03-01",
+   "qe": "1964-06-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did the player Jonny Brain belong to before Aug 1999?",
+  "out": {
+   "semantic_query": "team Jonny Brain belonged to",
+   "t_start": null,
+   "t_end": "1999-08",
+   "bound": "before",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "before",
+   "qs": "1999-08-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "2026-12-02",
+   "qe": "2026-12-02"
+  },
+  "ok": false
+ },
+ {
+  "q": "Which team did the player Jonny Brain belong to in Jan 2004?",
+  "out": {
+   "semantic_query": "team Jonny Brain belonged to",
+   "t_start": "2004-01",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2004-01-01",
+   "qe": "2004-01-31"
+  },
+  "got": {
+   "qs": "2004-01-01",
+   "qe": "2004-01-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did the player Jonny Brain belong to between Apr 2008 and Feb 2009?",
+  "out": {
+   "semantic_query": "team Jonny Brain belonged to",
+   "t_start": "2008-04",
+   "t_end": "2009-02",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2008-04-01",
+   "qe": "2009-02-28"
+  },
+  "got": {
+   "qs": "2008-04-01",
+   "qe": "2009-02-28"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did the player Jonny Brain belong to between Sep 2010 and Dec 2010?",
+  "out": {
+   "semantic_query": "team Jonny Brain belonged to",
+   "t_start": "2010-09",
+   "t_end": "2010-12",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2010-09-01",
+   "qe": "2010-12-31"
+  },
+  "got": {
+   "qs": "2010-09-01",
+   "qe": "2010-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did the player Jonny Brain belong to between Oct 2011 and Nov 2011?",
+  "out": {
+   "semantic_query": "team Jonny Brain belonged to",
+   "t_start": "2011-10",
+   "t_end": "2011-11",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2011-10-01",
+   "qe": "2011-11-30"
+  },
+  "got": {
+   "qs": "2011-10-01",
+   "qe": "2011-11-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did the player Jonny Brain belong to in Jun 2013?",
+  "out": {
+   "semantic_query": "team Jonny Brain belonged to",
+   "t_start": "2013-06",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2013-06-01",
+   "qe": "2013-06-30"
+  },
+  "got": {
+   "qs": "2013-06-01",
+   "qe": "2013-06-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Where was Samuel W. Crawford educated between Dec 1845 and Dec 1845?",
+  "out": {
+   "semantic_query": "Samuel W. Crawford education",
+   "t_start": "1845-12",
+   "t_end": "1845-12",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1845-12-01",
+   "qe": "1845-12-31"
+  },
+  "got": {
+   "qs": "1845-12-01",
+   "qe": "1845-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Where was Samuel W. Crawford educated after Jul 1849?",
+  "out": {
+   "semantic_query": "Samuel W. Crawford education",
+   "t_start": "1849-07",
+   "t_end": null,
+   "bound": "after",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "after",
+   "qs": "1849-07-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "1849-07-01",
+   "qe": "2026-12-02"
+  },
+  "ok": true
+ },
+ {
+  "q": "What was the manufacturer of British Rail Class 56 in Jan 1976?",
+  "out": {
+   "semantic_query": "manufacturer of British Rail Class 56",
+   "t_start": "1976-01",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1976-01-01",
+   "qe": "1976-01-31"
+  },
+  "got": {
+   "qs": "1976-01-01",
+   "qe": "1976-01-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "What was the manufacturer of British Rail Class 56 in late 1970s?",
+  "out": {
+   "semantic_query": "manufacturer of British Rail Class 56",
+   "t_start": "1970",
+   "t_end": "1979",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  }
+ },
+ {
+  "q": "Who was the chair of Ministry of Economy and Finance (South Korea) between May 2009 and Feb 2011?",
+  "out": {
+   "semantic_query": "chair of Ministry of Economy and Finance South Korea",
+   "t_start": "2009-05",
+   "t_end": "2011-02",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": "KR"
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2009-05-01",
+   "qe": "2011-02-28"
+  },
+  "got": {
+   "qs": "2009-05-01",
+   "qe": "2011-02-28"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who was the chair of Ministry of Economy and Finance (South Korea) in Aug 2015?",
+  "out": {
+   "semantic_query": "chair of Ministry of Economy and Finance South Korea",
+   "t_start": "2015-08",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": "KR"
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2015-08-01",
+   "qe": "2015-08-31"
+  },
+  "got": {
+   "qs": "2015-08-01",
+   "qe": "2015-08-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who was the chair of Ministry of Economy and Finance (South Korea) between Oct 2016 and Mar 2017?",
+  "out": {
+   "semantic_query": "chair of Ministry of Economy and Finance South Korea",
+   "t_start": "2016-10",
+   "t_end": "2017-03",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": "politics",
+   "country": "KR"
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2016-10-01",
+   "qe": "2017-03-31"
+  },
+  "got": {
+   "qs": "2016-10-01",
+   "qe": "2017-03-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who was the chair of Ministry of Economy and Finance (South Korea) between Nov 2017 and Jan 2018?",
+  "out": {
+   "semantic_query": "chair of Ministry of Economy and Finance South Korea",
+   "t_start": "2017-11",
+   "t_end": "2018-01",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": "politics",
+   "country": "KR"
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2017-11-01",
+   "qe": "2018-01-31"
+  },
+  "got": {
+   "qs": "2017-11-01",
+   "qe": "2018-01-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Where was William Wright Abbot educated before Jun 1942?",
+  "out": {
+   "semantic_query": "William Wright Abbot education",
+   "t_start": null,
+   "t_end": "1942-06",
+   "bound": "before",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "before",
+   "qs": "1942-06-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "2026-12-02",
+   "qe": "2026-12-02"
+  },
+  "ok": false
+ },
+ {
+  "q": "Where was William Wright Abbot educated between Sep 1945 and Nov 1947?",
+  "out": {
+   "semantic_query": "William Wright Abbot education",
+   "t_start": "1945-09",
+   "t_end": "1947-11",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1945-09-01",
+   "qe": "1947-11-30"
+  },
+  "got": {
+   "qs": "1945-09-01",
+   "qe": "1947-11-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Where was William Wright Abbot educated after Jun 1951?",
+  "out": {
+   "semantic_query": "William Wright Abbot education",
+   "t_start": "1951-06",
+   "t_end": null,
+   "bound": "after",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "after",
+   "qs": "1951-06-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "1951-06-01",
+   "qe": "2026-12-02"
+  },
+  "ok": true
+ },
+ {
+  "q": "Ola Kamara played for which team in Aug 2007?",
+  "out": {
+   "semantic_query": "team Ola Kamara played for",
+   "t_start": "2007-08",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": "sports",
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2007-08-01",
+   "qe": "2007-08-31"
+  },
+  "got": {
+   "qs": "2007-08-01",
+   "qe": "2007-08-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Ola Kamara played for which team between May 2010 and Aug 2010?",
+  "out": {
+   "semantic_query": "Ola Kamara team played for",
+   "t_start": "2010-05",
+   "t_end": "2010-08",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2010-05-01",
+   "qe": "2010-08-31"
+  },
+  "got": {
+   "qs": "2010-05-01",
+   "qe": "2010-08-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Ola Kamara played for which team between Nov 2013 and Dec 2013?",
+  "out": {
+   "semantic_query": "team Ola Kamara played for",
+   "t_start": "2013-11",
+   "t_end": "2013-12",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2013-11-01",
+   "qe": "2013-12-31"
+  },
+  "got": {
+   "qs": "2013-11-01",
+   "qe": "2013-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Ola Kamara played for which team between Jan 2015 and Nov 2015?",
+  "out": {
+   "semantic_query": "team Ola Kamara played for",
+   "t_start": "2015-01",
+   "t_end": "2015-11",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": "sports",
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2015-01-01",
+   "qe": "2015-11-30"
+  },
+  "got": {
+   "qs": "2015-01-01",
+   "qe": "2015-11-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Ola Kamara played for which team in Mar 2016?",
+  "out": {
+   "semantic_query": "team Ola Kamara played for",
+   "t_start": "2016-03",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": "sports",
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2016-03-01",
+   "qe": "2016-03-31"
+  },
+  "got": {
+   "qs": "2016-03-01",
+   "qe": "2016-03-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Craig Emerson took which position in early 2000s?",
+  "out": {
+   "semantic_query": "position of Craig Emerson",
+   "t_start": "2000",
+   "t_end": "2009",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  }
+ },
+ {
+  "q": "Craig Emerson took which position between Feb 2008 and Mar 2008?",
+  "out": {
+   "semantic_query": "position held by Craig Emerson",
+   "t_start": "2008-02",
+   "t_end": "2008-03",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2008-02-01",
+   "qe": "2008-03-31"
+  },
+  "got": {
+   "qs": "2008-02-01",
+   "qe": "2008-03-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Craig Emerson took which position in Apr 2010?",
+  "out": {
+   "semantic_query": "position of Craig Emerson",
+   "t_start": "2010-04",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2010-04-01",
+   "qe": "2010-04-30"
+  },
+  "got": {
+   "qs": "2010-04-01",
+   "qe": "2010-04-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Craig Emerson took which position in Dec 2012?",
+  "out": {
+   "semantic_query": "position of Craig Emerson",
+   "t_start": "2012-12",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2012-12-01",
+   "qe": "2012-12-31"
+  },
+  "got": {
+   "qs": "2012-12-01",
+   "qe": "2012-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Craig Emerson took which position between Jun 2013 and Jun 2013?",
+  "out": {
+   "semantic_query": "position held by Craig Emerson",
+   "t_start": "2013-06",
+   "t_end": "2013-06",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2013-06-01",
+   "qe": "2013-06-30"
+  },
+  "got": {
+   "qs": "2013-06-01",
+   "qe": "2013-06-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Craig Emerson took which position in Jun 2013?",
+  "out": {
+   "semantic_query": "position of Craig Emerson",
+   "t_start": "2013-06",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2013-06-01",
+   "qe": "2013-06-30"
+  },
+  "got": {
+   "qs": "2013-06-01",
+   "qe": "2013-06-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "What was Parliament House, Melbourne used for in May 1912?",
+  "out": {
+   "semantic_query": "Parliament House Melbourne used for",
+   "t_start": "1912-05",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1912-05-01",
+   "qe": "1912-05-31"
+  },
+  "got": {
+   "qs": "1912-05-01",
+   "qe": "1912-05-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "What citizenship did Henriette Wegner hold in late 1800s?",
+  "out": {
+   "semantic_query": "citizenship of Henriette Wegner",
+   "t_start": "1800",
+   "t_end": "1899",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  }
+ },
+ {
+  "q": "What citizenship did Henriette Wegner hold in Dec 1862?",
+  "out": {
+   "semantic_query": "citizenship of Henriette Wegner",
+   "t_start": "1862-12",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1862-12-01",
+   "qe": "1862-12-31"
+  },
+  "got": {
+   "qs": "1862-12-01",
+   "qe": "1862-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did Marco Andreolli play for in Dec 2003?",
+  "out": {
+   "semantic_query": "team Marco Andreolli played for",
+   "t_start": "2003-12",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2003-12-01",
+   "qe": "2003-12-31"
+  },
+  "got": {
+   "qs": "2003-12-01",
+   "qe": "2003-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did Marco Andreolli play for between May 2007 and Dec 2007?",
+  "out": {
+   "semantic_query": "team Marco Andreolli played for",
+   "t_start": "2007-05",
+   "t_end": "2007-12",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2007-05-01",
+   "qe": "2007-12-31"
+  },
+  "got": {
+   "qs": "2007-05-01",
+   "qe": "2007-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did Marco Andreolli play for in Aug 2008?",
+  "out": {
+   "semantic_query": "team Marco Andreolli played for",
+   "t_start": "2008-08",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2008-08-01",
+   "qe": "2008-08-31"
+  },
+  "got": {
+   "qs": "2008-08-01",
+   "qe": "2008-08-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did Marco Andreolli play for in Dec 2012?",
+  "out": {
+   "semantic_query": "team Marco Andreolli played for",
+   "t_start": "2012-12",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2012-12-01",
+   "qe": "2012-12-31"
+  },
+  "got": {
+   "qs": "2012-12-01",
+   "qe": "2012-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which team did Marco Andreolli play for after Aug 2013?",
+  "out": {
+   "semantic_query": "team Marco Andreolli played for",
+   "t_start": "2013-08",
+   "t_end": null,
+   "bound": "after",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "after",
+   "qs": "2013-08-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "2013-08-01",
+   "qe": "2026-12-02"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who was Dina Merrill 's spouse in Mar 1956?",
+  "out": {
+   "semantic_query": "Dina Merrill spouse",
+   "t_start": "1956-03",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1956-03-01",
+   "qe": "1956-03-31"
+  },
+  "got": {
+   "qs": "1956-03-01",
+   "qe": "1956-03-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who was Dina Merrill 's spouse in Apr 1979?",
+  "out": {
+   "semantic_query": "Dina Merrill's spouse",
+   "t_start": "1979-04",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1979-04-01",
+   "qe": "1979-04-30"
+  },
+  "got": {
+   "qs": "1979-04-01",
+   "qe": "1979-04-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Who was Dina Merrill 's spouse between Jul 2005 and May 2009?",
+  "out": {
+   "semantic_query": "Dina Merrill's spouse",
+   "t_start": "2005-07",
+   "t_end": "2009-05",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "2005-07-01",
+   "qe": "2009-05-31"
+  },
+  "got": {
+   "qs": "2005-07-01",
+   "qe": "2009-05-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Andreas Stratos took which position before Jan 1936?",
+  "out": {
+   "semantic_query": "position of Andreas Stratos",
+   "t_start": "1936-01",
+   "t_end": null,
+   "bound": "before",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "before",
+   "qs": "1936-01-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "1936-01-01",
+   "qe": "1936-01-01"
+  },
+  "ok": true
+ },
+ {
+  "q": "Andreas Stratos took which position in late 1940s?",
+  "out": {
+   "semantic_query": "position of Andreas Stratos",
+   "t_start": "1940",
+   "t_end": "1949",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  }
+ },
+ {
+  "q": "Andreas Stratos took which position in Nov 1953?",
+  "out": {
+   "semantic_query": "position of Andreas Stratos",
+   "t_start": "1953-11",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1953-11-01",
+   "qe": "1953-11-30"
+  },
+  "got": {
+   "qs": "1953-11-01",
+   "qe": "1953-11-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Andreas Stratos took which position in Jul 1955?",
+  "out": {
+   "semantic_query": "position of Andreas Stratos",
+   "t_start": "1955-07",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1955-07-01",
+   "qe": "1955-07-31"
+  },
+  "got": {
+   "qs": "1955-07-01",
+   "qe": "1955-07-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Andreas Stratos took which position in Sep 1957?",
+  "out": {
+   "semantic_query": "position of Andreas Stratos",
+   "t_start": "1957-09",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1957-09-01",
+   "qe": "1957-09-30"
+  },
+  "got": {
+   "qs": "1957-09-01",
+   "qe": "1957-09-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Andreas Stratos took which position in Jul 1959?",
+  "out": {
+   "semantic_query": "position of Andreas Stratos",
+   "t_start": "1959-07",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1959-07-01",
+   "qe": "1959-07-31"
+  },
+  "got": {
+   "qs": "1959-07-01",
+   "qe": "1959-07-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Andreas Stratos took which position in 1961?",
+  "out": {
+   "semantic_query": "position of Andreas Stratos",
+   "t_start": "1961",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1961-01-01",
+   "qe": "1961-12-31"
+  },
+  "got": {
+   "qs": "1961-01-01",
+   "qe": "1961-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "What was the residence of Louis-Abraham van Loo between Apr 1691 and Jul 1693?",
+  "out": {
+   "semantic_query": "residence of Louis-Abraham van Loo",
+   "t_start": "1691-04",
+   "t_end": "1693-07",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1691-04-01",
+   "qe": "1693-07-31"
+  },
+  "got": {
+   "qs": "1691-04-01",
+   "qe": "1693-07-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "What was the residence of Louis-Abraham van Loo in Jan 1696?",
+  "out": {
+   "semantic_query": "residence of Louis-Abraham van Loo",
+   "t_start": "1696-01",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1696-01-01",
+   "qe": "1696-01-31"
+  },
+  "got": {
+   "qs": "1696-01-01",
+   "qe": "1696-01-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "What was the residence of Louis-Abraham van Loo between May 1700 and Dec 1702?",
+  "out": {
+   "semantic_query": "residence of Louis-Abraham van Loo",
+   "t_start": "1700-05",
+   "t_end": "1702-12",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1700-05-01",
+   "qe": "1702-12-31"
+  },
+  "got": {
+   "qs": "1700-05-01",
+   "qe": "1702-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Ferdinando Fuga worked in  which location between Jan 1744 and Oct 1747?",
+  "out": {
+   "semantic_query": "location Ferdinando Fuga worked in",
+   "t_start": "1744-01",
+   "t_end": "1747-10",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1744-01-01",
+   "qe": "1747-10-31"
+  },
+  "got": {
+   "qs": "1744-01-01",
+   "qe": "1747-10-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Ferdinando Fuga worked in  which location in late 1750s?",
+  "out": {
+   "semantic_query": "location Ferdinando Fuga worked in",
+   "t_start": "1750",
+   "t_end": "1759",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  }
+ },
+ {
+  "q": "What position did John Bowes (art collector) take between Aug 1834 and Oct 1834?",
+  "out": {
+   "semantic_query": "position of John Bowes (art collector)",
+   "t_start": "1834-08",
+   "t_end": "1834-10",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1834-08-01",
+   "qe": "1834-10-31"
+  },
+  "got": {
+   "qs": "1834-08-01",
+   "qe": "1834-10-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "What position did John Bowes (art collector) take between Jan 1835 and Aug 1846?",
+  "out": {
+   "semantic_query": "position of John Bowes (art collector)",
+   "t_start": "1835-01",
+   "t_end": "1846-08",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1835-01-01",
+   "qe": "1846-08-31"
+  },
+  "got": {
+   "qs": "1835-01-01",
+   "qe": "1846-08-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which party was Alexander Dubček a member of before May 1940?",
+  "out": {
+   "semantic_query": "party Alexander Dubček was a member of",
+   "t_start": "1940-05",
+   "t_end": null,
+   "bound": "before",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "before",
+   "qs": "1940-05-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "1940-05-01",
+   "qe": "1940-05-01"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which party was Alexander Dubček a member of between Feb 1965 and Jun 1966?",
+  "out": {
+   "semantic_query": "party Alexander Dubček was a member of",
+   "t_start": "1965-02",
+   "t_end": "1966-06",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1965-02-01",
+   "qe": "1966-06-30"
+  },
+  "got": {
+   "qs": "1965-02-01",
+   "qe": "1966-06-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which party was Alexander Dubček a member of between Jul 1989 and Aug 1991?",
+  "out": {
+   "semantic_query": "party Alexander Dubček was a member of",
+   "t_start": "1989-07",
+   "t_end": "1991-08",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1989-07-01",
+   "qe": "1991-08-31"
+  },
+  "got": {
+   "qs": "1989-07-01",
+   "qe": "1991-08-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Which party was Alexander Dubček a member of after Aug 1992?",
+  "out": {
+   "semantic_query": "party Alexander Dubček was a member of",
+   "t_start": "1992-08",
+   "t_end": null,
+   "bound": "after",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "after",
+   "qs": "1992-08-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "1992-08-01",
+   "qe": "2026-12-02"
+  },
+  "ok": true
+ },
+ {
+  "q": "Peter Lorimer played for which team before Jan 1968?",
+  "out": {
+   "semantic_query": "team Peter Lorimer played for",
+   "t_start": "1968-01",
+   "t_end": null,
+   "bound": "before",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "before",
+   "qs": "1968-01-01",
+   "qe": null
+  },
+  "got": {
+   "qs": "1968-01-01",
+   "qe": "1968-01-01"
+  },
+  "ok": true
+ },
+ {
+  "q": "Peter Lorimer played for which team between Nov 1979 and Dec 1979?",
+  "out": {
+   "semantic_query": "team Peter Lorimer played for",
+   "t_start": "1979-11",
+   "t_end": "1979-12",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1979-11-01",
+   "qe": "1979-12-31"
+  },
+  "got": {
+   "qs": "1979-11-01",
+   "qe": "1979-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Peter Lorimer played for which team between Jan 1981 and Mar 1981?",
+  "out": {
+   "semantic_query": "team Peter Lorimer played for",
+   "t_start": "1981-01",
+   "t_end": "1981-03",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": "sports",
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1981-01-01",
+   "qe": "1981-03-31"
+  },
+  "got": {
+   "qs": "1981-01-01",
+   "qe": "1981-03-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "Peter Lorimer played for which team between Jun 1984 and Sep 1984?",
+  "out": {
+   "semantic_query": "team Peter Lorimer played for",
+   "t_start": "1984-06",
+   "t_end": "1984-09",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": "sports",
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1984-06-01",
+   "qe": "1984-09-30"
+  },
+  "got": {
+   "qs": "1984-06-01",
+   "qe": "1984-09-30"
+  },
+  "ok": true
+ },
+ {
+  "q": "John Mark Gannon took which position between Nov 1933 and Dec 1937?",
+  "out": {
+   "semantic_query": "position held by John Mark Gannon",
+   "t_start": "1933-11",
+   "t_end": "1937-12",
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1933-11-01",
+   "qe": "1937-12-31"
+  },
+  "got": {
+   "qs": "1933-11-01",
+   "qe": "1937-12-31"
+  },
+  "ok": true
+ },
+ {
+  "q": "John Mark Gannon took which position in Sep 1967?",
+  "out": {
+   "semantic_query": "position of John Mark Gannon",
+   "t_start": "1967-09",
+   "t_end": null,
+   "bound": "exact",
+   "use_t_now": false,
+   "domain": null,
+   "country": null
+  },
+  "exp": {
+   "bound": "exact",
+   "qs": "1967-09-01",
+   "qe": "1967-09-30"
+  },
+  "got": {
+   "qs": "1967-09-01",
+   "qe": "1967-09-30"
+  },
+  "ok": true
+ }
+]
