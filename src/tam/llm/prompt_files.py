@@ -11,6 +11,9 @@ ARCHIVE_DIR = PROMPT_DIR / "archive"
 ALIASES = {  # tên cũ hoặc tên theo số phiên bản -> file đang dùng
     "agent_v5": "agent_m2", "agent_v6": "agent_m3",
     "ingestion_time_v3": "ingest_m1",    # bản đang dùng của prompt nạp kho vector (tune, valid, test_clean)
+    "ingestion_time_extra": "ingest_extra_m1",  # prompt nạp kho cho bộ extra (GPT-4o-mini, docs/eval/17), tách khỏi M1; không đụng ingest_m1
+    "time_extractor_extra": "profiler_extra_m1",  # Profiler cho bộ extra (docs/eval/17 mục 34), tách khỏi M1; không đụng profiler_m1
+    "agent_extra_v2": "agent_extra_m1_v2", "agent_extra_v1": "agent_extra_m1_v1", "agent_extra_v0": "agent_extra_m1_v0",  # tên cũ của agent bộ extra (lệnh `--prompt extra_v2` cũ vẫn chạy)
     "time_extractor_v2": "profiler_m1",  # bản đang dùng của Profiler (khoảng thời gian)
 }
 

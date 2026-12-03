@@ -108,3 +108,21 @@ def test_cached_from_reads_cache_read_and_none_when_absent():
 
     assert metrics._cached_from(resp({"input_tokens": 10, "input_token_details": {"cache_read": 7}})) == 7
     assert metrics._cached_from(resp({"input_tokens": 10})) is None
+
+
+def test_rawlog_writes_messages_and_response(tmp_path, monkeypatch):
+    """RawLog ghi messages gửi đi và phản hồi nguyên văn của lần gọi thật vào llm_raw.jsonl."""
+    import json
+    from uuid import uuid4
+    from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+    from langchain_core.outputs import ChatGeneration, LLMResult
+    from tam.llm import rawlog
+
+    out = tmp_path / "raw.jsonl"
+    monkeypatch.setenv("TAM_LLM_RAW_FILE", str(out))
+    h, rid = rawlog.RawLog("p"), uuid4()
+    h.on_chat_model_start({}, [[SystemMessage("sys"), HumanMessage("câu hỏi")]], run_id=rid)
+    h.on_llm_end(LLMResult(generations=[[ChatGeneration(message=AIMessage(content="đáp án thô"))]]), run_id=rid)
+    row = json.loads(out.read_text(encoding="utf-8").splitlines()[0])
+    assert row["ok"] and row["profile"] == "p" and row["messages"][1] == {"role": "human", "content": "câu hỏi"}
+    assert row["outputs"][0]["text"] == "đáp án thô"
