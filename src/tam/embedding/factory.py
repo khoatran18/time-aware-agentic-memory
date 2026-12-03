@@ -70,3 +70,11 @@ def get_sparse(cfg: Config) -> SparseEmbedder:
 def get_embedder(cfg: Config) -> HybridEmbedder:
     """Điểm vào chính: tạo cả dense và sparse từ config rồi ghép lại, sẵn để đưa vào QdrantStore."""
     return HybridEmbedder(get_dense(cfg), get_sparse(cfg))
+
+
+def get_embedder_named(cfg: Config, dense_name: str) -> HybridEmbedder:
+    """Như `get_embedder` nhưng chọn profile dense theo tên `dense_name` (không đổi `embedding.dense` của config); sparse theo config."""
+    profiles = cfg.embedding.profiles["dense"]
+    if dense_name not in profiles:
+        raise ValueError(f"Không có profile dense {dense_name!r}; hiện có: {sorted(profiles)}")
+    return HybridEmbedder(_build("dense", DENSE_PROVIDERS, profiles[dense_name].to_dict(masked=False)), get_sparse(cfg))

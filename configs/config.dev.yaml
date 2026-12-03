@@ -28,6 +28,16 @@ llm:
       provider: "ollama"
       model_id: "<điền model id>"
       base_url: "${OLLAMA_URL:-http://localhost:11434}"
+    kaggle_qwen:                       # Qwen2.5-14B-Instruct-AWQ chạy bằng vLLM trên Kaggle, mở qua đường hầm cloudflared (URL và khóa đổi mỗi phiên Kaggle; đặt KAGGLE_QWEN_URL = .../v1 và KAGGLE_QWEN_KEY trong môi trường, không ghi vào file)
+      provider: "openai"
+      model_id: "qwen-14b"             # tên đặt bằng --served-model-name khi chạy vllm serve
+      api_key: "${KAGGLE_QWEN_KEY:-}"
+      base_url: "${KAGGLE_QWEN_URL:-}"
+      temperature: 0
+      timeout: 300
+      structured_output: false         # gọi thường kèm schema JSON rồi đọc JSON, như deepseek_flash
+      default_headers: {User-Agent: "tam-thesis-ingest-tune/0.1"}   # tránh bị Cloudflare chặn User-Agent mặc định của SDK (chưa kiểm chứng)
+      # cache_model: không đặt: khóa cache theo model_id "qwen-14b"; dùng thư mục cache riêng (data/llm_cache/ingest_qwen_*), không dùng chung cache DeepSeek/Gemini
     9router:                           # proxy tương thích OpenAI, dùng provider "openai" + base_url
       provider: "openai"
       model_id: "basic-gemini-3.5-flash-lite"   # combo 9router chỉ chứa một model Gemini; lỗi thì chờ 1 đến 32 giây (tam/llm/structured.py)
@@ -54,6 +64,14 @@ llm:
       temperature: 0
       timeout: 90
       cache_model: "basic-gemini-3.1-flash-lite"
+    google_25_flash_lite:              # Gemini 2.5 Flash-Lite gọi thẳng API Google. KHÔNG DÙNG ĐƯỢC với khóa hiện tại: kiểm 2026-12-03 trả 404 "no longer available to new users" (đề nghị dùng 3.5). Giữ lại để tham chiếu; dùng surplus_gemini_25_flash_lite_flex
+      provider: "google"
+      model_id: "gemini-2.5-flash-lite"
+      api_key: "${GOOGLE_API_KEY:-}"
+      temperature: 0
+      timeout: 90
+      cache_model: "google/gemini-2.5-flash-lite"   # trùng model_id của hai profile Surplus: dùng chung cache khi chuyển nguồn
+      # Chưa đặt thinking: 2.5 Flash-Lite mặc định không suy luận (thinking tắt); kiểm bằng output_tokens ở lần gọi đầu
     deepseek_flash:                    # DeepSeek V4.1 Flash gọi thẳng (API tương thích OpenAI); mặc định bật chế độ thinking, tính cả token suy luận vào đầu ra
       provider: "openai"
       model_id: "deepseek-flash"
@@ -109,6 +127,40 @@ llm:
       stream_usage: true               # chưa kiểm chứng; lỗi thì đặt false
       default_headers: {User-Agent: "tam-thesis-agent-eval/0.1"}
       extra_body: {reasoning_effort: "none", thinking: {type: "disabled"}, provider: "dashscope-cn"}   # provider ghim Alibaba DashScope. TẮT thinking (đã kiểm 2026-11-28: cả hai cách đều cho out 2 token, không reasoning). Dùng thư mục cache riêng (`data/llm_cache/surplus_*`)
+    surplus_gpt_4o_mini:               # GPT-4o-mini qua Surplus Intelligence (id `gpt-4o-mini` có trong GET /v1/models, kiểm 2026-12-01); dùng cho bộ so sánh DyG-RAG thay Qwen2.5-14B-Instruct (không có GPU chạy; hai model ngang nhau trên MMLU-Pro 63,1/63,7 và IFEval 80,4/81,0 theo bảng của nhóm Qwen). Chưa gọi thử
+      provider: "openai"
+      model_id: "gpt-4o-mini"
+      api_key: "${SURPLUS_API_KEY:-}"
+      base_url: "https://api.surplusintelligence.ai/v1"
+      temperature: 0
+      timeout: 120
+      structured_output: false         # như các profile Surplus khác: gọi thường kèm schema JSON rồi đọc JSON
+      stream_usage: true               # chưa kiểm chứng; lỗi thì đặt false
+      default_headers: {User-Agent: "tam-thesis-agent-eval/0.1"}
+      extra_body: {provider: "openai"}   # ghim nhà cung cấp OpenAI (không dùng OpenRouter); khóa cache không chứa extra_body nên dùng thư mục cache riêng
+      # GPT-4o-mini không có thinking/reasoning_effort nào của Surplus phục vụ nó (GET /v1/providers) nên không ghim `provider`. Dùng thư mục cache riêng (`data/llm_cache/surplus_gpt4omini_*`)
+    surplus_gemini_25_flash_lite:      # Gemini 2.5 Flash-Lite qua Surplus Intelligence, nguồn Vercel AI Gateway (giảm 30% so với giá trực tiếp theo trang Surplus, 2026-12-02); dùng cho bộ ECT-QA (model index của TG-RAG)
+      provider: "openai"
+      model_id: "google/gemini-2.5-flash-lite"   # id theo trang Surplus Provider Market (đã gọi thử 2026-12-02)
+      api_key: "${SURPLUS_VERCEL_API_KEY:-}"     # biến riêng cho nguồn Vercel; đặt trong .env
+      base_url: "https://api.surplusintelligence.ai/v1/resources/vercel/v1"   # phải có /v1 cuối (kiểm 2026-12-02: thiếu thì 403 platform_route_refused)
+      temperature: 0
+      timeout: 120
+      structured_output: false         # như các profile Surplus khác: gọi thường kèm schema JSON rồi đọc JSON
+      stream_usage: true               # chưa kiểm chứng; lỗi thì đặt false
+      default_headers: {User-Agent: "tam-thesis-agent-eval/0.1"}
+      # Không đặt extra_body: chưa kiểm proxy nhận trường thinking nào. Phải kiểm thinking tắt hay bật bằng `output_tokens` của một lần gọi thử và ghi vào log. Khóa cache không chứa extra_body: dùng thư mục cache riêng (`data/llm_cache/<việc>_gemini25fl/`)
+    surplus_gemini_25_flash_lite_flex: # như trên nhưng bật Flex (service_tier flex): đo 2026-12-02 bị tính 35% giá chuẩn; kiểm `service_tier` trong phản hồi (không có sẵn thì hạ về chuẩn âm thầm)
+      provider: "openai"
+      model_id: "google/gemini-2.5-flash-lite"
+      api_key: "${SURPLUS_VERCEL_API_KEY:-}"
+      base_url: "https://api.surplusintelligence.ai/v1/resources/vercel/v1"
+      temperature: 0
+      timeout: 180
+      structured_output: false
+      stream_usage: true
+      default_headers: {User-Agent: "tam-thesis-agent-eval/0.1"}
+      extra_body: {service_tier: "flex"}   # khóa cache không chứa extra_body: dùng thư mục cache riêng (data/llm_cache/ect_trial_flex/)
     google_gemma26:                    # Gemma 4 26B (MoE, ~4B tham số hoạt động) gọi thẳng; hạn mức 30 RPM, 16K TPM
       provider: "google"
       model_id: "gemma-4-26b-a4b-it"
@@ -141,9 +193,24 @@ embedding:
         provider: "fastembed"
         model_id: "BAAI/bge-small-en-v1.5"
         cache_dir: "data/model/embedding/fastembed/BAAI/bge-small-en-v1.5"   # lưu model tại chỗ: <nguồn>/<model_id> (data/ nằm trong .gitignore); bỏ dòng này thì fastembed dùng thư mục tạm, hay bị dọn và phải tải lại
+      bge_m3:                           # 1024 chiều; embedding của DyG-RAG (bộ extra, docs/eval/17 mục 36); chạy GPU/CPU cục bộ qua sentence-transformers
+        provider: "sentence_transformers"
+        model_id: "BAAI/bge-m3"
+        cache_dir: "data/model/embedding/sentence_transformers"
+        batch_size: 16
+        max_seq_length: 512
       bge_base_en:                      # 768 chiều, tốt hơn nhưng chậm hơn
         provider: "fastembed"
         model_id: "BAAI/bge-base-en-v1.5"
+      openai_small_surplus:             # text-embedding-3-small (1536 chiều) như TG-RAG, qua Surplus (đường Vercel; có trong GET .../v1/models, giá niêm yết $0,02/1M); key RIÊNG SURPLUS_EMBED_API_KEY trong .env. Chưa gọi thử (chưa kiểm endpoint /embeddings, Flex/Batch)
+        provider: "openai_api"
+        model_id: "openai/text-embedding-3-small"
+        api_key: "${SURPLUS_EMBED_API_KEY:-}"
+        base_url: "https://api.surplusintelligence.ai/v1/resources/vercel/v1"
+        dim: 1536
+        batch_size: 256
+        workers: 8                      # số yêu cầu embedding song song
+        cache_dir: "data/llm_cache/embed_openai_api"
     sparse:                             # vector từ khóa
       bm25:
         provider: "fastembed"
@@ -195,6 +262,39 @@ retrieval:
   rerank_temporal: true  # false: sau khi chấm, xếp nhóm chỉ theo điểm cross-encoder (không cộng Temporal lần hai)
   rerank_time: false     # ghép khoảng hiệu lực của chunk vào văn bản đưa cho cross-encoder
   inferred_factor: 1.0   # hệ số (0,1] nhân điểm thời gian của chunk có mốc suy từ chunk liền kề (đề xuất 11); 1.0 = như mốc thật
+
+# Bộ extra M2 (ECT-QA, so với TG-RAG): chỉ chọn embedding; profile nằm ở embedding.profiles.dense. Cùng embedding với TG-RAG (text-embedding-3-small).
+retrieval_extra_m2:
+  dense: "openai_small_surplus"
+
+# Truy vấn cho bộ extra (so với DyG-RAG, docs/eval/17 mục 36). Tách khỏi `retrieval` của M1 để không đụng cấu hình đã chốt.
+# Giá trị = cấu hình chính X của M1 (docs/eval/07 mục 9: bge-v2-m3 `2d10bbb571`, t_unknown 0.2; mục 3 cũ ghi 0.1), chỉ đổi embedding và cross-encoder theo DyG-RAG.
+retrieval_extra:
+  dense: "bge_m3"                                   # embedding của DyG-RAG (profile trong embedding.profiles.dense)
+  reranker: "cross-encoder/ms-marco-TinyBERT-L-2-v2"  # cross-encoder của DyG-RAG (qua sentence-transformers); X dùng BAAI/bge-reranker-v2-m3-int8
+  collection: "tam_chunks_extra_c80_m3"             # kho 80 trang C80 nạp bằng scripts/ingest_extra.py (prompt `extra`, GPT-4o-mini)
+  w1: 0.7
+  w2: 0.3
+  decay_lambda: 0.25
+  open_decay: 0.05
+  end_mode: "unknown_decay"
+  decay_from: "end"
+  time_mode: "range"
+  overlap: "binary"
+  t_unknown: 0.2
+  sparse_weight: 0.0                                # chỉ dense (DyG-RAG chỉ dùng vector)
+  top_n: 50
+  top_k: 5
+  rerank_top: 20
+  rerank_mode: "replace"
+  rerank_pool: "final"
+  rerank_norm: "minmax"
+  rerank_time: true
+  rerank_temporal: true
+  # Đường dẫn cache cố định của bộ extra (không xóa, không đổi tên; đổi prompt/model thì dùng thư mục mới, không ghi đè):
+  #   ingest LLM  data/llm_cache/ingest_extra_c80/            profiler  data/llm_cache/profiler_extra_ans50/
+  #   answer      data/llm_cache/answer_extra_<tag>/         điểm cross-encoder  data/model/reranker/score_cache.sqlite
+  #   model       data/model/embedding/sentence_transformers/ (BGE-M3)  data/model/reranker/fastembed/ (TinyBERT, cùng thư mục cache của rerank)
 
 # ================================================================
 # Evaluation
