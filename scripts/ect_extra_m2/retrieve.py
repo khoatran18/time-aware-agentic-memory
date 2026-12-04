@@ -12,7 +12,7 @@ from neo4j import GraphDatabase
 from tam.embedding.factory import _build
 from tam.embedding.registry import DENSE_PROVIDERS
 
-CORPUS = (2020 * 4, 2023 * 4 + 3)   # Bảng III: 2020-Q1 .. 2023-Q4
+from ect_cfg import CORPUS, COLLECTION, Neo   # kho và nhãn Neo4j theo ECT_PROFILE (t3: 2020-Q1..2023-Q4; t4: ..2024-Q4)
 
 
 def qidx(p: str | None) -> int | None:
@@ -29,10 +29,10 @@ def fmt(e: dict) -> str:
 
 
 class Retriever:
-    def __init__(self, cfg, collection="ect_events_extra_m2", profile="openai_small_surplus", k=100, bonus=0.03, union=True, expand=True, seeds=20, quota=2, budget_tokens=12000, min_pool=10, expand_by="metric"):
+    def __init__(self, cfg, collection=COLLECTION, profile="openai_small_surplus", k=100, bonus=0.03, union=True, expand=True, seeds=20, quota=2, budget_tokens=12000, min_pool=10, expand_by="metric"):
         self.expand_by = expand_by; self.k, self.bonus, self.union, self.expand, self.seeds, self.quota, self.budget, self.min_pool, self.col = k, bonus, union, expand, seeds, quota, budget_tokens, min_pool, collection
         v = cfg.vector_store; self.qd = QdrantClient(url=v.url, api_key=v.api_key or None, timeout=120)
-        g = cfg.graph_store; self.neo = GraphDatabase.driver(g.url, auth=(g.user, g.password))
+        g = cfg.graph_store; self.neo = Neo(GraphDatabase.driver(g.url, auth=(g.user, g.password)))
         self.emb = _build("dense", DENSE_PROVIDERS, cfg.embedding.profiles["dense"][profile].to_dict(masked=False))
 
     def _filter(self, companies, a, b, ids=None):

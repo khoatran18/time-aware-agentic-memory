@@ -12,6 +12,7 @@ from qdrant_client import models as qm
 from tam.tools.base import AgentTool, ToolError, ToolResult
 from company_match import load_companies
 from retrieve import Retriever, qidx, qname, CORPUS
+from ect_cfg import COLLECTION, cy
 
 TRACKS = ["revenue", "earnings", "cash_flow", "margin", "costs_tax", "balance_sheet", "capital_return", "operations_kpi", "sector_metrics", "guidance_other"]
 
@@ -68,7 +69,7 @@ def parse_amount(v: str):
 
 
 class EctTools:
-    def __init__(self, cfg, collection="ect_events_extra_m2", profile="openai_small_surplus", max_chars=9000):
+    def __init__(self, cfg, collection=COLLECTION, profile="openai_small_surplus", max_chars=9000):
         self.R = Retriever(cfg, collection=collection, profile=profile); self.max_chars = max_chars
         self.name = load_companies(); self.by_alias = {}
         for code, n in self.name.items(): self.by_alias[code.lower()] = n; self.by_alias[n.lower()] = n
