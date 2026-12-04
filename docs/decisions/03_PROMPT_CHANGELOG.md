@@ -137,4 +137,8 @@ Agent cho Bảng III của ECT-QA (so với pipeline M2 và TG-RAG): `AgentLoop`
 | **v3** | nhãn `[MULTI-QUARTER]`; `search_events` ưu tiên sự kiện nằm trọn cửa sổ; đếm đủ quý trong `Checks`; từ chối bằng một câu chung; `timeline` tự tìm điểm xuất phát (company + query) | **0,831** |
 | v4 | v3 + tự kiểm `Checks`, ví dụ từ chối, ép `timeline` khi ≥3 quý, `compare_values` đủ công ty | không tốt hơn v3 trên 91 câu (0,784 so với 0,816); bỏ |
 
-Pipeline trên cùng 50 câu: K = 5 0,795, K = 20 0,783. Trên 91 câu: v3 0,816, pipeline K = 5 0,820, K = 20 0,811. Chi tiết, lỗi còn lại và diễn giải: `docs/research/benchmarks_for_comparison/07_SELECTION_CRITERIA.md` mục 4.1n. `agent_extra_m2_v3_notimeline.md` = v3 bỏ `timeline` (mục "Several quarters" viết lại thành tìm từng quý bằng `search_events`), dùng cho ablation graph.
+Pipeline trên cùng 50 câu: K = 5 0,795, K = 20 0,783. Trên 91 câu: v3 0,809, pipeline K = 5 0,820, K = 20 0,811. Chi tiết, lỗi còn lại và diễn giải: `docs/research/benchmarks_for_comparison/07_SELECTION_CRITERIA.md` mục 4.1n. `agent_extra_m2_v3_notimeline.md` = v3 bỏ `timeline` (mục "Several quarters" viết lại thành tìm từng quý bằng `search_events`), dùng cho ablation graph.
+
+## `agent_extra_m2_t4.md`, `agent_extra_m2_t4_notimeline.md` (agent ECT-QA Bảng IV, 2026-12-04)
+
+Cùng nội dung với `agent_extra_m2.md` (v3) và `archive/agent_extra_m2_v3_notimeline.md`, chỉ đổi phạm vi kho "2020-Q1 to 2023-Q4" thành "2020-Q1 to 2024-Q4" (hai chỗ: mô tả quý và luật từ chối) vì corpus Bảng IV có thêm 96 bài 2024. Không tune thêm. Số đo ở `07_SELECTION_CRITERIA.md` mục 4.1q.
