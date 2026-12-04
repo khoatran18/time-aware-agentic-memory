@@ -21,6 +21,7 @@ from company_match import build_aliases, load_companies, match
 from profile_tune import Profile
 from answer_tune import Ans, Verdict, header
 from retrieve import Retriever
+from ect_cfg import questions
 
 PRICE_IN, PRICE_OUT = 0.15, 0.60          # USD / 1M token, giá niêm yết GPT-4o-mini (ước lượng, không phải hóa đơn Surplus)
 
@@ -98,7 +99,7 @@ def main():
     ap.add_argument("--workers", type=int, default=16); ap.add_argument("--retries", type=int, default=8); ap.add_argument("--idx", help="file JSON liệt kê chỉ số câu cần chạy (mặc định: cả 656)"); ap.add_argument("--no-graph", action="store_true", help="ablation: bỏ bước mở rộng [TIẾP_THEO] của Neo4j, giữ vector + bộ lọc"); ap.add_argument("--limit", type=int); ap.add_argument("--budget", type=int, default=12000)
     a = ap.parse_args()
     cfg = load_config(); run_dir = setup_logging(cfg); out_dir = ROOT / "local/ect_run" / a.tag; out_dir.mkdir(parents=True, exist_ok=True)
-    qs = json.loads((ROOT / "dataset/external/ect_qa/questions/local_questions_old.json").read_text()); ids = (json.loads((ROOT / a.idx).read_text()) if a.idx else list(range(len(qs))))[:a.limit]
+    qs = questions(); ids = (json.loads((ROOT / a.idx).read_text()) if a.idx else list(range(len(qs))))[:a.limit]
     comp = load_companies(); al = build_aliases(comp); g91 = set(json.loads((ROOT / "local/profiler/group91_idx.json").read_text()))
     llm = get_llm(cfg, "surplus_gpt_4o_mini"); t_run = time.perf_counter()
     def dev_doc(f): return f.startswith("energy-EOG-") or any(f.startswith(f"{p}-2021-q{q}") for p in ("real_estate-SPG", "information_technology-ADSK_US") for q in (2, 3))

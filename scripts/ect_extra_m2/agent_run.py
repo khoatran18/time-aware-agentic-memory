@@ -17,6 +17,7 @@ from tam.llm.structured import invoke_structured
 from answer_run import f1, rouge_l, llm_stats, stage, llm_block, dist, PRICE_IN, PRICE_OUT
 from rejudge import Elem, fr, agg
 from agent_tools import EctTools
+from ect_cfg import questions, PIPE_TAG
 
 
 def parse(text):
@@ -32,7 +33,7 @@ def main():
     ap.add_argument("--workers", type=int, default=20); ap.add_argument("--limit", type=int); ap.add_argument("--profile", default="surplus_gpt_4o_mini"); ap.add_argument("--retries", type=int, default=8); ap.add_argument("--no-timeline", action="store_true", help="ablation: bỏ công cụ timeline (dùng kèm --prompt extra_m2_v3_notimeline)")
     a = ap.parse_args(); t_run = time.perf_counter()
     cfg = load_config(); run_dir = setup_logging(cfg); out = ROOT / "local/ect_run" / f"agent_{a.tag}"; out.mkdir(parents=True, exist_ok=True)
-    qs = json.loads((ROOT / "dataset/external/ect_qa/questions/local_questions_old.json").read_text()); ids = json.loads((ROOT / a.idx).read_text())[:a.limit]
+    qs = questions(); ids = json.loads((ROOT / a.idx).read_text())[:a.limit]
     llm = get_llm(cfg, a.profile); T = EctTools(cfg); prof = cfg.llm.profiles[a.profile]
     tools = [t for t in T.tools() if not (a.no_timeline and t.name == "timeline")]
     cache = SqliteCache(ROOT / f"data/llm_cache/agent_extra_m2_{a.tag}/cache.sqlite", threadsafe=True)
@@ -67,7 +68,7 @@ def main():
     res = lambda rs: None if not rs else dict(**agg(rs), rouge_l=round(st.mean(r["rouge_l"] for r in rs), 4), f1=round(st.mean(r["f1"] for r in rs), 4))
     pipe = {}
     for K in (5, 20):
-        P = [json.loads(l) for l in (ROOT / f"local/ect_run/t3_old/k{K}_j2.jsonl").read_text().splitlines()]; P = [p for p in P if p["idx"] in set(ids)]
+        P = [json.loads(l) for l in (ROOT / f"local/ect_run/{PIPE_TAG}/k{K}_j2.jsonl").read_text().splitlines()]; P = [p for p in P if p["idx"] in set(ids)]
         pipe[f"k{K}"] = dict(all=res(P), answerable=res([p for p in P if p["group"] == "ans"]), unanswerable=res([p for p in P if p["group"] == "unans"]))
     S = llm_stats(run_dir); mean = lambda k: round(st.mean(r[k] for r in rows), 2)
     tin, tout = sum(r["tin"] for r in rows), sum(r["tout"] for r in rows)
