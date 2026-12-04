@@ -126,3 +126,15 @@ Chọn **a3**. a3 với K = 15: 27 correct. Thêm vào header một dòng do mã
 
 **Judge `judge_extra_m2.md` đổi sang kiểu paper (2026-12-03):** j1 chấm cả câu một nhãn (nghiêm: đúng 2/3 dữ kiện thì Incorrect cả câu); paper chấm từng yếu tố của câu trả lời. j2 liệt kê yếu tố và trả số đếm; luật hậu xử lý theo định nghĩa (gold `unanswerable` thì từ chối là từ chối đúng, gold có đáp án thì từ chối là từ chối nhầm) vì judge từng gán nhầm 30% câu không trả lời được. Trên 656 câu: j1 Correct 0,630 / Refusal 0,041 / Incorrect 0,329 (K = 5); j2 0,772 / 0,074 / 0,154 (K = 5), 0,792 / 0,050 / 0,158 (K = 20). j2 không phạt ý bị bỏ sót (như cách đếm của paper); số câu đúng trọn vẹn 0,619.
 
+## `agent_extra_m2.md` (agent ECT-QA, M2, 2026-12-04)
+
+Agent cho Bảng III của ECT-QA (so với pipeline M2 và TG-RAG): `AgentLoop` + công cụ ở `scripts/ect_extra_m2/agent_tools.py` (`search_events`, `timeline`, `compare_values`, `coverage`), chạy bằng `scripts/ect_extra_m2/agent_run.py`, GPT-4o-mini qua Surplus, `max_steps` 8, chấm j2 (`judge_extra_m2.md`). Tune trên 50 câu cũ (`local/profiler/tune50_idx.json`), tối đa 3 lần, mỗi lần: chạy 50 câu, đọc mọi câu sai, sửa, test 4 câu. Bản đang dùng là **v3**; các bản khác ở `archive/agent_extra_m2_*.md`.
+
+| Bản | Thay đổi | Correct trên 50 câu cũ |
+|---|---|---|
+| v1 | luật cơ bản: danh sách 24 mã công ty, định dạng quý và event id, 10 track, luật từ chối | 0,734 (3 câu bị judge 404 tính sai) |
+| v2 | tìm lại hai lần trước khi chốt `null`; tìm từng quý; so RMB và USD theo số; mẫu `Checks` có ví dụ; công cụ `compare_values` | 0,786 |
+| **v3** | nhãn `[MULTI-QUARTER]`; `search_events` ưu tiên sự kiện nằm trọn cửa sổ; đếm đủ quý trong `Checks`; từ chối bằng một câu chung; `timeline` tự tìm điểm xuất phát (company + query) | **0,831** |
+| v4 | v3 + tự kiểm `Checks`, ví dụ từ chối, ép `timeline` khi ≥3 quý, `compare_values` đủ công ty | không tốt hơn v3 trên 91 câu (0,784 so với 0,816); bỏ |
+
+Pipeline trên cùng 50 câu: K = 5 0,795, K = 20 0,783. Trên 91 câu: v3 0,816, pipeline K = 5 0,820, K = 20 0,811. Chi tiết, lỗi còn lại và diễn giải: `docs/research/benchmarks_for_comparison/07_SELECTION_CRITERIA.md` mục 4.1n. `agent_extra_m2_v3_notimeline.md` = v3 bỏ `timeline` (mục "Several quarters" viết lại thành tìm từng quý bằng `search_events`), dùng cho ablation graph.
