@@ -95,10 +95,10 @@ def rates(rows):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--stage", choices=["profile", "answer"], required=True); ap.add_argument("--k", type=int, default=5); ap.add_argument("--tag", default="t3_old")
-    ap.add_argument("--workers", type=int, default=16); ap.add_argument("--limit", type=int); ap.add_argument("--budget", type=int, default=12000)
+    ap.add_argument("--workers", type=int, default=16); ap.add_argument("--retries", type=int, default=8); ap.add_argument("--idx", help="file JSON liệt kê chỉ số câu cần chạy (mặc định: cả 656)"); ap.add_argument("--no-graph", action="store_true", help="ablation: bỏ bước mở rộng [TIẾP_THEO] của Neo4j, giữ vector + bộ lọc"); ap.add_argument("--limit", type=int); ap.add_argument("--budget", type=int, default=12000)
     a = ap.parse_args()
     cfg = load_config(); run_dir = setup_logging(cfg); out_dir = ROOT / "local/ect_run" / a.tag; out_dir.mkdir(parents=True, exist_ok=True)
-    qs = json.loads((ROOT / "dataset/external/ect_qa/questions/local_questions_old.json").read_text()); ids = list(range(len(qs)))[:a.limit]
+    qs = json.loads((ROOT / "dataset/external/ect_qa/questions/local_questions_old.json").read_text()); ids = (json.loads((ROOT / a.idx).read_text()) if a.idx else list(range(len(qs))))[:a.limit]
     comp = load_companies(); al = build_aliases(comp); g91 = set(json.loads((ROOT / "local/profiler/group91_idx.json").read_text()))
     llm = get_llm(cfg, "surplus_gpt_4o_mini"); t_run = time.perf_counter()
     def dev_doc(f): return f.startswith("energy-EOG-") or any(f.startswith(f"{p}-2021-q{q}") for p in ("real_estate-SPG", "information_technology-ADSK_US") for q in (2, 3))
@@ -124,8 +124,14 @@ def main():
     sys_a = prompt_path("answer_extra_m2").read_text(encoding="utf-8"); sys_j = prompt_path("judge_extra_m2").read_text(encoding="utf-8")
     ca = llm.with_structured_output(Ans); cj = llm.with_structured_output(Verdict)
     cache_a = SqliteCache(ROOT / "data/llm_cache/answer_extra_m2/cache.sqlite", threadsafe=True); cache_j = SqliteCache(ROOT / "data/llm_cache/judge_extra_m2/cache.sqlite", threadsafe=True)
-    R = Retriever(cfg, k=a.k, union=False, budget_tokens=a.budget, expand_by="metric"); K = a.k
-    def run(i):
+    R = Retriever(cfg, k=a.k, union=False, budget_tokens=a.budget, expand_by="metric", expand=not a.no_graph); K = a.k
+    def run(i):                                       # Surplus lúc có lúc không (404 minimum_discount_not_met): thử lại có chờ; bước đã xong nằm trong cache
+        for n in range(a.retries + 1):
+            row = run_once(i)
+            if row.get("label") != "error": return row
+            time.sleep(15 * (n + 1))
+        return row
+    def run_once(i):
         q = qs[i]; pr = prof[i]; names = [comp[c] for c in pr["companies"]]; p = dict(period_start=pr["period_start"], period_end=pr["period_end"], tracks=pr["tracks"])
         row = dict(idx=i, question=q["question"], question_type=q["question_type"], reasoning_type=q["reasoning_type"], num_hops=q["num_hops"], gold=q["answer"], group="ans" if q["evidence_list"] else "unans",
                    subset="tuned91" if i in g91 else ("rest_dev_docs" if any(dev_doc(e["ect_filename"]) for e in q["evidence_list"]) else "no_dev"), companies=pr["companies"], period_start=p["period_start"], period_end=p["period_end"], tracks=p["tracks"], k=K, error=None)

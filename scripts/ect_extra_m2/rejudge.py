@@ -51,6 +51,12 @@ if __name__ == "__main__":
     llm = get_llm(cfg, "surplus_gpt_4o_mini"); cj = llm.with_structured_output(Elem); sys_j = prompt_path("judge_extra_m2").read_text(encoding="utf-8")
     cache = SqliteCache(ROOT / "data/llm_cache/judge_extra_m2_elem/cache.sqlite", threadsafe=True)
     def run(r):
+        for n in range(8):                                # 404 của Surplus: thử lại có chờ
+            o = run_once(r)
+            if o["e"] is not None: return o
+            time.sleep(15 * (n + 1))
+        return o
+    def run_once(r):
         with query_context(f"rejudge-k{K}-{r['idx']}"):
             try:
                 v = invoke_structured(llm, cj, Elem, [("system", sys_j), ("human", f"Question: {r['question']}\nGold answer: {r['gold']}\nModel answer: {'(refused) ' if r.get('refusal_flag') else ''}{r.get('answer') or ''}")], cache=cache)
