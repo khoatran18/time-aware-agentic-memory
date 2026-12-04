@@ -358,6 +358,69 @@ Chia nhỏ (K = 5 / K = 20): 496 câu trả lời được: Correct 0,715 / 0,75
 **Chưa làm:** Bảng IV (96 transcript 2024 và 349 câu mới; chưa nạp Qdrant và Neo4j); kiểm judge bằng người trên mẫu; ngưỡng chung với paper cho câu không trả lời được; thử mô hình trả lời mạnh hơn cho multi-keywords; BM25 và reranker (chưa có bằng chứng cần).
 
 
+### 4.1m ECT-QA Bảng III: bảng so chốt với các hệ trong paper (2026-12-04)
+
+Người dùng chốt: mọi cột tính trên **cả 656 câu** (paper không nói rõ mẫu số); ROUGE-L và F1 của câu `unanswerable` chấm 0 (160 câu, trung bình 0,000); **bỏ nhóm tune (91 câu) khỏi bảng so**. Judge j2, prompt trả lời a3, một lần chạy mỗi K.
+
+| Hệ | Correct | Refusal | Incorrect | ROUGE-L | F1 |
+|---|---:|---:|---:|---:|---:|
+| LLM-GT | 0,902 | 0,023 | 0,075 | 0,626 | 0,647 |
+| NaiveRAG | 0,385 | 0,325 | 0,290 | 0,375 | 0,366 |
+| QD-RAG | 0,380 | 0,329 | 0,291 | 0,369 | 0,359 |
+| GraphRAG | 0,405 | 0,280 | 0,315 | 0,371 | 0,375 |
+| LightRAG | 0,406 | 0,160 | 0,434 | 0,350 | 0,359 |
+| HippoRAG2 | 0,410 | 0,345 | 0,245 | 0,382 | 0,385 |
+| TG-RAG | 0,599 | 0,191 | 0,210 | 0,493 | 0,490 |
+| **M2 K = 5** | **0,772** | 0,074 | 0,154 | 0,240 | 0,174 |
+| **M2 K = 20** | **0,792** | 0,050 | 0,158 | 0,250 | 0,186 |
+
+- Chi phí index Bảng III (token vào / ra): GraphRAG 37,1M / 17,7M; LightRAG 17,1M / 9,0M; HippoRAG2 3,2M / 1,1M; TG-RAG 6,3M / 7,1M; **M2 2,37M / 3,41M** (một index chung cho K = 5 và K = 20). NaiveRAG, QD-RAG: paper không ghi.
+- Chi phí truy vấn của M2 (paper không công bố): K = 5 ngữ cảnh TB 2.186 token (28,5 sự kiện), ~0,43 USD cho 656 câu; K = 20: 6.153 token (79,2 sự kiện), ~0,75 USD (giá niêm yết, ước lượng).
+- Vì sao index rẻ (suy luận, chưa kiểm chứng): một lần gọi trích sự kiện cho mỗi transcript (520 lần cho 384 bài), graph nối bằng mã (không tốn token), không tóm tắt cộng đồng. Khác model (GPT-4o-mini so với Gemini-2.5-flash-lite) nên token chỉ gần tương đương. Chưa tính embedding (~0,72M token).
+- Đọc: M2 hơn ở Correct và Incorrect; thua ở ROUGE-L và F1 (thấp hơn cả NaiveRAG) vì câu trả lời dài. Judge j2 chưa kiểm bằng người.
+
+### 4.1n ECT-QA Bảng III: agent M2, tune trên 50 câu cũ (2026-12-04)
+
+Code: `scripts/ect_extra_m2/agent_tools.py` (công cụ), `agent_run.py` (chạy + chấm j2 + so với pipeline trên cùng câu), prompt `agent_extra_m2.md` (= bản chốt v3; v1, v2, v4 ở `archive/agent_extra_m2_v*.md`). GPT-4o-mini qua Surplus, `max_steps` 8, không profiler: agent chỉ nhận câu hỏi thô; mã công ty, định dạng quý, định dạng event id, track nằm trong prompt và mô tả công cụ.
+
+**Công cụ (Qdrant + Neo4j của pipeline M2):** `search_events` (vector, lọc cứng công ty và cửa sổ quý, top `limit` mỗi công ty; ưu tiên sự kiện nằm trọn cửa sổ, sự kiện nhiều quý gắn nhãn `[MULTI-QUARTER]` chỉ điền chỗ còn lại), `timeline` (tự tìm vài sự kiện gốc theo cosine rồi đi theo `[TIẾP_THEO]` cùng metric, trả cả danh sách theo quý), `compare_values` (đọc số kèm đơn vị, xếp hạng, báo mục thiếu; không so đơn vị tiền), `coverage` (đếm sự kiện mỗi quý).
+
+**Tune (tối đa 3 lần, mỗi lần: chạy 50 câu, đọc mọi câu sai, sửa, test 4 câu):** v1 0,734 → v2 0,786 → v3 0,831 Correct (50 câu cũ; pipeline K=5 0,795, K=20 0,783). v4 (thêm tự kiểm `Checks`, ví dụ từ chối, ép `timeline` khi ≥3 quý) không tốt hơn nên bỏ. Lưu ý v1 bị 3 câu lỗi judge 404 tính sai (phóng đại gain khoảng 2 điểm).
+
+**Trên 91 câu đã chọn (50 câu đã tune agent + 41 chưa tune):**
+
+| | Correct | Refusal | Incorrect | ROUGE-L | F1 |
+|---|---:|---:|---:|---:|---:|
+| Agent v3 (91) | 0,809 | 0,025 | 0,166 | 0,315 | 0,263 |
+| Agent v4 (91) | 0,784 | 0,044 | 0,172 | 0,305 | 0,250 |
+| Pipeline K=5 (91) | 0,820 | 0,021 | 0,159 | 0,341 | 0,291 |
+| Pipeline K=20 (91) | 0,811 | 0,040 | 0,150 | 0,340 | 0,291 |
+
+41 câu chưa tune agent: v3 0,805, v4 0,830, pipeline K=5 0,850, K=20 0,845. Chi phí agent v3: 3,0 lượt LLM và 5,6 lần gọi công cụ mỗi câu, khoảng 16,6 nghìn token vào (pipeline khoảng 1,9 nghìn).
+
+**Đọc kết quả:** (1) Cấu hình agent chốt là **v3 (một cấu hình)**. (2) Agent ngang pipeline trên 91 câu, không hơn: dữ liệu đã chuẩn hóa (công ty khớp bằng mã, quý là trường lọc cứng) nên truy xuất của pipeline đã phủ 0,91 (K = 5) đến 0,96 (K = 20) sự kiện vàng; phần agent có thể thêm là trần nhỏ. (3) `timeline` ít được gọi (18/91 câu, 15 đến 16 trên 22 câu nhiều quý) vì lọc quý bằng metadata đã đủ; ép bằng prompt (v4) không đổi số lần gọi. Giá trị đo được của graph là recall K = 5 từ 0,783 lên 0,833 ở pipeline; chưa thấy ở điểm cuối. (4) Lỗi còn lại phần lớn không do truy xuất: kho thiếu sự kiện (Autodesk 2022-Q3: #21, #66, #123) hoặc gold lệch (Baidu RMB so với DXC USD ở #57, #134, #464; #150, #560, #651, #655). (5) Agent hơn rõ trên bộ M1 extra (66 đến 71 so với pipeline 57) vì kho đó không chuẩn hóa; ECT-QA là bộ sạch nên agent chỉ tốn thêm chi phí. (6) Số trên 50 câu tune lạc quan (agent v3 0,831 ở 50 câu trong lần tune, 0,805 ở 41 câu chưa tune, so với pipeline K=5 0,850). Số v3 của 91 câu là 0,809 (tính từ nhãn `f` của judge; một bản tính tay trước đó cho 0,816 vì coi `n_correct_refusal` ở câu có đáp án là đúng).
+
+### 4.1o ECT-QA: ablation graph trên 91 câu, pipeline và agent (2026-12-04)
+
+Bốn cấu hình mới, mỗi cái chạy một lần (5 luồng mỗi cái, song song), cùng 91 câu (`local/profiler/group91_idx.json` = 50 câu tune + 41 câu chưa tune), judge j2: **pipeline K = 5 và K = 20 không graph** (`answer_run.py --no-graph --idx ...`, bỏ bước mở rộng `[TIẾP_THEO]` của Neo4j, giữ vector + bộ lọc công ty/quý; kết quả `local/ect_run/t3_old_nograph_k5`, `..._k20`), **agent v3 không `timeline`** (`agent_run.py --no-timeline --prompt extra_m2_v3_notimeline`; prompt ở `archive/agent_extra_m2_v3_notimeline.md`; kết quả `local/ect_run/agent_v3nt`). Đối chứng có graph/`timeline`: các lần chạy cũ (`t3_old`, `agent_v3g`). Surplus trả 404 `minimum_discount_not_met` nhiều lần nên `answer_run.py`, `rejudge.py`, `agent_run.py` thử lại có chờ (lần đầu của hai pipeline không graph hỏng 60 và 57 câu, đã chạy lại phần lỗi trên cache).
+
+Correct (Refusal, Incorrect, ROUGE-L, F1 trên 91 câu):
+
+| Cấu hình | 91 câu | 50 tune | 41 chưa tune | 22 multi-time | Refusal | Incorrect | ROUGE-L | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pipeline K=5 có graph | 0,820 | 0,795 | 0,850 | 0,870 | 0,021 | 0,159 | 0,341 | 0,291 |
+| Pipeline K=5 **không graph** | 0,822 | 0,771 | 0,885 | 0,906 | 0,021 | 0,157 | 0,344 | 0,296 |
+| Pipeline K=20 có graph | 0,811 | 0,783 | 0,845 | 0,872 | 0,040 | 0,150 | 0,340 | 0,291 |
+| Pipeline K=20 **không graph** | 0,826 | 0,770 | 0,893 | 0,843 | 0,034 | 0,140 | 0,342 | 0,295 |
+| Agent v3 (có `timeline`) | 0,809 | 0,813 | 0,805 | 0,842 | 0,025 | 0,166 | 0,315 | 0,263 |
+| Agent v3 **không `timeline`** | 0,822 | 0,801 | 0,848 | 0,849 | 0,021 | 0,157 | 0,317 | 0,261 |
+| Agent v4 (ép `timeline`) | 0,784 | 0,747 | 0,830 | 0,848 | 0,044 | 0,172 | 0,305 | 0,250 |
+
+- Sự kiện/câu và token ngữ cảnh: K=5 có graph 52,9 sự kiện, 4.026 token (graph mở rộng thêm 10,4 sự kiện); không graph 49,8 sự kiện, 3.788 token. K=20 có graph 125,5 sự kiện, 9.563 token (mở rộng 27,9); không graph 123,3, 9.395. Chi phí agent v3: 5,6 lần gọi công cụ, 16,6 nghìn token vào mỗi câu, ~0,25 USD cho 91 câu; không `timeline`: 5,3 lần gọi, 14,7 nghìn token, ~0,22 USD; `coverage` được gọi nhiều hơn (187 so với 86).
+- **Kết luận: graph/`timeline` không cải thiện điểm cuối trên bộ này**, ở cả pipeline lẫn agent. Pipeline: số câu khác nhau chỉ 9 (K=5: graph tốt hơn 4, không graph tốt hơn 5) và 6 (K=20: 2 và 4). Agent: 12 câu khác nhau (có `timeline` tốt hơn 5, không có tốt hơn 7). Mọi chênh lệch tổng thể nằm trong khoảng 0,015, nhỏ hơn nhiễu của 91 câu và một lần chạy. Chỉ số duy nhất graph cải thiện là recall sự kiện vàng của K = 5 (0,783 lên 0,833, `4.1k`), nhưng không chuyển thành câu đúng thêm.
+- **Lý do (người dùng nêu, phù hợp số đo):** dữ liệu đã chuẩn hóa (công ty khớp bằng mã, quý là trường lọc cứng), bộ lọc metadata đã gom gần đủ sự kiện; sự kiện đã mang `period_start`/`period_end` nên LLM tự đọc được thứ tự thời gian; cạnh `[TIẾP_THEO]` chỉ nối các sự kiện có đúng cùng chuỗi `metric` nên không bắc cầu được qua các tên metric khác nhau. Graph chỉ có ích khi bằng chứng trải nhiều kỳ mà không lọc được theo trường thời gian (chưa kiểm chứng ở đây).
+- Giới hạn: 91 câu, một lần chạy mỗi cấu hình, judge j2 do mình dựng; nhóm 50 tune đã dùng để tune agent nên lạc quan.
+
 ### 4.2 TLQA — hạng 2
 - Bài: [arXiv 2506.21783](https://arxiv.org/abs/2506.21783), ICTIR 2025 (Padua, 18/7/2025). Mã và dữ liệu: [elixir-research-group/TLQA](https://github.com/elixir-research-group/TLQA) (Apache-2.0 cho mã). Kho: [Google Drive TLQA_corpus](https://drive.google.com/drive/folders/1KyYiQEYob5SkK3zyUCXoPRT19dANy2-a) (liên kết mở được, 1 file `title_to_infobox.json` khoảng 2,12 GB; chưa thử tải).
 - Tiếng Anh ✔ (kho Wikipedia tiếng Anh bản 4/2024, mẫu câu tiếng Anh: "List all teams <subject> played for to this day." / "List all political positions <subject> held to this day."). Bài không có câu "tiếng Anh" tường minh.
