@@ -468,6 +468,98 @@ Nhóm 1.005 câu, Correct có đáp án (744) / unanswerable (261): K=5 có grap
 - **Agent không hơn pipeline trên Bảng IV:** agent v3 0,767 so với K=5 0,777 và K=20 0,801; theo loại: enumeration (462) 0,680 so với 0,669 (K=5) và 0,733 (K=20); comparison (282) 0,773 so với 0,800 và 0,790; unanswerable ngoài phạm vi (242) 0,936 so với 0,971 và 0,963; unanswerable không phải sự kiện (19) 0,632 so với 0,579 và 0,579. Lý do (suy luận, chưa kiểm riêng từng cái): (1) dữ liệu chuẩn hóa (công ty khớp bằng mã, quý là trường lọc cứng, sự kiện tách sẵn) nên pipeline K=20 đã phủ gần hết sự kiện vàng (recall 0,93 đến 0,96, `4.1k`), còn ít chỗ cho agent "tìm thêm"; agent hơn rõ ở kho không chuẩn hóa (M1 extra: 66 đến 71 so với 57); (2) pipeline có profiler và khớp công ty bằng mã (quyết định cứng), agent tự đọc công ty và quý từ câu hỏi thô nên có thêm bước dễ sai; (3) câu unanswerable là chỗ agent thua rõ nhất (khoảng 3 điểm): agent tìm được sự kiện gần giống rồi trả lời, còn pipeline có dòng header báo "kỳ ngoài kho"; (4) agent chỉ tune 3 vòng trên 50 câu; (5) chi phí agent gấp nhiều lần (13,3 nghìn token vào mỗi câu so với 2,2 nghìn K=5 và 6,2 nghìn K=20). Với 1.005 câu sai số chuẩn khoảng 1,3 điểm: K=20 hơn agent 3,4 điểm là có ý nghĩa; K=5 hơn agent 1,0 điểm thì chưa.
 - **Giới hạn:** một lần chạy mỗi cấu hình; j2 chưa kiểm bằng người; paper không nêu cách chấm ROUGE-L/F1 cho câu unanswerable nên không đưa vào bảng so này (đã tính, ở `local/ect_run/*`); Surplus trả 404 `minimum_discount_not_met` nhiều lần và Neo4j tắt hai lần giữa chừng (script thử lại có chờ). Số token/thời gian agent đọc lại từ cache nên thời gian tường không đại diện.
 
+**Bảng gộp M2 và các hệ trong paper (bổ sung, Bảng IV, Correct / Refusal / Incorrect).** Paper chỉ báo hai cột (câu cũ 656 và câu mới 349), không có số gộp; cột 1.005 câu của các hệ paper do mình **tự tính** bằng trung bình có trọng số (656 × cột cũ + 349 × cột mới) / 1.005 (đúng vì chỉ số là trung bình theo câu); các số ở hai cột còn lại của hệ paper là nguyên văn Bảng IV. ROUGE-L/F1 bỏ qua.
+
+| Hệ | 1.005 câu | Câu cũ (656) | Câu mới (349) |
+|---|---|---|---|
+| M2 pipeline K=5 có graph | 0,777 / 0,078 / 0,145 | 0,767 / 0,074 / 0,159 | 0,795 / 0,085 / 0,120 |
+| M2 K=5 không graph | 0,760 / 0,094 / 0,146 | 0,752 / 0,082 / 0,165 | 0,775 / 0,115 / 0,110 |
+| M2 pipeline K=20 có graph | 0,801 / 0,051 / 0,148 | 0,791 / 0,051 / 0,158 | 0,821 / 0,049 / 0,130 |
+| M2 K=20 không graph | 0,805 / 0,050 / 0,145 | 0,796 / 0,049 / 0,155 | 0,820 / 0,052 / 0,128 |
+| M2 agent v3 | 0,767 / 0,067 / 0,166 | 0,761 / 0,071 / 0,169 | 0,779 / 0,059 / 0,162 |
+| M2 agent v3 không `timeline` | 0,779 / 0,058 / 0,163 | 0,771 / 0,062 / 0,167 | 0,794 / 0,052 / 0,155 |
+| TG-RAG (paper) | 0,597 / 0,201 / 0,202 (tự tính) | 0,587 / 0,193 / 0,220 | 0,617 / 0,216 / 0,167 |
+| HippoRAG2 (paper) | 0,390 / 0,397 / 0,212 (tự tính) | 0,399 / 0,347 / 0,253 | 0,372 / 0,492 / 0,136 |
+| GraphRAG (paper) | 0,386 / 0,341 / 0,273 (tự tính) | 0,380 / 0,327 / 0,293 | 0,398 / 0,368 / 0,234 |
+| LightRAG (paper) | 0,385 / 0,212 / 0,404 (tự tính) | 0,386 / 0,203 / 0,412 | 0,382 / 0,229 / 0,389 |
+| QD-RAG (paper) | 0,378 / 0,367 / 0,255 (tự tính) | 0,362 / 0,374 / 0,264 | 0,407 / 0,355 / 0,238 |
+| NaiveRAG (paper) | 0,374 / 0,367 / 0,259 (tự tính) | 0,366 / 0,347 / 0,287 | 0,390 / 0,406 / 0,205 |
+| LLM-GT (paper, trần) | 0,892 / 0,030 / 0,077 (tự tính) | 0,902 / 0,023 / 0,075 | 0,874 / 0,044 / 0,082 |
+
+Đọc: mọi cấu hình M2 hơn TG-RAG khoảng 0,16 đến 0,21 Correct ở cả hai nửa và Refusal thấp hơn nhiều (0,05 đến 0,09 so với 0,20); còn cách trần LLM-GT khoảng 0,09 đến 0,13; HippoRAG2 từ chối rất nhiều ở câu mới (0,492). Biến thể TG-RAG của paper (bỏ PPR, bỏ temporal retrieval, bỏ temporal indexing, Bảng VII) chỉ có cho Bảng III nên không đưa vào đây.
+
+### 4.1r ECT-QA: token và chi phí quy theo giá chính thức (2026-12-04)
+
+**Giá dùng** (trang chính thức, tra 2026-12-04; không dùng giá giảm của Surplus): Gemini 2.5 Flash-Lite (`ai.google.dev/gemini-api/docs/pricing`) **Standard $0,10 vào / $0,40 ra** mỗi 1M token, Flex và Batch $0,05 / $0,20; GPT-4o mini (`platform.openai.com/docs/models/gpt-4o-mini`, trang ghi model "Deprecated") **$0,15 vào, $0,075 vào đã cache, $0,60 ra**; text-embedding-3-small (`.../models/text-embedding-3-small`) **$0,02**. Mọi con số là chi phí của **một lần chạy sạch** (coi mọi lượt gọi là gọi thật, không tính cache của đồ án và không giảm giá Surplus); token "đã cache" là cache prompt phía nhà cung cấp (`cached_input_tokens`, chỉ agent có: tiền tố giống nhau trên 1.024 token), tính giá $0,075; phần nằm trong "vào". Chưa tính các lần tune prompt, chạy hỏng vì 404 và chạy lại.
+
+**Nguồn số.** Đo thật: token ingest từ `llm_calls.jsonl` (`output/20261203_181429`: 384 bài cũ, 520 lượt gọi; `output/20261203_185359`: 96 bài mới, 123 lượt, 92 bài gọi thật và 4 bài trúng cache) và token agent từ `rows.jsonl` (mỗi câu, tin/tout/cached_in, lần gọi gốc). Ước tính: (1) token **trả lời của pipeline** cho mọi hệ bằng hồi quy từ các lượt gọi thật của Bảng IV: `input = 991 + 1,08 × context_tokens_est` (R² 0,954; kiểm: dự báo K=5 Bảng IV 3,509M so với đo 3,472M) và đầu ra trung bình 149,6 (K=5) và 154,7 (K=20) token mỗi câu, vì summary của Bảng III bị ghi đè khi chạy lại trên cache; (2) profiler (877 vào / 24 ra mỗi câu) và judge (650 vào / 38 ra mỗi câu) bằng trung bình các lượt gọi thật của Bảng IV, judge của agent cũng dùng số này; (3) embedding truy vấn bằng tokenizer cl100k (câu hỏi; agent 15 token mỗi lần search/timeline). Profiler tính riêng cho từng hệ dù thực tế dùng chung cache.
+
+**Ingest và index (dùng chung cho mọi hệ của cùng bảng):**
+
+| Bước | Token vào | Token ra | Standard | Flex |
+|---|---:|---:|---:|---:|
+| Ingest 384 bài cũ (Gemini 2.5 Flash-Lite, Bảng III) | 2.37M | 3.41M | $1.60 | $0.80 |
+| Ingest 96 bài mới (đo 92 bài thật: 0,65M / 0,98M; quy 96 bài) | 0.68M | 1.02M | $0.48 | $0.24 |
+| **Ingest tổng Bảng IV (480 bài)** | 3.05M | 4.43M | **$2.08** | **$1.04** |
+| Embedding index Bảng III (19.430 sự kiện) | 0.82M | | $0.016 | |
+| Embedding index Bảng IV (24.224 sự kiện; riêng 96 bài mới 0.20M) | 1.02M | | $0.020 | |
+
+Paper TG-RAG cùng model ingest (Gemini 2.5 Flash-Lite): 6,3M vào / 7,1M ra cho 384 bài (khoảng $3,47 giá Standard) và 1,6M / 2,0M cho 96 bài cập nhật; M2 chỉ bằng khoảng 0,38 và 0,48 lần ở token vào và ra.
+
+**Trả lời và chấm (GPT-4o mini + embedding), từng hệ** (triệu token; USD là giá chính thức, cột cuối là USD nếu không hưởng cache prompt):
+
+| Hệ | Câu | Vào | Trong đó cache | Ra | USD | USD không cache |
+|---|---:|---:|---:|---:|---:|---:|
+| T3 pipeline K=5 có graph | 656 | 3,20 | 0,00 | 0,139 | 0,56 | 0,56 |
+| T3 pipeline K=20 có graph | 656 | 6,01 | 0,00 | 0,142 | 0,99 | 0,99 |
+| T3 pipeline K=5 không graph | 656 | 2,86 | 0,00 | 0,139 | 0,51 | 0,51 |
+| T3 pipeline K=20 không graph | 656 | 5,69 | 0,00 | 0,142 | 0,94 | 0,94 |
+| T4 pipeline K=5 có graph | 1005 | 5,04 | 0,00 | 0,213 | 0,88 | 0,88 |
+| T4 pipeline K=20 có graph | 1005 | 9,32 | 0,00 | 0,218 | 1,53 | 1,53 |
+| T4 pipeline K=5 không graph | 1005 | 4,49 | 0,00 | 0,213 | 0,80 | 0,80 |
+| T4 pipeline K=20 không graph | 1005 | 8,85 | 0,00 | 0,218 | 1,46 | 1,46 |
+| T3 agent v3 | 656 | 8,38 | 6,00 | 0,212 | 0,94 | 1,38 |
+| T3 agent không timeline | 656 | 8,14 | 5,24 | 0,224 | 0,96 | 1,36 |
+| T4 agent v3 | 1005 | 14,03 | 9,30 | 0,346 | 1,61 | 2,31 |
+| T4 agent không timeline | 1005 | 13,86 | 7,82 | 0,361 | 1,71 | 2,30 |
+
+Tổng 12 cấu hình trả lời và chấm: **$12.90** (không cache $15.03). Kèm ingest Bảng IV (Standard) khoảng $2.08.
+
+- Pipeline K=5 mỗi 1.000 câu tốn khoảng $0,8 đến $0,9 và K=20 khoảng $1,5; agent v3 khoảng $1,6 đến $1,7 sau khi trừ cache (khoảng $2,3 nếu không cache): token vào gấp 2,8 lần pipeline K=5 và 1,5 lần K=20, nhưng cache prompt giảm 30% chi phí agent (khoảng 66% token vào của agent trúng cache).
+- Judge và profiler chiếm phần nhỏ (khoảng 0,65M và 0,88M token vào mỗi 1.005 câu).
+- Embedding truy vấn dưới $0,001, không đáng kể.
+
+### 4.1s ECT-QA: trích công ty bằng LLM, nhóm bù, đo lại 8 cấu hình (2026-12-05)
+
+**Vấn đề.** Khớp công ty ở M2 cũ dùng mã (bí danh `match()` dựa trên danh mục 24 công ty), nên quá "đóng": danh mục có sẵn trong mã. Người dùng chốt thiết kế mới, không dùng bất kỳ mã nào để trích công ty.
+
+**Thiết kế chốt.**
+1. LLM (GPT-4o-mini qua Surplus, prompt `company_extract_m2.md`, tiếng Anh, JSON `{"companies": [...]}`) chỉ chép tên công ty đúng như viết trong câu hỏi; **không đưa danh mục công ty vào prompt** (chỉ có ví dụ hư cấu), không có luật mã trong bước trích.
+2. Mã chỉ so tên đã trích với trường `company` trong payload Qdrant, bằng so khớp bằng nhau sau chuẩn hóa (hạ chữ thường, bỏ dấu câu, bỏ `'s`). Khớp thì lọc theo công ty như cũ.
+3. Tên không khớp (n tên): **nhóm bù**, truy vấn vector trên các công ty còn lại (loại các công ty đã khớp), lấy top K×n (tìm 3·K·n, pool K·n, phần dư làm filler); sau đó vào graph và các quy tắc như cũ, xếp theo điểm như cũ; không hỏi lại LLM. Câu unanswerable có tên không khớp cũng chạy bình thường để xem LLM có từ chối không. Agent v3 không đổi (tự suy luận).
+4. Chỉ chạy lại các câu có profile sai công ty; câu còn lại giữ dòng cũ (`--merge-from`), cache đầy đủ, đủ chỉ số. Mỗi câu mỗi cấu hình 3 lượt gọi (trả lời, j1, j2); j2 là số "Correct" chính.
+
+**Độ chính xác trích.** Bảng III (496 câu có công ty): 479 khớp đúng; 17 sai chủ yếu do tên viết rút gọn (ví dụ "Prudential" so với "Prudential Financial, Inc.", "Skechers", "Western Digital"). Bảng IV: 12 trên 248 sai cùng kiểu. Câu sai đi vào nhóm bù.
+
+**Kết quả (j2 Correct, cũ khớp mã → mới).**
+
+| Cấu hình | Cũ | Mới |
+|---|---|---|
+| III K=5 | 0,7720 | 0,7718 |
+| III K=20 | 0,7919 | 0,7855 |
+| III K=5 không graph | 0,7466 | 0,7491 |
+| III K=20 không graph | 0,7896 | 0,7860 |
+| IV K=5 | 0,7771 | 0,7740 |
+| IV K=20 | 0,8014 | 0,7977 |
+| IV K=5 không graph | 0,7601 | 0,7553 |
+| IV K=20 không graph | 0,8047 | 0,7965 |
+| IV 349 câu mới, K=5 / K=20 | 0,7954 / 0,8206 | 0,7870 / 0,8130 |
+
+- Chênh −0,8 đến +0,3 điểm, hầu hết dưới 0,6; ablation graph vẫn rõ (K=5 có graph hơn không graph khoảng 2,3 điểm ở Bảng III, 1,9 điểm ở Bảng IV).
+- **Câu có evidence nhưng sai profile** (20 câu Bảng III, 33 câu Bảng IV): chính xác giảm mạnh (K=20: Bảng III 0,649 → 0,438; Bảng IV 0,643 → 0,468), Refusal tăng (Bảng III K=20 0,083 → 0,381), vì tên rút gọn rơi vào nhóm bù thay vì lọc đúng công ty.
+- **Câu unanswerable có công ty ngoài kho** (94 câu Bảng III, 120 câu Bảng IV, chạy qua nhóm bù): từ chối đúng 97,9% (III) và 97,5 đến 99,2% (IV); nhóm bù không làm LLM bịa.
+- Giới hạn: một lần chạy mỗi cấu hình (không đo dao động nên chênh dưới 1 điểm chưa kết luận được); các dòng idx 125, 570, 583 của Bảng IV chạy lại do 404 hoặc j1 trả JSON sai 3 lần: 570 (K=5 không graph), 583 (K=20 có graph và không graph) có nhãn j1 `invalid` (đáp án giữ, j2 hợp lệ), số j1 của ba dòng này không dùng. Chi phí nhỏ: chỉ 53 câu có evidence và 214 câu unanswerable phải gọi mới. Kết quả ở `local/ect_run/cm_t3*`, `cm_t4*`; bản cũ giữ nguyên. Mã: `scripts/ect_extra_m2/{company_extract,make_profiles_cm,retrieve,answer_run}.py`.
+
 ### 4.2 TLQA — hạng 2
 - Bài: [arXiv 2506.21783](https://arxiv.org/abs/2506.21783), ICTIR 2025 (Padua, 18/7/2025). Mã và dữ liệu: [elixir-research-group/TLQA](https://github.com/elixir-research-group/TLQA) (Apache-2.0 cho mã). Kho: [Google Drive TLQA_corpus](https://drive.google.com/drive/folders/1KyYiQEYob5SkK3zyUCXoPRT19dANy2-a) (liên kết mở được, 1 file `title_to_infobox.json` khoảng 2,12 GB; chưa thử tải).
 - Tiếng Anh ✔ (kho Wikipedia tiếng Anh bản 4/2024, mẫu câu tiếng Anh: "List all teams <subject> played for to this day." / "List all political positions <subject> held to this day."). Bài không có câu "tiếng Anh" tường minh.

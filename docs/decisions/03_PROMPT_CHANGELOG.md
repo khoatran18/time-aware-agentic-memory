@@ -142,3 +142,7 @@ Pipeline trên cùng 50 câu: K = 5 0,795, K = 20 0,783. Trên 91 câu: v3 0,809
 ## `agent_extra_m2_t4.md`, `agent_extra_m2_t4_notimeline.md` (agent ECT-QA Bảng IV, 2026-12-04)
 
 Cùng nội dung với `agent_extra_m2.md` (v3) và `archive/agent_extra_m2_v3_notimeline.md`, chỉ đổi phạm vi kho "2020-Q1 to 2023-Q4" thành "2020-Q1 to 2024-Q4" (hai chỗ: mô tả quý và luật từ chối) vì corpus Bảng IV có thêm 96 bài 2024. Không tune thêm. Số đo ở `07_SELECTION_CRITERIA.md` mục 4.1q.
+
+## `company_extract_m2.md` (trích tên công ty, ECT-QA M2, 2026-12-05)
+
+Prompt tiếng Anh, đầu ra `{"companies": [...]}`: chép tên công ty đúng như trong câu hỏi, chỉ công ty được nêu tên (cụm chung như "tech companies" không tính), ví dụ hư cấu, **không có danh mục công ty** (quyết định của người dùng: danh mục làm bước trích quá đóng). Mã chỉ so bằng nhau với `company` trong metadata; tên không khớp đi vào nhóm bù (truy vấn vector trên các công ty còn lại, K×n). Không tune nhiều vòng; đo ở `07_SELECTION_CRITERIA.md` mục 4.1s. Cache: `data/llm_cache/company_extract/`.
