@@ -96,7 +96,7 @@ def rates(rows):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--stage", choices=["profile", "answer"], required=True); ap.add_argument("--k", type=int, default=5); ap.add_argument("--tag", default="t3_old")
-    ap.add_argument("--workers", type=int, default=16); ap.add_argument("--retries", type=int, default=8); ap.add_argument("--idx", help="file JSON liệt kê chỉ số câu cần chạy (mặc định: cả 656)"); ap.add_argument("--no-graph", action="store_true", help="ablation: bỏ bước mở rộng [TIẾP_THEO] của Neo4j, giữ vector + bộ lọc"); ap.add_argument("--limit", type=int); ap.add_argument("--budget", type=int, default=12000)
+    ap.add_argument("--merge-from", help="tag cũ: câu KHÔNG nằm trong --idx lấy nguyên dòng kết quả cũ (không gọi API), để summary đủ cả tập"); ap.add_argument("--workers", type=int, default=16); ap.add_argument("--retries", type=int, default=8); ap.add_argument("--idx", help="file JSON liệt kê chỉ số câu cần chạy (mặc định: cả 656)"); ap.add_argument("--no-graph", action="store_true", help="ablation: bỏ bước mở rộng [TIẾP_THEO] của Neo4j, giữ vector + bộ lọc"); ap.add_argument("--limit", type=int); ap.add_argument("--budget", type=int, default=12000)
     a = ap.parse_args()
     cfg = load_config(); run_dir = setup_logging(cfg); out_dir = ROOT / "local/ect_run" / a.tag; out_dir.mkdir(parents=True, exist_ok=True)
     qs = questions(); ids = (json.loads((ROOT / a.idx).read_text()) if a.idx else list(range(len(qs))))[:a.limit]
@@ -133,17 +133,17 @@ def main():
             time.sleep(15 * (n + 1))
         return row
     def run_once(i):
-        q = qs[i]; pr = prof[i]; names = [comp[c] for c in pr["companies"]]; p = dict(period_start=pr["period_start"], period_end=pr["period_end"], tracks=pr["tracks"])
+        q = qs[i]; pr = prof[i]; names = pr.get("company_names") or [comp[c] for c in pr["companies"]]; n_other = len(pr.get("unresolved") or []); p = dict(period_start=pr["period_start"], period_end=pr["period_end"], tracks=pr["tracks"])
         row = dict(idx=i, question=q["question"], question_type=q["question_type"], reasoning_type=q["reasoning_type"], num_hops=q["num_hops"], gold=q["answer"], group="ans" if q["evidence_list"] else "unans",
-                   subset="tuned91" if i in g91 else ("rest_dev_docs" if any(dev_doc(e["ect_filename"]) for e in q["evidence_list"]) else "no_dev"), companies=pr["companies"], period_start=p["period_start"], period_end=p["period_end"], tracks=p["tracks"], k=K, error=None)
+                   subset="tuned91" if i in g91 else ("rest_dev_docs" if any(dev_doc(e["ect_filename"]) for e in q["evidence_list"]) else "no_dev"), companies=pr["companies"], unresolved=pr.get("unresolved") or [], period_start=p["period_start"], period_end=p["period_end"], tracks=p["tracks"], k=K, error=None)
         try:
-            t0 = time.perf_counter(); out = R.retrieve(q["question"], p["period_start"], p["period_end"], p["tracks"], names); row["retrieval_wall_s"] = time.perf_counter() - t0
+            t0 = time.perf_counter(); out = R.retrieve(q["question"], p["period_start"], p["period_end"], p["tracks"], names, n_other=n_other); row["retrieval_wall_s"] = time.perf_counter() - t0
             row.update(timing=out["timing"], n_pool=out["n_pool"], n_graph=out["n_graph"], n_candidates=len(out["event_ids_all"]), n_events=len(out["events"]), context_tokens_est=out["tokens"], context_tokens_all_est=out["tokens_all"], flags=out["flags"], events_over_budget=out["tokens_all"] > a.budget)
             with query_context(f"ans-k{K}-{i}"):
                 r = invoke_structured(llm, ca, Ans, [("system", sys_a), ("human", header(q["question"], names, p, out))], cache=cache_a)
             with query_context(f"judge-k{K}-{i}"):
                 v = invoke_structured(llm, cj, Verdict, [("system", sys_j), ("human", f"Question: {q['question']}\nGold answer: {q['answer']}\nModel answer: {'(refused) ' if r.refusal else ''}{r.answer}")], cache=cache_j)
-            row.update(answer=r.answer, refusal_flag=r.refusal, label=v.label, judge_reason=v.reason, checks=[c.model_dump() for c in r.checks])
+            row.update(answer=r.answer, refusal_flag=r.refusal, label=v.label if v else "invalid", judge_reason=v.reason if v else "judge j1 returned invalid JSON 3 times (answer kept; j2 is the headline judge)", checks=[c.model_dump() for c in r.checks])
             if row["group"] == "ans": row.update(rouge_l=rouge_l("" if r.refusal else r.answer, q["answer"]), f1=f1("" if r.refusal else r.answer, q["answer"]))
         except Exception as e: row.update(error=repr(e)[:200], label="error", answer=None)
         return row
@@ -154,6 +154,9 @@ def main():
         t = r.get("timing") or {}
         fresh = r["answer_llm"]["cache_hit"] is False and r["profiler"]["cache_hit"] is False
         r["query_latency_s"] = (r["match_s"] + r["profiler"]["wall_s"] + t["total_s"] + r["answer_llm"]["wall_s"]) if fresh and t else None   # từ câu hỏi đến đáp án (không gồm chấm), chỉ khi cả hai bước LLM không trúng cache
+    if a.merge_from:                                  # câu không chạy lại: giữ dòng cũ (đã có đủ trường timing/token/chấm)
+        done = {r["idx"] for r in rows}; keep = [json.loads(l) for l in (ROOT / "local/ect_run" / a.merge_from / f"k{K}.jsonl").read_text().splitlines()]
+        rows = sorted(rows + [r for r in keep if r["idx"] not in done], key=lambda r: r["idx"])
     (out_dir / f"k{K}.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n")
     ok = [r for r in rows if r["label"] != "error"]; T = [r["timing"] for r in ok]
     ix = {}

@@ -35,39 +35,46 @@ class Retriever:
         g = cfg.graph_store; self.neo = Neo(GraphDatabase.driver(g.url, auth=(g.user, g.password)))
         self.emb = _build("dense", DENSE_PROVIDERS, cfg.embedding.profiles["dense"][profile].to_dict(masked=False))
 
-    def _filter(self, companies, a, b, ids=None):
+    def _filter(self, companies, a, b, ids=None, exclude=None):
         must = []
         if companies: must.append(qm.FieldCondition(key="company", match=qm.MatchAny(any=list(companies))))
         if b is not None: must.append(qm.FieldCondition(key="start_idx", range=qm.Range(lte=b)))
         if a is not None: must.append(qm.FieldCondition(key="end_idx", range=qm.Range(gte=a)))
         if ids is not None: must.append(qm.FieldCondition(key="event_id", match=qm.MatchAny(any=list(ids))))
-        return qm.Filter(must=must) if must else None
+        must_not = [qm.FieldCondition(key="company", match=qm.MatchAny(any=list(exclude)))] if exclude else None   # nhóm bù: loại các công ty đã khớp
+        return qm.Filter(must=must, must_not=must_not) if (must or must_not) else None
 
     def _search(self, vec, flt, limit, T):
         t0 = time.perf_counter(); r = [(p.payload, p.score) for p in self.qd.query_points(self.col, query=vec, query_filter=flt, limit=limit, with_payload=True).points]; T["qdrant_s"] += time.perf_counter() - t0; T["n_qdrant"] += 1; return r
 
-    def retrieve(self, question: str, period_start=None, period_end=None, tracks=(), companies=()):
+    def retrieve(self, question: str, period_start=None, period_end=None, tracks=(), companies=(), n_other=0):
         T = dict(embed_s=0.0, qdrant_s=0.0, neo4j_expand_s=0.0, neo4j_fetch_s=0.0, n_qdrant=0); t_all = time.perf_counter()
         t0 = time.perf_counter(); vec = self.emb.embed([question])[0]; T["embed_s"] = time.perf_counter() - t0; tracks = set(tracks); flags = []
         a, b = qidx(period_start), qidx(period_end)
-        if not companies: flags.append("no_company_filter")
+        if not companies and not n_other: flags.append("no_company_filter")
+        if n_other: flags.append(f"other_companies_x{n_other}")      # n_other tên công ty không khớp metadata: lấy K x n_other sự kiện từ các công ty còn lại
         ladder = [(a, b)]
         if a is not None or b is not None:           # nới ±1 quý, rồi bỏ lọc thời gian
             ladder += [(None if a is None else a - 1, None if b is None else b + 1), (None, None)]
-        groups = [[c] for c in companies] or [None]      # mỗi công ty khớp được một truy vấn riêng (top K cho từng công ty), tránh một công ty chiếm hết
+        groups = [[c] for c in companies] or ([None] if not n_other else [])      # mỗi công ty khớp được một truy vấn riêng (top K cho từng công ty), tránh một công ty chiếm hết
+        mult = [1] * len(groups)
+        if n_other:                                       # nhóm bù: một truy vấn loại trừ công ty đã khớp, top K x n_other vào pool (tìm 3 K n_other ứng viên, phần còn lại vào `rest`)
+            groups.append(None); mult.append(n_other)
+        ex_for = lambda gi: list(companies) if (n_other and gi == len(groups) - 1 and companies) else None
         for step, (lo, hi) in enumerate(ladder):
-            by = [self._search(vec, self._filter(g, lo, hi), 3 * self.k, T) for g in groups]
+            by = [self._search(vec, self._filter(g, lo, hi, exclude=ex_for(gi)), 3 * self.k * mult[gi], T) for gi, g in enumerate(groups)]
             if sum(len(h) for h in by) >= self.min_pool: break
         win = ladder[step]
         if step: flags.append("window_widened" if step == 1 else "window_dropped")
         bonus = lambda p: self.bonus if p["track"] in tracks else 0
         pool, rest = {}, {}                              # pool: top K mỗi công ty; rest: các ứng viên còn lại (để điền cho đủ token)
-        for hits in by:
+        for gi, hits in enumerate(by):
+            kk = self.k * mult[gi]
             boosted = sorted(((s + bonus(p), p) for p, s in hits), key=lambda x: -x[0])
-            for bs, p in boosted[:self.k]: pool[p["event_id"]] = bs
+            for bs, p in boosted[:kk]: pool[p["event_id"]] = bs
             if self.union:                               # hợp thêm top K thuần cosine (che lỗi track)
-                for p, s in hits[:self.k]: pool.setdefault(p["event_id"], s + bonus(p))
-            for bs, p in boosted[self.k:]: rest[p["event_id"]] = bs
+                for p, s in hits[:kk]: pool.setdefault(p["event_id"], s + bonus(p))
+            for bs, p in boosted[kk:]: rest[p["event_id"]] = bs
         n_pool = len(pool); scores = dict(pool)
         lo = CORPUS[0] if a is None else max(a, CORPUS[0]); hi = CORPUS[1] if b is None else min(b, CORPUS[1])   # mở rộng graph chỉ trong cửa sổ GỐC của câu hỏi (không theo cửa sổ đã nới/bỏ)
         if self.expand and pool and lo <= hi:
