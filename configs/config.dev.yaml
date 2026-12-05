@@ -139,6 +139,17 @@ llm:
       default_headers: {User-Agent: "tam-thesis-agent-eval/0.1"}
       extra_body: {provider: "openai"}   # ghim nhà cung cấp OpenAI (không dùng OpenRouter); khóa cache không chứa extra_body nên dùng thư mục cache riêng
       # GPT-4o-mini không có thinking/reasoning_effort nào của Surplus phục vụ nó (GET /v1/providers) nên không ghim `provider`. Dùng thư mục cache riêng (`data/llm_cache/surplus_gpt4omini_*`)
+    surplus_gpt_5_4_mini:              # GPT-5.4-mini qua Surplus Intelligence (người dùng chốt 2026-12-04); dùng cho VersionQA-Software, khớp backbone gpt-5.4-mini của bài VersionRAG. ĐÃ GỌI THỬ 2026-12-04: id có trong GET /v1/models (545 model), khóa và base_url đúng, `temperature: 0` được nhận, `reasoning_effort` được chuyển tiếp (high cho 19 reasoning_tokens, none cho 0); tier `default`
+      provider: "openai"
+      model_id: "gpt-5.4-mini"
+      api_key: "${SURPLUS_GPT54_API_KEY:-}"   # khóa riêng cho GPT-5.4; người dùng điền trong .env (biến mới, 2026-12-04)
+      base_url: "https://api.surplusintelligence.ai/v1"   # đã kiểm 2026-12-04: dùng được, không cần đường dẫn nguồn riêng
+      temperature: 0                   # bài VersionRAG đặt temperature 0 cho gpt-5.4-mini; Surplus nhận (kiểm 2026-12-04)
+      timeout: 120
+      structured_output: false         # như các profile Surplus khác: gọi thường kèm schema JSON rồi đọc JSON
+      stream_usage: true               # chưa kiểm chứng; lỗi thì đặt false
+      default_headers: {User-Agent: "tam-thesis-agent-eval/0.1"}
+      extra_body: {reasoning_effort: "none"}   # TẮT thinking theo quy tắc dự án và theo bài VersionRAG (reasoning none); Đã kiểm 2026-12-04: none cho reasoning_tokens 0. Khóa cache không chứa extra_body: dùng thư mục cache riêng (`data/llm_cache/surplus_gpt54mini_*`)
     surplus_gemini_25_flash_lite:      # Gemini 2.5 Flash-Lite qua Surplus Intelligence, nguồn Vercel AI Gateway (giảm 30% so với giá trực tiếp theo trang Surplus, 2026-12-02); dùng cho bộ ECT-QA (model index của TG-RAG)
       provider: "openai"
       model_id: "google/gemini-2.5-flash-lite"   # id theo trang Surplus Provider Market (đã gọi thử 2026-12-02)
