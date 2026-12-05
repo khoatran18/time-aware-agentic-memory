@@ -315,3 +315,185 @@ Thời gian: ~31,6K lần gọi, 10 luồng, 3–5 giây mỗi lần cho khoản
 1. **Dùng MEME làm bộ phụ, không phải bộ chính, cho Cơ chế 3** cạnh FactConsolidation: đủ prompt, model, judge, giấy phép; cấu hình `nofiller` nhẹ; có nhiệm vụ Deletion, Cascade, Tracking mà FactConsolidation không có. Hạn chế: dữ liệu tổng hợp.
 2. **MINTEval làm bộ gần dữ liệu của mình nhất** (phải nạp đủ ~100 bản của mỗi bài, không cắt còn 2–3 bản, xem 6.6), chạy trên vài bài Wiki, chấm EM bằng luật (không cần judge). Trước khi dùng phải: đếm chính xác số câu từ file, chọn nhiệt độ, kiểm giấy phép mã.
 3. Cùng LLM cho mọi hệ. Số đặt cạnh bài chỉ mang tính tham khảo vì khác model (MEME: gpt-4.1-mini; MINTEval: Qwen3.6-35B-A3B), nên khoảng cách giữa các hệ là thứ so được. Nếu muốn khớp bài thì MEME cho phép dùng `gpt-4.1-mini` làm LLM trả lời và `gpt-4o` làm judge.
+
+---
+
+## 8. Chọn tạm 5 bộ cho Cơ chế 3 (người dùng chốt tạm 2026-12-04)
+
+> **Đã thay bằng mục 9 (cùng ngày): người dùng chốt chỉ dùng VersionQA-Software.** Mục 8 giữ lại làm lịch sử; thứ hạng MEME hạng 1 không còn hiệu lực vì MEME và LongMemEval là hội thoại, không khớp cơ chế làm việc trên tài liệu.
+
+> Tổng hợp từ các note 01 đến 06; chưa tải hay chạy gì. "Chưa rõ" = note chưa kiểm được. Mục này thay thứ hạng ở mục 7: **MINTEval bị hạ xuống bộ phụ** vì yếu (nặng, điểm tối đa ~33%, mốc luôn là bản mới nhất, thiếu giấy phép mã, lệch nhiệt độ).
+
+**Năm bộ tạm chọn, theo thứ tự:** 1. MEME (chính); 2. FactConsolidation (một con số đặt cạnh nhiều hệ); 3. LongMemEval `knowledge-update`; 4. HoH; 5. MINTEval Wiki (phụ, vài chục bài). Dự phòng: VersionQA, MemConflict (loại "tĩnh"), STALE, Conflicts, Temporal Wiki + Clark.
+
+### 8.1. Dữ liệu, câu hỏi, thời gian, cập nhật
+
+| Bộ | Dữ liệu và số bản | Số câu, loại câu | Thời gian | Cập nhật cũ/mới |
+|---|---|---|---|---|
+| **MEME** | 100 episode hội thoại tổng hợp (50 đời sống, 50 dự án phần mềm), ~5 phiên, ~4,5K token mỗi episode (`nofiller`) | 684: Exact Recall 100, Aggregation 100, Tracking 100, Deletion 100, Cascade 164, Absence 120 | `timestamp` mỗi phiên; có câu trước và sau khi đổi | Có; mỗi thực thể cập nhật tối đa 3 lần, có xóa; đổi từng fact |
+| **FactConsolidation** | Danh sách fact đánh số, 8 ngữ cảnh (SH, MH × 6K/32K/64K/262K token) | 100 câu mỗi biến thể: SH (một fact bị ghi đè), MH (suy luận nhiều bước) | Không có ngày, chỉ số thứ tự | Có: fact số lớn đè fact số nhỏ |
+| **LongMemEval** | Hội thoại nhiều phiên; oracle 15 MB, S ≈115K token, M 500 phiên | 500 câu, 6 loại; `knowledge-update` ~78–80, `temporal-reasoning` ~133 (chưa đếm chính xác) | `haystack_dates`, `question_date` | KU: người dùng đổi thông tin (Hawaii thành Paris) |
+| **HoH** | Wikipedia, snapshot hằng tháng 06→11/2024; 111.972 dòng, 28 MB | Tập chấm 10.000 câu, chia theo lĩnh vực (Open, Sports, Finance, Movie, Music); hỏi giá trị hiện tại | `last_modified_time` mỗi tài liệu và mỗi đáp án cũ | Có; 91.856 câu có 1 đáp án cũ, tối đa 5; đổi một câu |
+| **MINTEval** (Wiki) | 196 phiên, ~99 bản chụp mỗi bài, ~195K token; Git 200 phiên ~61 commit | Wiki ~1,5K câu (tròn): simple, history, ordering, counting, multi-hop | `timestamp` mỗi bản; History = lùi N bản | Có; mỗi lần là nguyên bài, mốc tham chiếu là bản mới nhất |
+
+### 8.2. Phương pháp của bài, chỉ số, model
+
+| Bộ | Cơ chế | Chỉ số | Model, k |
+|---|---|---|---|
+| **MEME** | BM25, Dense, Mem0, **Graphiti (graph)**, MD-flat, Karpathy Wiki, in-context | Accuracy từng nhiệm vụ, judge GPT-4o (đồng ý người 98,6%); Exact Recall khớp chuỗi | gpt-4.1-mini đồng bộ mọi hệ; text-embedding-3-small; temp 0. MD-flat 0,42, sáu hệ nhớ trung bình 0,24 (Cascade 0,03, Absence 0,02). k mặc định chưa ghi |
+| **FactConsolidation** | Long-context, BM25, embedding RAG, **HippoRAG-v2 (graph)**, GraphRAG, RAPTOR, MemGPT, Mem0, Cognee | SubEM (luật) | GPT-4o, 4o-mini, 4.1-mini, Gemini, Claude; chunk 512. SH tốt nhất 60,0, MH tối đa ~6%. k chưa rõ |
+| **LongMemEval** | Khung lập chỉ mục, truy xuất, đọc; tách phiên, mở rộng khóa bằng fact, mở rộng truy vấn theo thời gian; không graph | Accuracy (GPT-4o judge), Recall@k, NDCG@k | Stella V5 1.5B; top-5, top-10; full-context GPT-4o 0,606 (S); số Zep do bên thứ ba báo |
+| **HoH** | Mock search (BM25 + giảm theo thời gian), bge, MRAG, TempRALM; không graph | Judge Perfect (+1)/Missing (0)/Harmful (−1); top-k hit rate đoạn mới (R) và cũ (O) | Qwen2.5-7B, Llama-3.1 8B/70B, GPT-4o (1.000 mẫu); judge Llama-70B; k = 5, 10, 20, 50; temp 0,3 |
+| **MINTEval** | Full Context, RAG, **HippoRAG 2 (graph)**, MemAgent, AtomMem, Mem-α, SimpleMem; không hệ nào có hiệu lực thời gian | EM (luật), F1 token | Qwen3.6-35B-A3B; Qwen3-Embedding-4B; RAG top-5; Full Context cắt 65K; trung bình 27,9%, tốt nhất 33,4% |
+
+### 8.3. Bộ nào có lợi cho graph
+
+Không bộ nào bắt buộc graph. MEME hợp nhất (Cascade cần quan hệ phụ thuộc; tác giả kết luận hệ tương lai phải lưu phụ thuộc như thông tin hạng nhất); FactConsolidation và MINTEval có baseline graph (HippoRAG) nhưng graph không giúp (MH tối đa ~6%; MINTEval 32,3 so RAG 29,5); HoH và LongMemEval không đòi graph. VersionQA (dự phòng) là bộ duy nhất có hệ graph chuyên cho phiên bản (VersionRAG, Neo4j).
+
+### 8.4. Việc cần làm trước khi chạy (chưa làm)
+
+- MEME: lấy văn bản prompt đầy đủ, k mặc định, mở `budget_tracker.py` để ước chi phí một hệ.
+- LongMemEval, HoH: đếm số câu thật từ file; kiểm bản `_cleaned` còn khớp số công bố không.
+- FactConsolidation: tải split `Conflict_Resolution`, in mẫu thật (note chưa có), xác nhận 8 dòng ứng với 2 × 4.
+- MINTEval: đếm số câu Wiki, chọn nhiệt độ, kiểm giấy phép mã; nạp đủ ~100 bản mỗi bài.
+
+---
+
+## 9. Chốt: dùng VersionQA-Software cho Cơ chế 3 (2026-12-04)
+
+> Đọc toàn văn bài arXiv 2510.08109 bản v2 (27/11/2026, "Findings of EACL 2027") qua PDF đã trích chữ; tải đủ 1.237 file corpus và 2 file câu hỏi để đếm. Số do mình tự đếm ghi rõ "(mình đếm)". Link: bài https://arxiv.org/abs/2510.08109 ; dữ liệu https://huggingface.co/datasets/VersionRAG/VersionQA-Software (`corpus/`, `chunks/`, `evaluation/evaluation_set.csv`, `gold_audit/`) ; mã https://github.com/jofulab/versionrag (MIT; dataset card ghi URL khác `VersionRAG/versionrag`, chưa kiểm). Link cũ `danielhuwiler/versionrag` trả 401.
+
+**Quyết định.** Dùng **VersionQA-Software** (869 câu, 882 phiên bản, 50 tài liệu, 18 dự án). Bỏ VersionQA-Legal: bài chỉ dùng nó để chứng minh tổng quát hóa vì tốn token; GraphRAG không chạy trên Legal; chưa thấy điểm theo nhóm; kiểm tay cho thấy 9/10 câu "implicit" mẫu đã nằm sẵn trong chú thích sửa đổi của bản trước, nên không thật sự ngầm. Hội thoại (MEME, LongMemEval, STALE, MemConflict) hạ xuống dự phòng vì cơ chế làm việc trên tài liệu.
+
+### 9.1. Dữ liệu (mình đếm)
+
+| | `changelog` | `docs` | Cộng |
+|---|---|---|---|
+| Dự án | 10 (docker_compose, docker_engine, java_jdk, mysql, numpy, pandas_whatsnew, postgresql, scipy, tensorflow, wireshark) | 8 (golang, kubernetes, nodejs, nvidia_tensorrt-llm, pandas, python, pytorch, ros2) | 18 |
+| Phiên bản (file) | 569 | 313 | 882 |
+| Bản chất | Mỗi file là ghi chú của **một bản phát hành riêng**, không sửa chồng nhau | Cùng một trang tài liệu qua các phiên bản | |
+| Token mọi bản (cl100k) | 2,80 triệu | 2,38 triệu | 5,18 triệu (bài ghi corpus 5,29 triệu) |
+| Token sau khi bỏ khối trùng trong dự án | 2,64 triệu (94% không trùng) | 0,76 triệu (32% không trùng) | 3,40 triệu |
+
+- Phiên bản mỗi dự án: 4 đến 85 (docker_compose, docker_engine, pandas, postgresql 83–85; ros2 20). Trung bình 17,6 phiên bản mỗi thư mục tài liệu.
+- Chuyển bản cùng tài liệu bị sửa thật: chỉ ở `docs`, khoảng 273 lần; `changelog` là 559 lần nối tiếp giữa các bản phát hành khác nhau.
+- Phiên bản là số hiệu (2.27.3, 8.x), **không có ngày dạng trường dữ liệu**; ngày chỉ nằm trong chữ changelog. Bài cũng chỉ ra ngày phát hành không trùng thứ tự phiên bản (Python 3.8.10 và 3.9.5 ra cùng ngày) nên không ép số phiên bản thành ngày.
+- Chunk có sẵn (dataset): 21.052 (≤1.024 ký tự, không chồng lấn, theo dòng). Mẫu thật: docker_compose 2.27.2 (2024-06-20) nâng golang 1.21.11, engine v26.1.4, buildx 0.15.0; 2.27.3 (2024-06-21) chỉ còn buildx 0.15.1 và buildkit 0.14.1.
+
+### 9.2. Câu hỏi (869, mình đếm số câu nêu số phiên bản)
+
+| Nhóm | Số câu | Nêu số phiên bản | Ví dụ thật |
+|---|---|---|---|
+| Content Retrieval | 150 | 0 | "What is the purpose of node overprovisioning in a Kubernetes cluster?" |
+| Content Retrieval Complex | 139 | 0 | "How does the Clone function in the maps package handle nested reference types…" |
+| Version-Specific Content | 143 | 121 | "…default value of dim_feedforward in torch.nn.Transformer in PyTorch version 2.5?" → 2048 |
+| Version Listing & Inquiry | 145 | 13 | "What is the latest numpy version you know of?" → 2.4.0 |
+| Change Retrieval (explicit) | 149 | 148 | "What bug was fixed in scipy.optimize.milp in SciPy 1.9.1?" |
+| Change Retrieval (implicit) | 143 | 5 | "In which Go version was the Map.Clear method added to the sync package?" → 1.23.0 |
+
+Câu hỏi hỏi một phiên bản cụ thể, không mặc định bản mới nhất. Hai nhóm Content (289 câu) không nêu phiên bản; bài chưa nói rõ chúng lấy bản nào. Câu do Claude Opus 4.8 sinh theo mẫu từng nhóm, kiểm lại với nguồn và chỉ mục; kiểm tay 120 đáp án vàng: 2 lỗi thứ tự phiên bản (1,7%; 3,3% riêng Software).
+
+### 9.2b. Nhóm câu hỏi, nguồn changelog hay docs, ví dụ (ghi 2026-12-04)
+
+> Định nghĩa lấy từ Bảng 21 của bài; số câu mình đếm từ `evaluation_set.csv`; nguồn changelog/docs **suy ra từ 10 câu mẫu mỗi nhóm** trong `gold_audit/final_labels.csv` (đường dẫn bằng chứng bắt đầu bằng `changelog/` hay `docs/`), chưa kiểm cả 869 câu. Bài chỉ nói rõ hai điều: nhóm Version Listing "lấy từ nhóm changelog", Change explicit "dựa trên một trang changelog", Change implicit "dựa trên chuỗi tối đa 6 diff liên tiếp"; bài còn ghi dự án của hai nhóm change rời nhau.
+
+| Nhóm | Làm gì | Ví dụ thật | Số câu | % trong 869 | Nguồn |
+|---|---|---|---|---|---|
+| Content Retrieval | Hỏi nội dung một fact, không nêu phiên bản, từ một file tài liệu | "What is the purpose of node overprovisioning in a Kubernetes cluster?" | 150 | 17,3% | docs (10/10) |
+| Content Retrieval Complex | Hỏi nhiều bước, ghép nhiều đoạn trong cùng một file | "Why must callers of Cond.Wait use a loop to check the condition…?" | 139 | 16,0% | docs (10/10) |
+| Version-Specific Content | Nêu một phiên bản, đáp án đúng với phiên bản đó; 31 câu là "không có thông tin" (đáp án "No information available.") | "What is the default value of dim_feedforward in torch.nn.Transformer in PyTorch version 2.5?" → 2048 | 143 (112 có đáp án, 31 không) | 16,5% | docs (10/10) |
+| Version Listing & Inquiry | Liệt kê hoặc hỏi về tập phiên bản: mới nhất 107, có tồn tại không 26, cũ nhất 10, đếm 2 (mình đếm theo từ khóa) | "What is the latest numpy version you know of?" → 2.4.0; "Does mysql version 8050 exist in the system?" → No | 145 | 16,7% | changelog (10/10) |
+| Change Retrieval (explicit) | Hỏi một thay đổi có ghi rõ trong một mục changelog | "What issue with sshdump was fixed in Wireshark 4.2.3?" | 149 | 17,1% | changelog (10/10) |
+| Change Retrieval (implicit) | Hỏi "bản nào thêm hoặc bỏ", đáp án không nằm ở đâu, phải so các bản liên tiếp | "In which Go version was the Map.Clear method added to the sync package?" → go1.23.0 | 143 | 16,5% | docs (10/10) |
+| **Cộng** | | | **869** | 100% | |
+
+- Theo nguồn (suy ra): docs khoảng 575 câu (66%: 150 + 139 + 143 + 143), changelog khoảng 294 câu (34%: 145 + 149).
+- Hệ quả: câu cần cơ chế diff và cập nhật theo đoạn (so các phiên bản của cùng một trang) là nhóm Change implicit, cộng một phần Version-specific; câu changelog (Change explicit, Version Listing) mỗi mục đã là sự kiện viết sẵn. Content (289 câu) cần văn bản và không nêu phiên bản.
+- Ví dụ pandas dễ nhầm: `pandas_whatsnew` là changelog, `docs/pandas` là tài liệu API; các câu pandas về tham số hoặc "bản nào thêm ghi chú vào pandas.merge" là docs.
+
+### 9.3. Bài báo VersionRAG
+
+**Phương pháp.** Chỉ mục: trích thuộc tính (tên, phiên bản, loại) từ 2.000 ký tự đầu mỗi file (hoặc đọc dòng `Version:` bằng mã, không tốn LLM); gom phiên bản cùng tài liệu vào danh mục; đồ thị Neo4j 5 loại node (Category, Document, Version, Content, Change), cạnh chứa và `NEXT` theo thứ tự phiên bản; chunk lưu Qdrant kèm payload (tài liệu, phiên bản). Change node: lấy từ changelog hoặc DeepDiff giữa hai file liên tiếp, LLM mô tả; nối `(v_j)-[CHANGED_TO]->(Change)<-[CHANGED_FROM]-(v_j+1)`. Truy vấn: LLM phân loại 5 nhãn, gộp thành 3 đường: liệt kê phiên bản (chỉ graph, không vector), thay đổi (full-text trên Change node, xếp lại bằng cosine, giữ 8), nội dung (vector top-15 dưới bộ lọc cứng theo tài liệu và phiên bản). Node cũ không bị đóng hay ghi đè; không có `end_time`, `SUPERSEDES`, hay khái niệm sai từ đầu.
+
+**Thiết lập.** Bốn backbone gpt-5.4-nano, gpt-5.4-mini, Mistral Small 4, qwen3-32b; embedding `text-embedding-3-small`; temperature 0; judge gpt-5.4 nhị phân đúng/sai; chỉ số accuracy, Wilson 95%, bootstrap 10.000 lần, McNemar có hiệu chỉnh Holm. Judge sai 2,5% khi nhận đúng, 5,5% khi bác (306 câu người chấm); chấm lại 26.022 câu bằng NLI, thứ hạng giữ nguyên. Năm prompt (Bảng 11) công bố trong mã.
+
+**Kết quả (Bảng 1, accuracy %; nano / mini / Mistral S4 / qwen3-32b).**
+
+| Hệ | nano | mini | Mistral S4 | qwen3-32b |
+|---|---|---|---|---|
+| Naive RAG (chunk 512 token, dense) | 44,8 | 40,5 | 34,3 | 57,6 |
+| GraphRAG (Neo4j, đồ thị thực thể) | 31,2 | 24,1 | 26,1 | 39,0 |
+| TG-RAG | 47,1 | 52,1 | 40,7 | 34,0 |
+| VersionRAG bỏ Change | 82,0 | 87,4 | 79,3 | 78,8 |
+| VersionRAG | 89,4 | 94,4 | 87,2 | 84,2 |
+
+Theo nhóm (Bảng 2, mini, VersionRAG → bỏ Change): Content 95→95, Version listing 99→99, Change explicit 97→83, Change implicit 86→59 (trung bình −13,6 và −28,3 điểm khi bỏ Change). **Naive RAG, GraphRAG, TG-RAG chỉ có điểm tổng**, không có điểm theo nhóm; Bảng 3 là độ chính xác bộ định tuyến (Change explicit chỉ 70,5–77,9% vì nhầm với version-specific, còn lại ≥96,5%).
+
+**Điểm quan trọng nhất: khoảng cách đến từ lọc theo phiên bản, không phải từ graph** (§6.3). Baseline Metadata-Filter (không graph, tắt cơ sở dữ liệu đồ thị, chỉ lọc payload) đạt 85,5% với mini, bản bỏ Change cùng chỉ mục đạt 86,1% (p = 0,48, không có ý nghĩa; chỉ chạy trên mini). Lớp Change cộng thêm +5,4 đến +7,9 điểm tổng, +14 (explicit) và +27 (implicit) vì tính sẵn ranh giới "thêm ở bản nào" lúc lập chỉ mục; 151 câu implicit được sửa, 23 bị hỏng thêm (6,6 lần). Bài **không** thử lưu Change ngoài graph.
+
+**GraphRAG và TG-RAG chạy quy trình chuẩn, không chỉnh cho dữ liệu phiên bản.** GraphRAG trích bộ ba từng chunk, lân cận một thực thể trộn mọi phiên bản. TG-RAG dựng đồ thị theo ngày; bộ chuẩn hóa từ chối số phiên bản (732 nút ngày, 5 nút phiên bản); tác giả cố ý không ép ngày giả và nói TG-RAG không phải cận trên của một TG-RAG đã sửa. Vì vậy so với TG-RAG trên bộ này chỉ để tham khảo.
+
+**Ablation khác.** Thưa dần phiên bản (107 câu implicit, mini): giữ 100/66/26% phiên bản thì nghiêm ngặt 82,2/61,7/19,6, theo khoảng 82,2/80,4/85,0. Trích thuộc tính bằng quy tắc hay bằng LLM: 87,57% so với 86,88%, tương đương trong ±3 điểm. Chưa có: bỏ `NEXT`, bỏ phân loại câu hỏi.
+
+**Chi phí lập chỉ mục (Bảng 10, token LLM, không tính embedding).**
+
+| | VersionRAG | GraphRAG | TG-RAG |
+|---|---|---|---|
+| Tổng, 4 backbone | 4,62–5,04 triệu | 119–154 triệu | 43,0–55,5 triệu |
+| Mỗi phiên bản | 5,2–5,7K | 135–175K | 49–63K |
+| Gấp mấy lần corpus 5,29 triệu | 0,87–0,95 | 22–29 | 8–10 |
+
+Gồm cả token vào và ra (token ra của VersionRAG 0,70–1,03 triệu). VersionRAG gọi LLM 2.195–2.199 lần (882 thuộc tính + 1.316 cặp phiên bản liên tiếp) và **không đọc hết từng phiên bản**: chỉ 2.000 ký tự đầu mỗi file và các mục changelog hoặc diff. Hệ không dựng đồ thị thực thể nên không làm multi-hop theo thực thể (bài tự nêu). Bài báo cáo token, không báo tiền. Embedding đọc cả corpus một lần ở cả ba hệ.
+
+**Vector.** Naive RAG, Metadata-Filter, VersionRAG (đường nội dung và đường thay đổi sau bước full-text), GraphRAG (`HybridCypherRetriever`) đều dùng vector; VersionRAG liệt kê phiên bản chỉ dùng graph. TG-RAG chưa xác nhận.
+
+### 9.4. Ánh xạ sang Cơ chế 3 của đồ án
+
+| | VersionRAG | M3 của đồ án (thiết kế) |
+|---|---|---|
+| Đơn vị phiên bản | Cả tài liệu | Từng đoạn/mục theo cấu trúc |
+| Nội dung không đổi | Vẫn nhúng và lưu lại ở mọi phiên bản | So hash, trùng thì không tạo mới |
+| Quan hệ cập nhật | Change node mô tả diff giữa hai bản, không gắn với chunk nào | Cạnh `SUPERSEDES`/`CORRECTS` nhắm đúng đoạn bị thay |
+| Hiệu lực | Nhãn phiên bản, không có khoảng | `start_time`/`end_time`; ở bộ này thay bằng khoảng thứ tự phiên bản |
+| Sai từ đầu so với đổi theo thời gian | Không phân biệt | Evolution đóng `end_time`, Falsehood dùng `invalidated_at` (bộ này không đo) |
+
+**Hướng tích hợp đã bàn (chưa chạy gì).** Diff bằng mã trước; đoạn không đổi bỏ qua; đoạn khác thì đưa node cũ trong vùng đổi cùng nội dung mới cho LLM quyết định không đổi/sửa/mới/bỏ; có sửa thì tách nhánh từ node đó, ghi khoảng phiên bản. LLM chỉ gọi cho đoạn đổi, bản đầu trích một lần. Hash chỉ là đường nhanh, nên không "dễ vỡ" khi chèn mục. Hạn chế: (1) chọn node cũ nào đưa cho LLM (dùng diff thu hẹp vùng hoặc top-k theo embedding); (2) `changelog` không có chuỗi để nối, mỗi mục tự là sự kiện; chỉ `docs` đo đúng cơ chế đóng/thay; (3) `chunk_id = doc_id#chỉ số section` trong `src/tam/ingestion/chunking.py` dịch khi chèn mục nên không dùng ghép giữa các bản; (4) nếu trích event (đối tượng, thuộc tính, giá trị) kiểu M2 thì mất chi tiết cho 289 câu Content, nên giữ văn bản đoạn làm đơn vị tìm vector và event chỉ dùng cho câu phiên bản và thay đổi; (5) độ phủ bước trích event ở văn xuôi kỹ thuật chưa biết.
+
+**Đơn vị: khối hay section (mình đếm, cl100k).**
+
+| | Trung bình | Trung vị | p10 / p90 | <20 token | <50 token | >1.000 token |
+|---|---|---|---|---|---|---|
+| changelog, khối (dòng trống) | 109 | 37 | 6 / 175 | 32% | 59% | 2% |
+| changelog, section (tiêu đề markdown) | 500 | 129 | 20 / 1.017 | 8% | 28% | 10% |
+| docs, khối | 47 | 29 | 7 / 95 | 35% | 71% | 0% |
+| docs, section | 360 | 168 | 39 / 691 | 5% | 13% | 6% |
+
+Chunk dataset (≤1.024 ký tự) khoảng 250 token. Kết luận: khối quá nhỏ (một nửa dưới 50 token), nên **không trích hay gọi LLM theo khối**; dùng section làm đơn vị, ghép các khối ngắn vào section chứa chúng, và chia các section trên khoảng 1.000 token (6–10%) theo khối. Section trung vị 129–168 token, cùng bậc với chunk 250 token của VersionRAG.
+
+**Section chính là chunk của M3 cũ.** `chunk_document()` trong `src/tam/ingestion/chunking.py` đã coi mỗi section là một chunk (có tiêu đề tài liệu và mục ở đầu, `content_hash` trên văn bản đó), nên không cần đơn vị mới. Chỉ thêm hai việc: (1) chia section trên khoảng 1.000 token (6–10%) theo khối; (2) gộp section dưới khoảng 50 token (changelog 28%, docs 13%) vào mục cha. `chunk_id = doc_id#chỉ số section` dịch khi chèn mục nên không dùng để ghép giữa các bản; ghép bằng hash và quyết định của LLM.
+
+### 9.5. Ablation đề xuất cho đồ án
+
+Naive RAG; Naive + lọc theo phiên bản (tương đương Metadata-Filter); + đơn vị đoạn có chuỗi cập nhật theo diff; + mô tả thay đổi; + graph. Báo hai nửa `docs` và `changelog` riêng, và điểm theo 6 nhóm cho cả baseline (bài chỉ có điểm tổng cho baseline nên phải tự chạy).
+
+### 9.6. Còn mở
+
+- Hai nhóm Content không nêu phiên bản: chưa rõ bản nào được coi là đúng.
+- Mã có hai URL khác nhau; k của Naive RAG chưa tìm thấy; TG-RAG có dùng vector không chưa xác nhận.
+- Chưa đo mức thay đổi trung bình giữa hai phiên bản liên tiếp trên toàn bộ `docs` (mới đo hai ví dụ ở Legal), chưa ước chi phí chạy M3 trên 882 phiên bản.
+- File đã tải: `/tmp/claude-1000/s/277011320987/scratchpad/vqa/` (có thể bị xóa khi khởi động lại).
+
+### 9.7. So Software với Legal: chọn bộ nào
+
+| Tiêu chí | Software | Legal |
+|---|---|---|
+| Câu hỏi | 869, 6 nhóm | 547, 6 nhóm (93/86/97/95/91/85) |
+| Baseline trong bài | Naive RAG, GraphRAG, TG-RAG, Metadata-Filter, VersionRAG, bản bỏ Change | Naive RAG, TG-RAG, VersionRAG, bản bỏ Change (không GraphRAG) |
+| Điểm theo nhóm | Bảng 2 (chỉ VersionRAG), Bảng 3, Bảng 9, Bảng 16 | Chỉ điểm tổng (Bảng 5) |
+| Ablation, kiểm judge, chi phí lập chỉ mục | Đầy đủ (thưa phiên bản, trích thuộc tính, NLI, 306 câu người chấm, Bảng 10) | Gần như không có |
+| Độ sạch của "implicit" | Đáp án nằm giữa hai bản | 9/10 câu mẫu đã có trong chú thích sửa đổi của bản trước, nên không thật sự ngầm |
+| Thời gian | Chỉ số hiệu phiên bản | Có ngày hiệu lực (`version_raw`, 2002–2026), hợp khoảng hiệu lực và lọc `T_req` |
+| Kiểu sửa | `docs` sửa ít; `changelog` là bản phát hành riêng | Sửa tại chỗ trong văn bản dày, giống nhau; phiên bản là nguyên một Part |
+| Quy mô | 882 phiên bản, 5,2 triệu token | 355 phiên bản, 4,9 triệu token, 259 lần chuyển bản |
+
+**Đề xuất (chưa chốt):** Software là bộ chính vì đầy đủ metrics, baseline và ablation để so; số của Legal ít chi tiết và một phần câu hỏi không đo đúng thay đổi ngầm. Legal chỉ đáng thêm nếu muốn chứng minh phần khoảng hiệu lực theo thời gian, thứ mà Software không đo được; khi đó chỉ chạy một phần (một đạo luật) và so với Naive RAG, TG-RAG, VersionRAG của bài, không so từng nhóm.
