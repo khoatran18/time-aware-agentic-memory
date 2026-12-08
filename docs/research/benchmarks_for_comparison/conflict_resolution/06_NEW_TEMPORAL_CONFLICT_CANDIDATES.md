@@ -472,9 +472,291 @@ Chunk dataset (≤1.024 ký tự) khoảng 250 token. Kết luận: khối quá 
 
 **Section chính là chunk của M3 cũ.** `chunk_document()` trong `src/tam/ingestion/chunking.py` đã coi mỗi section là một chunk (có tiêu đề tài liệu và mục ở đầu, `content_hash` trên văn bản đó), nên không cần đơn vị mới. Chỉ thêm hai việc: (1) chia section trên khoảng 1.000 token (6–10%) theo khối; (2) gộp section dưới khoảng 50 token (changelog 28%, docs 13%) vào mục cha. `chunk_id = doc_id#chỉ số section` dịch khi chèn mục nên không dùng để ghép giữa các bản; ghép bằng hash và quyết định của LLM.
 
-### 9.5. Ablation đề xuất cho đồ án
+### 9.4b. Đọc mã VersionRAG và so với M3 mới (ghi 2026-12-05)
 
-Naive RAG; Naive + lọc theo phiên bản (tương đương Metadata-Filter); + đơn vị đoạn có chuỗi cập nhật theo diff; + mô tả thay đổi; + graph. Báo hai nửa `docs` và `changelog` riêng, và điểm theo 6 nhóm cho cả baseline (bài chỉ có điểm tổng cho baseline nên phải tự chạy).
+**Nguồn.** Bài v2 (869 câu, Qdrant, backbone gpt-5.4) và mã `jofulab/versionrag` (MIT; tên cũ `danielhuwiler/versionrag`; đọc `indexing/{content_indexer,change_extractor,diff_filter,graph_builder}.py`, `retrieval/{router,query_parser}.py`, `models/{enums,schemas}.py`). Note `03_VersionRAG_VersionQA.md` còn theo bản v1 (100 câu, Milvus), đã cũ.
+
+**Mô hình VersionRAG (đã kiểm trong mã).**
+
+```
+Category (nhóm theo chủ đề)
+ └─ Document (ví dụ "node assert")
+      ├─ Version 1.0 ──NEXT──▶ Version 2.0 ──NEXT──▶ Version 3.0
+      │     │                       │                      │
+      │     └─ Content: chunk 0..n  └─ Content: chunk 0..m └─ Content: chunk 0..k
+      │        (tất cả chunk của file 1.0)  (cả file 2.0, nhúng lại)   (cả file 3.0, nhúng lại)
+      │
+      └─ Change (nối CHANGED_FROM → Version 1.0, CHANGED_TO → Version 2.0)
+         ├─ Change "assert.foo added"       (description do LLM viết, từ diff)
+         └─ Change "assert.bar removed"     (không có trường loại thao tác)
+         Change (nối 2.0 → 3.0) ...
+```
+
+- **Không có node `Content` trong Neo4j.** `graph_builder.py` chỉ tạo Category, Document, Version, Change (cạnh `HAS_DOC`, `HAS_VERSION`, `NEXT`, `CHANGED_TO`, `CHANGED_FROM`). "Content" chỉ là chunk trong Qdrant với payload `version`, `document`, `category`, `chunk_index`, `file_path`, `doc_type`; id chunk = `uuid5(tài liệu_phiên bản_chỉ số)`.
+- **Không dedup chunk.** `content_indexer.py` cắt, nhúng và upsert toàn bộ file của mỗi phiên bản (chunker theo dòng, ≤1.024 ký tự, tách ở heading, không tách trong khối code). Có hash `md5` cả file (`change_extractor.py:216`) nhưng chỉ để bỏ qua cặp file giống hệt.
+- **`Change` chỉ có `name`, `description`, `change_type` ∈ {explicit, implicit}, `source`.** `change_type` là *nguồn* (changelog hay diff file), không phải loại thao tác. Thêm, sửa, xóa chỉ nằm trong chữ của prompt (INCLUDE: new sections, removed sections, modified values...) và LLM gộp vào một câu `description`. Mỗi `Change` là thay đổi so với phiên bản **liền trước**, chỉ có giữa cặp liên tiếp, và không trỏ vào chunk nào.
+- **Ingest.** Changelog: LLM đọc ghi chú của `v_to`, mỗi mục là một `Change` (explicit). Docs: DeepDiff cấp dòng giữa hai file → `filter_diff_noise` (bỏ dòng trắng, bỏ sửa chỉ khác số/dấu câu khi cả hai vế ≥ 25 ký tự) → `chunk_diff` theo entry → LLM song song → `Change` (implicit). Lỗi LLM đi thẳng vào graph, không kiểm; lỗi cặp chỉ ghi log.
+- **Truy vấn.** `query_parser.py` đưa **danh mục tài liệu lấy từ Neo4j vào prompt** (tên tài liệu phải khớp chính xác) rồi phân loại 5 nhãn theo luật first-match: version_listing → change_retrieval_implicit ("khi nào X được thêm/gỡ", phiên bản là đáp án) → change_retrieval_explicit → content_version_specific → content_retrieval. `router.py`: version_listing → graph; change_* → graph, nếu rỗng thì **lùi về vector**; hai nhãn content → vector (có lọc `version` cho version_specific).
+
+**Mô hình M3 mới (đề xuất, chưa chốt tên tầng trên cùng).**
+
+```
+Lineage (hoặc Document; ví dụ "pytorch transformer")
+ ├─ Node gốc a  (introduced_in = 1.0, text)         ← thêm: thông tin lần đầu xuất hiện
+ │     └─ Node sửa a' (version = 2.4, text mới)     ← sửa: node con, nối từ node trước của chuỗi
+ │            └─ Node xóa (version = 3.1, không text) ← xóa: node con, không text
+ ├─ Node gốc b  (introduced_in = 1.0)                ← không đổi
+ └─ Node gốc c  (introduced_in = 2.0)                ← thông tin xuất hiện lần đầu ở 2.0
+Version (có NEXT) chỉ là thứ tự; nội dung phiên bản V = với mỗi node gốc có introduced_in ≤ V,
+đi theo chuỗi lấy node cuối có version ≤ V; nếu là node xóa thì thông tin không có ở V.
+```
+
+- Ingest chỉ so với phiên bản liền trước (một diff mỗi cặp); kết quả lưu thành chuỗi nên so hai phiên bản bất kỳ vẫn được (lấy node hiệu lực tại X và tại Y).
+- Thêm = node gốc mới; sửa = node con có text mới; xóa = node con không text (đã chốt; không xóa hẳn vì có câu hỏi hỏi đến). Giữ "sửa" riêng thay vì "xóa cộng thêm" để còn cạnh nối đổi từ cái gì thành cái gì.
+- LLM nhận node cũ trong vùng đổi cùng text mới và trả thao tác giữ/sửa/thêm/xóa; mã kiểm (node được nhắc phải tồn tại và đang hiệu lực, mọi node cũ trong vùng đổi có đúng một thao tác).
+- Chưa chốt: node thông tin là cả chunk/mục (chỉ mã, làm bản ablation code-only) hay mẩu nhỏ do LLM trích; tên tầng trên cùng (Document hay Lineage).
+
+**Khác nhau thật còn lại (sau khi loại những điểm trùng):** (1) graph của họ lưu *thay đổi* (Change do LLM viết từ diff, không gắn chunk) còn của mình lưu *chuỗi trạng thái của từng thông tin*, thao tác có loại rõ (thêm/sửa/xóa) và gắn đúng node; (2) mình đưa node cũ cùng text mới cho LLM, họ đưa diff; (3) mã kiểm kết quả LLM; (4) họ nhúng lại mọi chunk của mọi phiên bản (không dedup), mình tạo node mới chỉ khi đổi. Trùng: chuỗi phiên bản có thứ tự, một trục (phiên bản), lọc theo phiên bản, diff cặp liên tiếp, chỉ gọi LLM cho phần đổi. Chi phí LLM của họ 4,6 đến 5 triệu token (≈ corpus), M3 mới gửi thêm node cũ nên chưa chắc rẻ hơn (chưa ước lượng). Xem 9.4 để so với khung M3.
+
+**Ví dụ thao tác trên dữ liệu thật** (`dataset/external/versionqa/software/corpus/docs`):
+
+| Loại | Ví dụ | Nguồn |
+|---|---|---|
+| **Thêm** | PyTorch `Transformer` 2.2 → 2.3: thêm đoạn `Note` nói mặt nạ boolean `[src/tgt/memory]_mask` có `True` là vị trí *không* được attend, ngược với `attn_mask` của `scaled_dot_product_attention` | `pytorch/transformer/transformer_22.md` → `_23.md` |
+| **Sửa** | cùng cặp: chữ ký `generate_square_subsequent_mask(sz, device=device(type='cpu'), dtype=torch.float32)` thành `(sz, device=None, dtype=None)` (đổi mặc định) | như trên |
+| **Sửa** (chỉ tách đoạn, nghĩa giữ nguyên) | 2.1 → 2.2: mô tả `Transformer` tách thành hai đoạn, không đổi nội dung | `transformer_21.md` → `_22.md` |
+| **Xóa** | pandas `DataFrame` 2.2 → 3.0: các dòng `applymap`, `backfill`, `to_gbq` (đã ghi "(DEPRECATED)") biến mất khỏi bảng phương thức; 1.5 → 2.0: `iteritems`, `lookup`, `tshift` | `pandas/dataframe/dataframe_22.md` → `_30.md`, `_15.md` → `_20.md` |
+| **Nhiễu, không phải thay đổi** | `Transformer` 2.4 → 2.5: hàng chục dòng tham số chỉ đổi liên kết `(in Python v3.12)` thành `v3.13`; dòng `Source:` và `Version:` đầu file | `transformer_24.md` → `_25.md` |
+
+Dòng nhiễu kiểu này làm hash cả file luôn khác nhau; bộ lọc nhiễu của họ (khác nhau chỉ ở số, dài ≥ 25 ký tự) bắt được, còn mình phải có bước tương đương trước khi đưa vào LLM.
+
+### 9.4c. Thiết kế ingest M3 mới trên VersionQA-Software (chốt qua trao đổi 2026-12-05)
+
+**Dữ liệu** (đếm bằng `cl100k_base`): 882 file = 313 docs (40 document, 2,40 triệu token) + 569 changelog (10 bộ, 2,82 triệu token), tổng 5,22 triệu token; 16 category; 869 câu hỏi (Content Retrieval 150, Change Retrieval explicit 149, Version Listing 145, Version-Specific Content 143, Change Retrieval implicit 143, Content Retrieval Complex 139). Docs có 273 cặp phiên bản liên tiếp. Đo bằng `scripts/versionqa_extra_m3/sections.py` (khóa tiêu đề bỏ liên kết markdown và dấu ¶ vì URL trong tiêu đề mang số phiên bản và số dòng; bỏ chrome của trang bằng mẫu cố định; so hash trên bản bỏ đích liên kết và gộp khoảng trắng; không khớp y hệt thì luôn cho LLM, kể cả khi chỉ khác chữ số: quy tắc "xương chữ" của VersionRAG (bỏ chữ số, khoảng trắng, dấu câu rồi so) đã viết sẵn trong `sections.py` nhưng tắt (`USE_BACKBONE = False`) vì nuốt thay đổi chỉ có số như "30 seconds" thành "60 seconds"; bật thì chỉ bỏ thêm 90 section (1,6%); ghép thêm theo khóa mờ khi tiêu đề chỉ khác dấu ngoặc, dấu phẩy, gạch dưới, rồi theo tên hàm trước dấu `(` khi số section cùng tên bằng nhau ở hai phía, ghép theo thứ tự). Kết quả trên 5.481 section ở các phiên bản sau: 3.434 giống hệt (63%), 1.565 đã ghép nhưng nội dung đổi (29%), 482 tiêu đề mới (9%), 258 tiêu đề chỉ có ở bản trước; 88 cặp không có gì để hỏi LLM nên docs cần 185 lần gọi (không phải 273); văn bản đưa vào LLM tổng 2,31 triệu token (trung vị 1.656 mỗi cặp, p90 khoảng 25.000, tối đa 102.647, nên cặp lớn phải chia lô). Số đo đầu (45% giống, 33% mới) dùng tiêu đề thô nên sai; số "19 đơn vị vượt 1.000 token" từng ghi ở đây là sai (đó là mảnh sau khi cắt). Kích thước node là cả section, trên 6.055 section của mọi phiên bản: trung vị 191 token, 392 section (6,5%) vượt 1.000 token, 45 vượt 5.000, lớn nhất 11.502 token.
+
+**Graph (một graph cho cả docs và changelog, phân biệt bằng `doc_type`).** Tên dùng `category`, `document`, `section` (không dùng `domain`/`track` vì mang nghĩa riêng ở bộ wiki; đối chiếu: `category` ứng `Category`, `document` ứng `Document` của VersionRAG).
+
+```
+(Category) golang
+  └ (Document) golang_errors   doc_type=documentation   versions=[1.18 … 1.24]   (sổ phiên bản, sắp theo sort_key)
+       └ [Section] name=<đường dẫn tiêu đề> op=add     version=1.18  text=<cả section>
+              │ SUPERSEDED_BY
+              ▼
+          [Section] …                      op=modify  version=1.20  text=<cả section mới>  note=…
+              │ SUPERSEDED_BY
+              ▼
+          [Section] …                      op=remove  version=1.22  (không text) note=…
+(Category) docker
+  └ (Document) docker_compose  doc_type=changelog       versions=[2.12.2 …]
+       └ [Change] version=2.13.0 from_version=2.12.2 op=add|modify|remove text=<đoạn trích nguyên văn> note=…   (node độc lập, không nối SUPERSEDED_BY)
+```
+
+- Cả hai loại dùng chung trường `op` ∈ {add, modify, remove} (không có `other`); `doc_type` cho biết nghĩa: ở docs là vòng đời của node section trong chuỗi `SUPERSEDED_BY`; ở changelog là điều bản phát hành đã làm (add = tính năng/hỗ trợ mới, modify = đổi hành vi, sửa lỗi, cải thiện, remove = gỡ bỏ, ngừng hỗ trợ), mỗi node là một mục thay đổi độc lập. Đo trên 5.638 tiêu đề changelog: khoảng 60% không phải tên loại thay đổi (tiêu đề phiên bản, `Contributors`, `Getting help`, `Sorry, something went wrong`, tên chủ đề như `Networking`, `Indexing`, `Security`, `Compilation notes`), nên không gán `op` theo tiêu đề; LLM phân loại từng mục theo nội dung và bỏ mục không phải thay đổi (không phát ra node).
+- Hướng cạnh cũ→mới (`SUPERSEDED_BY`): node còn hiệu lực là node không có cạnh đi ra. Còn hiệu lực ở phiên bản v = `seq ≤ seq(v)` và chưa có node kế với `seq ≤ seq(v)`. Hướng cạnh chờ người dùng xác nhận cuối.
+- `text` luôn do mã cắt nguyên văn từ file; LLM không viết lại text. `note` do LLM viết (một câu), chỉ cho `modify` và `remove`.
+- `explicit`/`implicit` của VersionRAG không thêm trường riêng: explicit = node từ changelog, implicit = node `modify`/`remove` (và `add` sau phiên bản đầu) từ docs. `add` ở phiên bản đầu của một document nghĩa là "có từ bản này", không phải "được thêm ở bản này", nên câu hỏi kiểu "tính năng X thêm ở phiên bản nào" phải loại các node đầu chuỗi.
+- Độ dài `text`: node docs là cả section, không giới hạn token (xem mục "Chia section" bên dưới); node changelog là một mục thay đổi, ngắn hơn một section (section changelog trung vị 129 token, 10% vượt 1.000 token nhưng node là mục).
+- Qdrant: nhúng `text` của node có text (+ `note` cho `remove`), payload `category`, `document`, `name`, `node_id`, `chunk_index`, `op`, `version`, `seq`, `doc_type`; mỗi chunk trỏ về node bằng `node_id`. Node cũ bị thay thế vẫn giữ để trả lời câu hỏi theo phiên bản.
+
+**Chia section (sửa 2026-12-05, thay quy tắc chia node theo trần 1.000 token).** Node là cả section theo tiêu đề; id = đường dẫn tiêu đề (bỏ URL và ¶, trùng thì thêm `#2`) và không đổi giữa các phiên bản, nên ghép cặp ổn định. Cắt theo kích thước chỉ dùng khi nhúng vector: text quá 1.000 token được cắt thành chunk ở ranh giới khối (đoạn văn, khối code, danh sách, không cắt giữa khối code hay giữa danh sách; khối đơn lẻ vẫn vượt trần thì cắt đều theo dòng và đứng riêng; khối nguyên vẹn gộp tham lam theo thứ tự), mỗi chunk mang `node_id`. Lý do bỏ cách cũ (node = mảnh): section dài bị chia thì mảnh dịch chỗ giữa hai phiên bản (ví dụ `python_exceptions` 3.9 → 3.10, section `Concrete exceptions` 14.520 token) nên LLM nhận cặp mảnh không tương ứng và note gán nhầm; và một section 900 token tăng lên 1.200 token sẽ đổi id từ `key` sang `key|p1`, `key|p2`.
+- **Điểm mạnh:** mỗi section so với đúng node đang hiệu lực của nó trong quá khứ (chuỗi lịch sử), không so với cả file.
+- **Điểm yếu (ghi nhận):** để giữ chuỗi thì id section không được đổi, nên một section có thể dài tùy ý (6,5% section vượt 1.000 token, 45 vượt 5.000, lớn nhất 11.502): LLM nhận cả hai bên của section đó, và một thay đổi nhỏ trong section dài vẫn tạo một node `modify` chứa cả section mới.
+- Gom nhiều section nhỏ vào cùng một lần gọi LLM được; phạm vi node và chuỗi vẫn theo từng section.
+
+**Pipeline và các điểm gọi LLM:**
+
+| # | Bước | Làm bằng |
+|---|---|---|
+| 1 | Trích `category`, `document`, `version`, `doc_type` (prompt và hàm chuẩn hóa chép từ VersionRAG) | LLM (882 lần) rồi mã ghi đè |
+| 2 | Gom theo (category, document), sắp phiên bản theo `sort_key`, ghi sổ vào node Document (`build_registry.py`) | Mã |
+| 3 | Bỏ `Source:`/`Version:`, chia section, bỏ chrome của trang (banner phiên bản, `Last modified`, `Feedback`, `Edit on GitHub`, bản quyền) | Mã |
+| 4 | Docs, phiên bản đầu của document: mọi section thành `add` | Mã, không LLM |
+| 5 | Docs, phiên bản sau: ghép cặp bằng id, rồi khóa mờ; bỏ qua nếu hash giống (sau bỏ đích liên kết, chrome của trang, khoảng trắng); phần đổi hoặc mới đưa LLM cùng node cũ còn hiệu lực của phiên bản liền trước; LLM trả keep/modify/remove/add kèm `note`; mã kiểm, vi phạm thì thử lại một lần; `keep` không tạo node (node giữ text cũ) | LLM, theo lô: mỗi cặp phiên bản có thay đổi (184 cặp) chia lô tối đa 8 section, tổng token section mới ≤ 1.000 mỗi lô, section dài hơn đi một mình; cặp có section mới > 1.000 token chỉ gửi diff (cũ → mới, 3 dòng ngữ cảnh) thay cho hai bản đầy đủ; section chỉ-cũ vào lô chỉ-mới gần nhất theo vị trí trong file |
+| 6 | Changelog: mỗi file độc lập (không có "lần đầu" riêng); LLM đọc trực tiếp ra danh sách thay đổi kèm `op`, `note` và đoạn trích nguyên văn (mã kiểm đoạn trích là chuỗi con của file, sai thì loại), bỏ mục nhiễu | LLM, tối thiểu 569 lần |
+| 7 | Nhúng, ghi Qdrant | Embedding |
+
+Như vậy chỉ có hai prompt ingest mới (docs cập nhật, changelog) cộng prompt metadata đã có. Mã quyết định phần ghép cặp và kiểm; LLM chỉ quyết định quan hệ giữa node cũ và section mới. Truy vấn có thêm prompt hiểu câu hỏi (chọn category, document, version từ danh mục trong graph), trả lời, và judge. Không làm ablation (người dùng chốt).
+
+**Bước 1 đã chạy** (profile `surplus_gpt_5_4_mini`, `reasoning_effort: none`, 10 luồng; `scripts/versionqa_extra_m3/extract_metadata.py`, prompt `src/tam/llm/prompts/metadata_extract_extra_m3.md`; cache `data/llm_cache/surplus_gpt54mini_metadata_extract_m3/`). 832 lệnh gọi mới, 0 lỗi, 0 retry, 1.566.666 token vào, 30.301 token ra, 108 giây, p50 1,31 giây, p99 2,34 giây:
+
+| | Chỉ LLM | Sau mã |
+|---|---|---|
+| document | 875/882 | 882/882 |
+| version | 878/882 | 882/882 |
+| category | 882/882 | 882/882 |
+| doc_type | 882/882 | 882/882 |
+
+Lưu ý khi trình bày: tên document ghi đè bằng `derive_title_from_path` (hai thư mục sau `docs/` nối bằng `_`, hoặc tên bộ changelog bỏ `_releases`), và đáp án chấm title/category cũng suy từ thư mục, nên 882/882 của document và category sau mã đúng theo cấu tạo, không phải bằng chứng chất lượng. Số có ý nghĩa là chỉ LLM (875/882, 882/882); version đối chiếu với `Version:` trong file hoặc hậu tố tên file nên là phép đo độc lập. Prompt của VersionRAG có sẵn bảng đường dẫn → tên cho đúng corpus này, nên bước này không nói lên khả năng tổng quát hóa. Thứ tự phiên bản theo khóa VersionRAG khớp hoàn toàn với `corpus_meta.py`; sổ gom được: 16 category, 50 document, 882 phiên bản, không trùng.
+
+**Thử hai prompt ingest trên 20 mẫu mỗi loại (2026-12-05, `scripts/versionqa_extra_m3/trial_ingest.py`, gpt-5.4-mini, thinking tắt, 10 luồng; kết quả `local/versionqa/trial_{docs,changelog}.jsonl`; đọc tay, không có đáp án chuẩn).** Prompt `update_extra_m3` (v0 và v1 ở `archive/`, bản đang dùng là v2) và `changelog_extra_m3` (v0 ở `archive/`). Mẫu docs: một cặp liên tiếp cho mỗi trong 20 document, loại cặp trên 15.000 token (bản thử chưa chia lô, nên mẫu thiên về cặp nhỏ); mẫu changelog: 2 file cho mỗi bộ, loại file trên 15.000 token.
+- Docs, ba vòng. v0 (62 modify, 24 add, 25 keep, 5 remove; 2/20 mẫu vi phạm ràng buộc): khoảng 11/67 quyết định modify/remove là chrome của trang (cảnh báo hỗ trợ ROS 2, liên kết nguồn và năm bản quyền ở pytorch, `Feedback`/"You are viewing…" ở kubernetes). v1 (thêm luật chrome và luật "reformat thì keep" vào prompt): 59 modify, 23 add, 31 keep, 4 remove, khoảng 8/63 nhiễu, prompt chưa đủ. v2 (thêm bộ lọc bằng mã cho chrome, ghép theo khóa mờ, node là cả section, thử lại một lần khi vi phạm, hai câu cấm "boilerplate"/"placeholder" cho nội dung thật, và tắt quy tắc "xương chữ" theo yêu cầu): 20/20 gọi được, 0 lỗi; 49 modify, 26 add, 25 keep, 3 remove; 1/20 mẫu (`nodejs_crypto`, 14 section chỉ-cũ và 34 chỉ-mới) vẫn gán trùng id sau thử lại nên mã sửa (bỏ id trùng hoặc lạ, id thiếu thành remove/add với note `unresolved`); còn khoảng 3 trong 52 quyết định modify/remove là nhiễu (ví dụ `golang_hash` "links in the prose updated", `pandas_merge` "source link now points to v2.1.4"). Giữa chừng có 4/20 mẫu phải thử lại (id lạ, note "placeholder"), đến v2 là 0. Đọc tay: keep cho đổi URL, ngoặc trong tiêu đề, anchor là đúng; add cho hàm mới (`Join`, `ECDH`…) đúng; note cụ thể.
+- Docs chia lô (tối đa 8 section, 2026-12-05): nhóm lớn chưa ghép (ví dụ `nodejs_crypto`: 11 cặp + 4 chỉ-cũ + 24 chỉ-mới = 39 mục, bản chưa chia lô LLM gán trùng id O12–O15 dù đã thử lại, vì tiêu đề đổi cách ghi tham số) giờ thành 5 lô; 20 document thành 30 lô, 0 lỗi, 0 mẫu vi phạm, 2/30 lô phải thử lại, 0 lần phải sửa bằng mã; 54 modify, 24 add, 22 keep, 1 remove. Lần chia lô đầu tách hai section `createDiffieHellman` cũ sang lô khác với hai section mới tương ứng nên ra remove + add thay vì modify; sửa bằng ghép theo tên hàm trước dấu `(` (số section cùng tên bằng nhau thì ghép theo thứ tự) và chạy lại thì ra modify. Còn nhiễu: `golang_hash` ("links in the prose updated"), `pandas_merge` (liên kết nguồn), `nodejs_tls` ("reformatted"), `pytorch_transformer` (liên kết nguồn), `nodejs_stream` (remove "boilerplate" cho section `Event: 'close'` trùng tiêu đề), tức khoảng 5/55 quyết định modify/remove.
+- Changelog (prompt không đổi giữa hai lần chạy cuối, trúng cache): 80.188 token vào, 15.650 ra, 10 giây, 0 lỗi. v0 có luật bỏ danh sách PR và gộp nhiều gạch đầu dòng vào một mục (25 khoảng dòng sai, numpy 2.0.1 và scipy 1.15.2 gần như rỗng); v1 cho mỗi gạch đầu dòng một mục và nhận PR/issue có mô tả (6 khoảng dòng sai trên 469 mục, scipy 1.15.2 từ 1 lên 39 mục). Text nguyên văn nhờ cắt theo khoảng dòng; `modify` 424, `add` 38, `remove` 7. Số "gạch đầu dòng được phủ" trong log không phải recall vì gồm cả danh sách người đóng góp (numpy 2.0.1 chỉ còn 1 mục thật). Chưa đo recall bằng đáp án; đọc tay thì các mục có mô tả trung thực và `op` hợp lý.
+- Ước cho toàn bộ (thô, theo tỉ lệ mẫu): docs khoảng 2,3 triệu token vào (cộng prompt hệ thống ở mỗi lần gọi); changelog khoảng 3,2 triệu token vào và 0,6 triệu token ra.
+
+- Gửi diff và chia lô 1.000 token (2026-12-05, prompt v3): cùng 20 cặp, 30 → 48 lần gọi, token vào 87.680 → 48.360 (chưa tính prompt hệ thống); 49 modify, 24 add, 27 keep, 1 remove; 5 lô phải thử lại (đều nhỏ, 1–4 quyết định, nên lỗi không do lô quá lớn), 1 lô phải sửa bằng mã. Con số lô 20.000 token trước đó là mình tự đặt, không có căn cứ; luật hiện tại là "≤ 8 section, tổng ≤ 1.000 token, section dài đi một mình". Diff mất ngữ cảnh (một dòng "30" → "60" không nói đó là tham số nào); chưa gặp ca sai ở mẫu thử nhưng cũng chưa đo trên cặp lớn.
+- Prompt v4 (2026-12-05): đổi luật "không chắc thì keep" thành "keep chỉ khi mọi khác biệt đều là hình thức hoặc đích link", thêm ví dụ keep/modify tổng quát, luật rà từng dòng +/- trước khi keep và luật tìm thông tin ở mọi section trước khi remove. Kết quả 49/24/27/1 → 55/24/21/1; lô thử lại 5 → 1; 7 mục keep → modify (phần lớn là thay đổi thật như thêm ví dụ code), 1 mục modify → keep (chỉ đổi link). Ví dụ trong prompt cùng loại với một vài ca của mẫu thử nên số này hơi lạc quan.
+- **Lỗi mã nguy hiểm đã tìm ra và sửa:** `drop_boilerplate` bỏ cả section có heading `You are viewing documentation for…` (banner phiên bản Kubernetes v1.31–v1.34), kéo theo đoạn mở đầu thật nằm ngay sau banner. Hậu quả: phiên bản cũ thiếu đoạn mở đầu, phiên bản mới (không có banner) thấy nó như "mới thêm", làm sai các câu hỏi "từ phiên bản nào có X". Ví dụ `kubernetes_persistent-volume-storage` 1.34 chỉ có 93 token ở section đầu (1.35 có 237). Ảnh hưởng 20 file docs; sửa bằng cách chỉ bỏ dòng heading và dòng banner, chữ thật ở lại section đứng trước. Sau sửa: 0 chỗ còn banner, 4 quyết định giả (3 modify, 1 keep) biến mất, 184 cặp cần LLM (trước 185). Trước khi sửa, quyết định này không được phát hiện bằng số liệu mà chỉ bằng đọc diff của các `keep`.
+- Kiểm bằng mã (toàn corpus): (a) mẫu boilerplate cố định chỉ xóa dòng vỏ trang, không xóa nội dung thật; (b) 834 section có text khác nhưng bị coi "giống" vì bỏ đích link và gộp khoảng trắng: 587 chỉ đổi số trong link, 207 đổi chuỗi version trong link, 40 chỉ khác khoảng trắng; khoảng 125 mục đổi đích link thật (ví dụ `Migrating from Ingress` của Gateway API) bị bỏ qua, rủi ro thấp vì đích link ít khi là đáp án; (c) 236/4.972 cặp (4,7%) ghép bằng khóa mờ hoặc tên hàm; 13 cặp có nội dung giống dưới 50%, đọc tiêu đề cả 13 đều là cùng một hàm được viết lại hoặc thêm tham số, không có cặp nhầm; id có hậu tố `#n` chỉ 5 section; (d) khoảng trắng-chỉ trong khối code: 4/41 section, không ca nào là thụt lề Python/YAML đổi nghĩa.
+- **Changelog, kiểm bằng đọc tay (2026-12-05).** Khoảng dòng quá 30 dòng (6/469 mục, đều là khối dài của mysql 8.0.34, 8.0.38, tensorflow 2.5.0): thêm thử lại một lần kèm danh sách lỗi, còn sai thì mã cắt khoảng thành đoạn ≤ 30 dòng cùng op và note, không bỏ nữa; chạy lại 20 file: 3 file phải thử lại, 6 mục vẫn phải sửa bằng mã, 432 modify, 41 add, 9 remove. Recall: đọc các gạch đầu dòng không được phủ (241/926): hầu hết là mục lục, danh sách tác giả, link milestone, và mục "Prior Versions" (wireshark 4.4.7 có 101 mục liệt kê lỗi của bản 4.4.6, LLM bỏ đúng). Có thể bỏ sót thật: hướng dẫn nâng cấp ở `postgresql 14.12` (3 bước) và vài tiêu đề con của `tensorflow 2.5.0`. Mẫu chỉ 20 file nên đây không phải đo recall có đáp án.
+- **Changelog không nối vào docs.** Mỗi mục changelog là node độc lập dưới `(Category) → (Document)`, mang `version` và `from_version` (lấy từ sổ phiên bản, không phụ thuộc phiên bản cũ có trong graph). Paper VersionRAG cũng tách như vậy: `Change` nối `CHANGED_FROM`/`CHANGED_TO` với hai node `Version`, không trỏ vào chunk nội dung nào, và docs/changelog là các `Document` khác nhau. Lý do không nối chúng với section docs: một mục changelog không nêu section nào, nối phải qua LLM hoặc độ giống embedding, tức thêm một bước có thể sai mà thiết kế chưa cần.
+- **Điểm yếu còn lại của docs (chưa đo được, cần đáp án chuẩn):** `keep` nhầm một thay đổi thật (nguy hiểm nhất: node cũ giữ nguyên nên truy vấn ở phiên bản mới trả giá trị cũ); `remove` nhầm nội dung thật; mã bù "unresolved" có thể tạo remove/modify giả khi LLM trả sai hai lần; quyết định không ổn định giữa các lần chạy (9 section đảo qua lại keep/modify giữa v2 và v3 của mẫu thử). Nhiễu modify kiểu đổi nhãn ("Returns" → "Return") còn vài mục, ít hại vì node vẫn mang đúng nội dung.
+
+**Còn mở:** chia lô file changelog lớn (mẫu thử bỏ file trên 15.000 token) và đo diff trên cặp rất lớn (p90 khoảng 25.000 token, tối đa 102.647; section dài nhất 11.502 token); hướng cạnh `SUPERSEDED_BY` (đề xuất cũ→mới, chờ xác nhận); dạng sổ phiên bản (danh sách trên Document hay node Version có `NEXT` như paper); script ingest ghi graph; prompt truy vấn; đo recall của `keep` và changelog bằng đáp án chuẩn (chưa có).
+
+### 9.4d. Kết quả ingest đủ docs và changelog, recall theo đáp án (ghi 2026-12-06)
+
+Model `gpt-5.4-mini` (profile `surplus_gpt_5_4_mini`), `reasoning_effort: none` (thinking tắt), 10 luồng, temperature 0. Prompt `src/tam/llm/prompts/update_extra_m3.md` (v4) và `changelog_extra_m3.md` (v3, bản chốt; v4, v5 bị bỏ vì mất nội dung). Cache riêng `surplus_gpt54mini_update_docs_m3` và `surplus_gpt54mini_changelog_m3`. Chạy một lần mỗi cấu hình.
+
+**Code đã thêm (chạy ngoài prompt).** Docs, trước LLM: id bỏ `[src]` và backtick; ghép theo hash, tiêu đề lá, rồi độ giống text (Jaccard ≥ 0,6). Docs, sau LLM: `keep` mà khác ≥ 3 từ thì thành `modify` (116 node), nhãn "boilerplate" của section ≥ 30 từ đổi thành "(auto) section removed". Changelog: đoạn ≤ 8.000 token và ≤ 120 bullet (999 đoạn thay vì 812); bù bằng mã bullet và đoạn văn sót trong mục LLM đã phủ ≥ 50%. Nhúng: chunk cắt lại theo tokenizer bge_m3 (≤ 1.520 token), mỗi chunk giữ `node_id`.
+
+| | Docs (40 document, 313 phiên bản) | Changelog (10 bộ, 569 file) |
+|---|---|---|
+| Node | 2.468 (846 add, 1.574 modify, 48 remove); đang hiệu lực 798 = số section ở phiên bản cuối; 171 node modify do luật liên kết, 89 do luật khác ≥ 3 từ | 37.653 (31.229 modify, 5.243 add, 1.181 remove); 208 mục dài hơn 30 dòng; 605 mục do mã bù |
+| Lô/đoạn gọi LLM | 1.050 lô ước tính (lần chạy cuối: 195 lần gọi mới, 969 lượt trúng cache, 0 lỗi, 586.152 token vào, 15.014 ra, 72 giây, p50 1,4 giây, p99 3,3 giây) | 999 đoạn, 94 thử lại, 1 đoạn phải kẹp, 0 đoạn thất bại |
+| Neo4j | 16 Category, 50 Document (40 docs), 2.468 Section, 1.622 `SUPERSEDED_BY` | 10 Document, 37.653 Change, `HAS_CHANGE` từ Document |
+| Qdrant | `versionqa_docs_extra_m3`: 3.160 điểm, chunk lớn nhất ≤ 1.520 token, 0 chunk vượt 1.536 | `versionqa_changelog_extra_m3`: 37.676 điểm, lớn nhất 1.498 token, 0 chunk vượt 1.536 |
+
+Metrics LLM changelog (`output/20261206_030443`): 716 lần gọi mới và 382 lượt trúng cache, 0 lỗi, 3.509.880 token vào (33.280 token vào trúng cache của nhà cung cấp), 986.688 token ra, 411,5 giây, 104 RPM trung bình (đỉnh 129), 656 nghìn TPM trung bình, độ trễ p50 5,1 giây, p90 11,4 giây, p99 14,4 giây. Hai file không có mục nào (`docker_engine 24.0.9`, `java_jdk 17.0.4`) chỉ dài 442 và 528 byte. Node changelog: p50 42 token, p99 316, lớn nhất 3.263; 21 node trên 1.000 token (cắt thành chunk khi nhúng).
+
+**Recall theo đáp án** (`scripts/versionqa_extra_m3/measure_recall.py`, không gọi LLM). Với mỗi câu lấy các token đặc trưng của đáp án (CVE, `#số`, tên có dấu chấm hoặc gạch dưới, đoạn trong backtick); câu "trúng" khi có một file nguồn khả dĩ mà node của file đó chứa đủ các token đã thấy trong file thô. Chỉ tính được cho câu có ≥ 2 token đặc trưng và tìm thấy file nguồn, nên không phải toàn bộ câu hỏi.
+
+| Nhóm | Số câu | Đo được | Trúng | Recall đo được |
+|---|---|---|---|---|
+| Change Retrieval (e), từ changelog | 149 | 60 | 59 | 0,983 |
+| Change Retrieval (i), từ docs | 143 | 31 | 31 | 1,000 (0,839 trước khi thêm luật liên kết) |
+
+- **(e), 1 câu sót:** `pandas 1.2.0` thiếu token `DuplicateLabelError` trong node (token có trong file thô); chưa xem nguyên nhân.
+- **(i), lần đầu sót 5 câu, cùng một chuỗi: `pytorch_conv2d` 2.6**, "GitHub source link thêm vào lớp Conv2d": luật 9 của prompt liệt kê "thêm hoặc bỏ liên kết [source]" là hình thức nên LLM chọn `keep`, và hash cũ bỏ cả địa chỉ liên kết. Có 13 câu Change (i) hỏi về liên kết (8 PyTorch, 3 TensorRT-LLM, 2 khác), tức 9% nhóm (i), 1,5% toàn bộ 869 câu.
+- **Cách sửa (chỉ bằng code, prompt giữ nguyên):** hash chỉ bỏ chữ số, dấu chấm và chuỗi tiêu đề của địa chỉ liên kết (giữ phần còn lại), nên liên kết mới hoặc đổi commit thì đi tới LLM (cặp đổi 184 → 200, lô 1.013 → 1.050, token vào +40 nghìn); và sau LLM, `keep` mà tập địa chỉ liên kết (bỏ chữ số, dấu chấm, `#…`) khác nhau thì thành `modify` ("(auto) link added/changed: …"; 171 node). Sau sửa: `pytorch_conv2d` 2.6 có node, recall (i) đo được 31/31.
+- **Phạm vi đo:** 86 câu (e) và 112 câu (i) bị bỏ vì đáp án ít hơn 2 token đặc trưng, nên con số trên chỉ nói về các câu có đáp án dạng định danh. Câu (i) hỏi "phiên bản nào" (đáp án chỉ là số phiên bản) chưa đo được bằng cách này.
+
+### 9.4e. Nhiễu của đáp án chuẩn và thử truy vấn 20 câu (ghi 2026-12-06)
+
+**Đáp án chuẩn do model sinh, chưa phải chuẩn vàng.** Theo README của bộ dữ liệu (`dataset/external/versionqa/software/README.md`): câu hỏi và đáp án do model sinh theo từng nhóm từ corpus, kiểm lại với chỉ mục khi sinh (bỏ câu nhập nhằng, sửa đáp án sai); riêng câu thay đổi ngầm (implicit) được kiểm tay thêm. Đáp án không do chuyên gia viết. Điểm số trong bài dùng đáp án gốc, kèm câu "chênh lệch hẹp hơn biên này không nên coi là đã chứng minh".
+
+**Audit của chính họ** (`gold_audit/`, hai người gán nhãn, 120 câu: 60 phần mềm và 60 luật, mỗi nhóm 10 câu mỗi bộ):
+- Phần mềm: 2/60 sai (3,3%, khoảng Wilson 95% 0,9–11,4%), 1 câu đúng một phần. Cả hai câu sai đều thuộc Change Retrieval (i), tức **2/10 câu (i) được audit (20%)**; khoảng tin cậy rộng vì mẫu nhỏ. Cả hai đều là lỗi thứ tự phiên bản (`so-Change-152`: sm103 của TensorRT-LLM; `so-Change-432`: dòng "You can now close the shell to your Node." đã có từ Kubernetes 1.31 nhưng đáp án chuẩn ghi 1.32). Các nhóm còn lại của phần mềm đều đúng hoặc nhập nhằng nhẹ (1 câu Content Retrieval Complex).
+- Trong 10 câu (i) phần mềm được audit, chỉ 1 câu có chuyển đổi được ghi thẳng trong corpus (với luật là 9/10): phần lớn đáp án (i) của phần mềm phải suy từ thứ tự phiên bản.
+
+**Hệ quả cho so sánh (không có trong bài của họ):** ở thử 20 câu, câu "phiên bản Go nào thêm `strings.ContainsFunc`" (đáp án chuẩn `go1.22.0`) bị chấm sai dù graph của mình có node `add` ở 1.21.0 và trang tài liệu bản 1.21.0 ghi "added in go1.21.0". Có vẻ đáp án chuẩn lấy thay đổi nhỏ của 1.22.0 (đổi link, thêm ví dụ). Hệ đọc đúng corpus sẽ bị trừ điểm ở loại câu này; hệ có Change do LLM viết từ diff có thể trùng cách tạo đáp án nên ít bị phạt hơn. Chưa kiểm tỷ lệ trên toàn bộ 143 câu (i); con số 20% chỉ là ước từ 10 câu audit.
+
+**Thử truy vấn 20 câu** (`scripts/versionqa_extra_m3/query_run.py --sample 20`, `gpt-5.4-mini`, thinking tắt, 60 lần gọi, 0 lỗi, 110.707 token vào, 2.191 ra, 7,5 giây, p50 1,2 giây): 19/20 đúng. Cách chạy: prompt phân loại và ba prompt trả lời chép nguyên văn từ VersionRAG (MIT), judge tự viết (họ không công bố prompt judge; evaluator của họ chỉ là TODO; CODEBOOK của họ là hướng dẫn kiểm đáp án chuẩn, không phải prompt chấm), judge là gpt-5.4-mini còn họ dùng gpt-5.4, embedding bge_m3 chỉ dense (họ dùng `text-embedding-3-small`, cũng chỉ dense: nhánh hybrid chỉ chạy khi chọn embedding cục bộ). Hậu xử lý như họ: chỉ `normalize_version`, lọc document và category đúng chuỗi, sai thì rỗng. Khác họ: docs của mình chỉ có node tại phiên bản có thay đổi nên câu "trong phiên bản V" lọc khoảng hiệu lực `seq ≤ V ≤ seq_end` (lọc đúng `version = V` sẽ sót: 81/313 cặp tài liệu-phiên bản không có node tại đúng V; 17/143 câu Version-Specific có chứng cứ chỉ thấy bằng khoảng hiệu lực); nhãn explicit/implicit của bộ phân loại không dùng để chọn nguồn (7/8 câu thay đổi được gán implicit kể cả câu từ changelog), mình chọn theo `doc_type` của tài liệu.
+
+### 9.4f. Gửi diff cho LLM, bộ lọc nhiễu và so changelog với VersionRAG (ghi 2026-12-06)
+
+**Prompt docs v5 → v6 (thử 20 tài liệu, 142 phiên bản, `gpt-5.4-mini`, thinking tắt, 10 luồng, một lần mỗi bản; số theo log `output/20261206_111601` và `output/20261206_120435`).** v5 gửi cả hai bản cho cặp ngắn, diff cho cặp dài; v6 gửi diff kèm `OLD NOTE` cho mọi cặp (node cũ không đem text vào), `note` là danh sách thay đổi.
+
+| | v5 | v6 |
+|---|---|---|
+| Token vào / ra | 2.204.851 / 111.987 | 2.008.659 / 121.276 |
+| Lô gọi, thời gian | 643, 350 s | 640, 364 s |
+| Recall câu (i) bằng `note` (14 câu đo được) | 9/14 | 13/14 (câu còn lại là đo nhầm phiên bản) |
+| Token đặc trưng dòng thêm có trong `note` | 0,34 | 0,40 |
+| `keep` mà diff còn dòng đổi thật (LLM có thể bỏ sót) | 243 (còn ~127 sau lưới mã) | 192 (còn ~84) |
+| `modify` mà diff chỉ là nhiễu | 9 | 18 |
+
+Token chỉ giảm 9%: prompt hệ thống (1.893 token × 640 lô ≈ 1,2 triệu) chiếm khoảng 60% token vào. Hai bản bỏ sót các thay đổi nhỏ khác nhau (40 `modify` chỉ ở v5, 87 chỉ ở v6; đọc mẫu, phần lớn là thay đổi thật như `var` → `let`, thêm `require`). Với section dài (> 1.000 token), diff không làm `note` đầy đủ hơn (phủ token 0,39 / 0,41 / 0,39 cho v5 / v6 / v7).
+
+**Bộ lọc nhiễu bằng mã** (chép tinh thần `filter_diff_noise` của VersionRAG, không bỏ chữ số hay ký hiệu code): trên 4 tài liệu có nhiễu bỏ 22 node `modify`. Lần thử đầu quá rộng (nuốt `alice_secret` → `aliceSecret`, `==` → `===`) nên đã thu hẹp. Chưa chạy docs đủ với v6 và bộ lọc.
+
+**Changelog: mình và VersionRAG.** Cả hai đều gửi cả nội dung file, không diff, vì mỗi file đã là thông tin cập nhật. Khác nhau:
+- VersionRAG (`change_extractor.py`, `config.py`): cắt text ở `change_max_changelog_chars = 6000` ký tự (mặc định trong mã; chưa thấy cấu hình ghi đè), một lần gọi mỗi file, trích `{name, description}` rồi bỏ trùng theo tên. Trong 569 file changelog của bộ này, 284 file (50%) dài hơn 6.000 ký tự, và 77% số ký tự (7,97 / 10,30 triệu) nằm sau mốc cắt; nếu giữ mặc định thì phần đó không vào LLM của họ.
+- Mình: chia file thành đoạn ≤ 8.000 token và ≤ 120 bullet, không cắt bỏ; LLM trả khoảng dòng, `op`, `note`; mã cắt text nguyên văn, kẹp khoảng sai và bù các bullet/đoạn văn LLM bỏ sót.
+Đây là khác biệt cần ghi khi so điểm câu Change (e): mình đưa vào graph phần changelog mà cấu hình mặc định của họ cắt bỏ.
+
+### 9.4g. Ingest docs đủ bằng prompt v6, diff và bộ lọc (ghi 2026-12-06)
+
+Chạy `ingest_docs.py --stage llm neo4j qdrant` cho 40 tài liệu, 313 phiên bản. Model `gpt-5.4-mini` (`surplus_gpt_5_4_mini`), thinking tắt, 10 luồng, temperature 0, cache `surplus_gpt54mini_update_docs_m3`. Prompt `update_extra_m3.md` v6 (diff + `OLD NOTE`, node cũ không đem text vào), `sections.py` với `USE_BACKBONE = True` (bỏ khác biệt chỉ về dấu câu, markdown, hoa thường; giữ chữ số và ký hiệu code), `ingest_docs.py` với `diff_note`. Log `output/20261206_122551`; dữ liệu `local/versionqa/docs_ingest/` (bản v4 cũ ở `docs_ingest_v4_before_diff/`).
+
+- **LLM:** 1.079 lô, trong đó 462 gọi thật và 617 trúng cache (từ 30 tài liệu thử trước); 462 lần gọi thật: 1.358.391 token vào (586.496 trúng cache nhà cung cấp), 49.240 ra, 197 giây, 0 lỗi API, p50 1,3 giây, p99 2,9 giây; 22 lần thử lại do định dạng, 6 quyết định sửa bằng mã. Quyết định LLM: modify 1.484, add 273, keep 318, remove 49.
+- **Node:** 2.513 (847 add, 1.617 modify, 49 remove; v4: 2.468 = 846 / 1.574 / 48); 798 node đang hiệu lực bằng 798 section của file phiên bản cuối, 0 thừa, 0 thiếu (tính cả bí danh). Neo4j: 16 Category, 50 Document, 2.513 Section, 1.666 `SUPERSEDED_BY`. Qdrant `versionqa_docs_extra_m3`: 3.218 điểm.
+- **Mã chặn sau LLM:** keep → modify do liên kết 55 (v4: 171), do ≥ 3 từ 78 (v4: 89); nhãn boilerplate đổi thành "(auto) section removed" 3 (v4: 12).
+- **`note`:** trung vị 172 ký tự (v4: 84), dài nhất 2.766; không `modify` nào rỗng, 3 `add` (sau bản đầu) rỗng. Token đặc trưng của dòng thêm có trong `note` 0,38 (v4: 0,10). Recall câu (i) bằng `note`: 24/31 câu đo được (v4: 3/31), bằng text 31/31. Bảy câu còn lại: 5 câu `pytorch_conv2d` chỉ thiếu tên lớp (nằm trong tiêu đề section), 2 câu (`sort` của `DataFrame.unstack`, `truediv` của `pandas.eval`) là đo nhầm phiên bản, `note` ở đúng node có đủ.
+- **Điểm yếu còn lại:** `remove` ghi chung ("section removed: <tiêu đề>") vì node cũ không đem text; section đổi tên chỉ-cũ/chỉ-mới không ghép được bằng LLM; vài node `modify` nhiễu hình thức lọt bộ lọc (bỏ dòng `// ...`); `note` của node do mã chuyển cắt ở 2.000 ký tự; chưa có số đo recall của riêng section dài.
+
+**Truy vấn đổi theo (2026-12-06, `query_run.py`, chưa chạy lại):** câu Change chỉ đưa `note` vào ngữ cảnh, không đưa chunk (changelog: `[op] từ → đến: section — note`; docs: mỗi bước chuỗi `[op] trước → sau: note`); câu nội dung giữ chunk, `K_CONTENT` hạ từ 15 xuống 5 theo yêu cầu. Thử 20 câu trước khi đổi sang chỉ `note`: 19/20 (câu sai `ContainsFunc` do đáp án chuẩn nghi sai). Chưa thử 20 câu với bản chỉ-`note` và `K_CONTENT = 5`; chưa chạy 869 câu.
+
+**Kết quả ba agent trên đủ 869 câu (2026-12-08; `gpt-5.4-mini` trả lời, judge `gpt-5.4` prompt v4, thinking tắt, 20 luồng, `max_steps` 5, `max_total_tokens` 200.000, một lần mỗi agent, 0 lỗi LLM, mọi câu dừng bằng `answer`; cache `agent_extra_m3_{a,b,c}_full`; kết quả `local/versionqa/agent_{a,b,c}_full/` gồm `results.jsonl` đủ `trace` và văn bản công cụ, `summary.json`; log `agent_{a,b,c}_full.log`).** Agent A: vector + graph (5 công cụ); B: file text thuần (4 công cụ); C: chỉ vector (`list_documents`, `list_versions`, `search_content`; bỏ `get_changes` và `section_history`, nên không chạm Neo4j). Cùng một prompt `agent_extra_m3.md`.
+
+| | A: vector + graph | C: chỉ vector | B: text thuần | Pipeline |
+|---|---|---|---|---|
+| Đúng / 869 (Correct) | 809 (0,931) | 783 (0,901) | 732 (0,842) | 811 (0,933) |
+| Change (e) | 0,953 | 0,933 | 0,913 | 0,960 |
+| Change (i) | 0,895 | 0,727 | 0,804 | 0,881 |
+| Content | 0,947 | 0,953 | 0,960 | 0,947 |
+| Content Complex | 0,906 | 0,928 | 0,871 | 0,928 |
+| Version Listing | 1,000 | 0,993 | 0,662 | 0,986 |
+| Version-Specific | 0,881 | 0,867 | 0,839 | 0,895 |
+| Bước / câu (trung bình) | 2,13 | 2,32 | 3,25 | |
+| Lần gọi công cụ / câu | 1,35 | 1,89 | 2,98 | |
+| Chạm trần 5 bước | 4 | 7 | 110 (12,7%) | |
+| Công cụ lỗi | 5 | 10 | 32 | |
+| Token vào tổng / trung bình mỗi câu | 8.511.911 / 9.795 | 9.062.525 / 10.429 | 7.257.630 / 8.352 | |
+| Token ra tổng / trung bình | 92.927 / 107 | 107.497 / 124 | 147.731 / 170 | |
+| Token vào trúng cache nhà cung cấp | 5.868.416 (69%) | 5.365.888 (59%) | 3.711.360 (51%) | |
+| Thời gian LLM mỗi câu (trung bình / p50 / p90, giây) | 3,10 / 2,83 / 4,10 | 3,65 / 3,29 / 4,98 | 4,33 / 4,13 / 6,51 | |
+| Thời gian công cụ mỗi câu (trung bình, giây) | 0,03 | 0,03 | 0,02 | |
+| Lượt trúng cache agent (trong cùng lần chạy) | 480 | 502 | 640 | |
+| Công cụ được gọi | `search_content` 648, `get_changes` 301, `list_versions` 213, `list_documents` 6, `section_history` 2 | `search_content` 1.157, `list_versions` 483, `list_documents` 1 | `grep` 1.245, `read_file` 802, `list_files` 517, `diff_files` 22 | |
+
+- Thang agent: B (text) 0,842 → C (vector) 0,901 → A (vector + graph) 0,931. Chênh C − B nằm ở Listing (0,662 → 0,993) và Change (e), nên phần lớn do có sổ phiên bản và lọc chứ không riêng vector. Chênh A − C nằm ở Change (i) (0,727 → 0,895), cùng chỗ với pipeline bỏ Change (0,881 → 0,678 K=5, 0,706 K=15). Trên VersionQA agent không vượt pipeline (dữ liệu đã tổ chức, câu hỏi nêu rõ phiên bản và tài liệu): nhận định, chưa kiểm bằng thí nghiệm riêng.
+- Điểm 44 câu tune lạc quan (A 0,955, B 0,932, C chưa đo trên 44) vì sửa prompt theo chính bộ đó; B tụt từ 0,932 xuống 0,842 trên đủ bộ.
+
+**Ablation bỏ Change (pipeline, `query_run.py --no-change`; bỏ Change = bỏ graph vì Neo4j chỉ dùng cho nhánh Change).** Số liệu, token và so với paper: xem §9.5 (kết quả ablation 1 và 2). Tóm tắt: K=5 0,901; K=15 0,914; pipeline 0,933; toàn bộ phần hụt nằm ở Change (i) (0,881 → 0,678 và 0,706), token ngữ cảnh Change (i) 1.004 → 2.338 và 6.444.
+
+### 9.5. Ablation cho đồ án (người dùng chốt bỏ 2026-12-05, mở lại một phần 2026-12-08)
+
+**Trạng thái trước 2026-12-08:** M3 extra chưa có ablation nào (chỉ K=5 so với K=15 ở §9.4h, và hai agent A/B ở §9.4j). M1 (15 hệ), M1 extra (A2 so với A4), M2 extra (ECT-QA: graph, `timeline`, K=5/20; `07_SELECTION_CRITERIA.md` §4.1o đến 4.1s) và M3 gốc (Window-replace, Diff-replace, Cơ chế 3, lọc trạng thái; `decisions/16`) đã có.
+
+**Ablation của VersionRAG (paper, mini):** VersionRAG 94,4; bỏ Change 86,1; Metadata-Filter (tắt graph, chỉ lọc payload) 85,5 (p = 0,48 giữa hai bản này); bỏ Change theo nhóm: Content 95→95, Listing 99→99, Change explicit 97→83, Change implicit 86→59. Họ không bỏ lọc phiên bản riêng, không lưu Change ngoài graph, và không nêu ngân sách ngữ cảnh (đã đọc paper và `vector_retriever.py`, `generator.py`: không có "12k"; 12.000 chỉ là max output token; Content top-15, chunk ≤ 1.024 ký tự ≈ 250 token, Change giữ 8 sau rerank; bản bỏ Change "giống hệt" chỉ không có Change node).
+
+**Mở lại (chạy một lần mỗi cấu hình, thinking tắt, cache riêng):**
+
+| # | Cấu hình | Cách làm | Trạng thái |
+|---|---|---|---|
+| 1 | **Bỏ Change, K=5** | `query_run.py --no-change --k-content 5`: câu Change đi đường Content (top-5 chunk gốc từ vector, lọc `document`; có phiên bản thì lọc phiên bản), không `note`, không chuỗi graph. Cùng cấu hình K với đường Content của pipeline | **đã chạy 2026-12-08, kết quả bên dưới** |
+| 2 | **Bỏ Change, K=15** | như trên, `--k-content 15` (cùng `top_k` của họ; chunk docs của mình trung bình 421 token so với 243 của họ nên token nhiều hơn họ khoảng 1,7 lần) | **đã chạy 2026-12-08, kết quả bên dưới** |
+| 3 | Bỏ lọc phiên bản | bỏ `seq ≤ V ≤ seq_end` | chưa chốt, chưa có cờ |
+| 4 | Bỏ chuỗi graph, giữ note | chỉ note của node khớp | chưa chốt, chưa có cờ |
+
+**Token ngữ cảnh (pipeline, đo trên 869 câu, `cl100k_base`):** Change (e) 706, Change (i) 1.004, Content 2.125 (một chunk khoảng 430 token). Bỏ Change tốn nhiều token hơn bản note (K=5 gấp 2 đến 3 lần); nén nhiều thay đổi vào ít token là một phần giá trị của Change, nên báo cả điểm lẫn token.
+
+**Kết quả ablation 1: bỏ Change, K=5 (2026-12-08, 869 câu, `gpt-5.4-mini` trả lời, judge `gpt-5.4`, thinking tắt, 20 luồng, một lần, 0 lỗi, 82 giây; cache trả lời riêng `surplus_gpt54mini_answer_m3_nochg_k5`, phân loại trúng cache của pipeline; kết quả `local/versionqa/ablate_nochange_k5/`, mã `query_run.py --no-change --k-content 5`).**
+
+| Nhóm | Bỏ Change K=5 | Pipeline (có Change) | Chênh | Token ngữ cảnh trung bình (bỏ Change / pipeline) |
+|---|---|---|---|---|
+| Change (e) | 0,960 (143/149) | 0,960 | 0 | 343 / 706 |
+| Change (i) | **0,678** (97/143) | 0,881 | **−0,203** | 2.338 / 1.004 |
+| Content | 0,940 | 0,947 | −0,007 | 2.125 / 2.125 |
+| Content Complex | 0,928 | 0,928 | 0 | 2.415 / 2.415 |
+| Version Listing | 1,000 | 0,986 | +0,014 | 786 / 786 |
+| Version-Specific | 0,895 | 0,895 | 0 | 2.106 / 2.106 |
+| **Tổng** | **0,901** (783) | **0,933** (811) | −0,032 | |
+
+- Toàn bộ phần giảm nằm ở Change (i); các nhóm không đi qua Change chỉ lệch 0 đến 0,014 (nhiễu giữa hai lần chạy, vì đường Content không đổi). Change (e) không giảm và còn dùng ít token hơn: câu có nêu phiên bản nên top-5 chunk có lọc phiên bản đã đủ. Chỉ 65,8% câu Change (e) được phân loại là Change (lỗi phân loại đã có từ pipeline, các câu còn lại đi sẵn đường version-specific).
+- Change (i) tốn token gấp 2,3 lần mà thấp hơn 20 điểm: lớp Change (note) nén thay đổi của nhiều phiên bản vào ít token, đúng chỗ câu "bản nào thêm/bỏ" cần.
+- So với paper (bỏ Change: explicit 97→83, implicit 86→59, mini): cùng chiều ở implicit (mình −20, họ −27), nhưng ở explicit mình không giảm (họ −14). Content và Listing không đổi ở cả hai.
+- Giới hạn: một lần chạy, judge chưa kiểm bằng người. Lượt gọi API thật (còn lại là trúng cache; phân loại trúng cache của pipeline): trả lời 631 (1.396.373 token vào, 33.754 ra, 206.848 cache của nhà cung cấp), judge 486 (315.098 vào, 16.491 ra); 238 lượt trả lời và 383 lượt judge trúng cache. (Sửa 2026-12-08: bản đầu của `summary.json` cộng nhầm dòng `invoke` vào số lượt gọi, hiện tách `llm_call` và `invoke`.)
+
+**Kết quả ablation 2: bỏ Change, K=15 (cùng `top_k` của paper; 869 câu, một lần, 0 lỗi, 85 giây; cache trả lời `..._answer_m3_nochg_k15`; `local/versionqa/ablate_nochange_k15/`).**
+
+| Nhóm | K=15 | K=5 | Pipeline | Token ngữ cảnh (K=15 / K=5 / pipeline) |
+|---|---|---|---|---|
+| Change (e) | 0,953 | 0,960 | 0,960 | 856 / 343 / 706 |
+| Change (i) | 0,706 | 0,678 | 0,881 | 6.444 / 2.338 / 1.004 |
+| Content | 0,953 | 0,940 | 0,947 | 5.631 / 2.125 / 2.125 |
+| Content Complex | 0,964 | 0,928 | 0,928 | 6.482 / 2.415 / 2.415 |
+| Version Listing | 1,000 | 1,000 | 0,986 | 786 |
+| Version-Specific | 0,902 | 0,895 | 0,895 | 3.925 / 2.106 / 2.106 |
+| **Tổng** | **0,914** (794) | 0,901 (783) | 0,933 (811) | |
+
+- Tăng K từ 5 lên 15 chỉ nâng Change (i) thêm 0,028 (4 câu), trong khi token tăng gấp 2,8 lần (6.444 so với 2.338) và vẫn thấp hơn pipeline 0,175. Vậy phần hụt ở Change (i) không phải do thiếu độ phủ của K: `note` mang thông tin mà top-K chunk gốc không có (mốc "thêm ở bản nào", các thay đổi gộp qua nhiều phiên bản). Với Change (i), pipeline dùng 1.004 token, bằng 1/6 mà đúng hơn 17,5 điểm.
+- K=15 nâng cả hai nhóm Content (Complex 0,928 → 0,964; Content 0,940 → 0,953), vì chúng cũng đổi K; đây không liên quan đến Change. Đọc phần Change cho ablation, phần Content cho hiệu ứng của K (chưa chạy pipeline Content ở K=15 trên bản dữ liệu hiện tại, nên chưa tách rời).
+- So với paper (bỏ Change: tổng 86,1; implicit 59; mini): mình cao hơn ở mọi nhóm vì nền khác (lập chỉ mục, chunk, model embedding); chỉ so được hướng: cả hai đều mất nhiều nhất ở Change implicit khi bỏ Change.
+- Lượt gọi API thật: trả lời 631 (3.111.194 token vào, 33.769 ra, 835.840 cache nhà cung cấp), judge 453 (296.629 vào, 15.507 ra); 238 lượt trả lời và 416 lượt judge trúng cache.
+
+**Agent:** không cần cấu hình mới. `section_history` (công cụ graph rõ nhất) chỉ được gọi 2/869 lần; B đã là mốc không chỉ mục.
 
 ### 9.6. Còn mở
 
@@ -497,3 +779,142 @@ Naive RAG; Naive + lọc theo phiên bản (tương đương Metadata-Filter); +
 | Quy mô | 882 phiên bản, 5,2 triệu token | 355 phiên bản, 4,9 triệu token, 259 lần chuyển bản |
 
 **Đề xuất (chưa chốt):** Software là bộ chính vì đầy đủ metrics, baseline và ablation để so; số của Legal ít chi tiết và một phần câu hỏi không đo đúng thay đổi ngầm. Legal chỉ đáng thêm nếu muốn chứng minh phần khoảng hiệu lực theo thời gian, thứ mà Software không đo được; khi đó chỉ chạy một phần (một đạo luật) và so với Naive RAG, TG-RAG, VersionRAG của bài, không so từng nhóm.
+
+### 9.4h. Chạy đủ 869 câu, phân tích lỗi, đáp án chuẩn nhiễu, bộ lọc và so ingest với VersionRAG (ghi 2026-12-06)
+
+**Cấu hình.** Phân loại và trả lời `gpt-5.4-mini` (role `answer_extra_m3`), judge `gpt-5.4` (role `judge_extra_m3`, đã kiểm `reasoning_tokens` = 0), thinking tắt, 10 luồng, cache riêng (`surplus_gpt54mini_{query_parse,answer}_m3`, `surplus_gpt54_judge_m3`), embedding bge_m3 dense, prompt judge v4, câu Change chỉ đưa `note`, một lần chạy mỗi cấu hình. Ingest tại thời điểm chạy: docs v6 (chrome còn bị lọc), changelog v3 (note một câu). Kết quả `local/versionqa/query_run_full/` (K=5) và `query_run_full_k15/` (K=15).
+
+| Nhóm của mình | Câu | K=5 đúng | K=5 | K=15 đúng | K=15 | Phân loại đúng |
+|---|---|---|---|---|---|---|
+| Change (e) | 149 | 135 | 0,906 | 135 | 0,906 | 0,611 |
+| Change (i) | 143 | 113 | 0,790 | 113 | 0,790 | 0,993 |
+| Content | 150 | 138 | 0,920 | 139 | 0,927 | 1,000 |
+| Content Complex | 139 | 129 | 0,928 | 133 | 0,957 | 1,000 |
+| Version Listing | 145 | 143 | 0,986 | 143 | 0,986 | 1,000 |
+| Version-Specific | 143 | 118 | 0,825 | 119 | 0,832 | 0,972 |
+| **Tổng** | **869** | **776** | **0,893** (Wilson 0,871–0,912) | **782** | **0,900** | 0,928 |
+
+VersionRAG (gpt-5.4-mini, Bảng 1 và 2 của bài): tổng 94,4; Content 95; Version listing 99; Change explicit 97; Change implicit 86 (tương ứng nhóm (e), (i) và ba nhóm Content gộp là suy đoán, chưa kiểm). Mình thấp hơn họ khoảng 4,4–5,1 điểm. K=15 hơn K=5 +6 câu (14 sai→đúng, 8 đúng→sai): nằm trong mức dao động của LLM, không kết luận K=15 tốt hơn; người dùng chốt K=5 làm mặc định.
+
+**Chi phí truy vấn (K=5, lần chạy đầu):** 1.831 lần gọi thật (phân loại 588, trả lời 589, judge 654; 776 lượt trúng cache từ các lần thử), 2,90 triệu token vào (phân loại 1,36 triệu, trả lời 1,14 triệu, judge 0,41 triệu), 74.315 ra, 247 giây, độ trễ mỗi lần gọi p50 1,2–1,3 giây, p95 ~1,9 giây. Lần K=15: 312 lần trả lời mới (1,87 triệu token vào, ~6.000 token mỗi lần) và 282 lần judge mới.
+
+**So số lượng ngữ cảnh với họ** (theo mã của họ, do subagent đọc, chưa tự mở): Content họ `top_k = 15` (trường `top_k = 5` trong `main.py` không được truyền xuống); Change qua graph: khoảng giữa hai phiên bản không giới hạn, `into`/`from` `LIMIT 50`, fulltext `LIMIT 40` rồi rerank giữ 8. Mình: Content K=5 (chunk text), Change: changelog 20 `note`, docs ≤ 6 section kèm cả chuỗi `note`. Chunk của họ (`chunks.parquet`, 21.052 chunk, `cl100k_base`): docs trung bình 243 token, changelog 252; của mình: docs trung bình 421 (trung vị 298, lớn nhất 1.009), changelog trung bình 60 (mỗi node một mục).
+
+**Phân tích 87 câu sai (K=15; K=5 sai 93).** Đếm tay bằng token đặc trưng và kiểm từng câu; một câu có thể thuộc nhiều nguyên nhân, chưa phân loại hết.
+
+| Nguyên nhân | K=5 | K=15 |
+|---|---|---|
+| Ingest: banner ROS 2 bị bộ lọc chrome xoá (EOL ×7, banner ×2) | 9 | 9 |
+| `note` changelog mất mã định danh mà `text` còn (Docker CVE-2020-15257, TensorFlow CVE, PostgreSQL CVE-2025-8714, Wireshark 18413 và 20373, JDK-8308593) | 6 | 6 |
+| Query: LLM chọn nhầm tài liệu (biến môi trường Python vào `python_stdlib2` thay vì `python_cmdline`, `verifySpkac` vào `nodejs_tls` thay vì `nodejs_crypto`, groupby vào `pandas_whatsnew`, unstack, `to_parquet`, hai câu TensorRT-LLM) | 13 | 14 |
+| Đáp án chuẩn nhiễu, hệ thống đúng (ContainsFunc; Kubernetes "close the shell" ×3; mamba; ulimit) | 6 | 6 |
+| Đáp án chuẩn nhiễu, hệ thống cũng sai (sm103 ×3) | 3 | 3 |
+| LLM đếm sai số phiên bản `java_jdk` (sổ có đủ 29, trả 30) | 2 | 2 |
+| Chưa phân loại (trong đó từ chối trả lời: 24 và 21) | 54 | 47 |
+
+Lỗi chọn tài liệu: không thấy sai category (0 câu mâu thuẫn, 2 câu `null` vẫn đúng); không có nhãn tài liệu đúng trong bộ nên không đo được tỷ lệ. Họ cũng lọc cứng đúng chuỗi (`MatchValue`, Neo4j `{name: $document}`), sai tên thì rỗng; người dùng chốt giữ lọc cứng để cùng điều kiện (2026-12-06). Họ có "prefix expansion" (`multi_part_documents`) cho tài liệu chia phần (nghi là phần Legal), mặc định tắt cho software theo comment trong mã.
+
+**Đáp án chuẩn nhiễu và trần accuracy.** `gold_audit` của họ (120 câu, 60 câu software): software 2 sai (cả hai là Change (i), một câu theo thứ tự tên file thay vì thứ tự phát hành, một câu đã có từ bản đầu), 1 mơ hồ (Content Complex `dropout`); tỷ lệ chung 1,7% (0,5–5,9). Họ giữ nguyên đáp án gốc khi tính số trong bài ("The results reported in the paper use the original golds", README của thư mục). Ước lượng ngoại suy từ mẫu (Change (i) sai 2/10 → khoảng 29 câu) cho trần 96,7% là **quá cao**: kiểm tay 30 câu Change (i) sai ở K=15 chỉ thấy 6 câu đáp án chuẩn sai mà hệ thống đúng, 3 câu cả hai sai, khoảng 16 câu là lỗi thật của hệ thống, 5 câu chưa kiểm được. Nếu sửa 6 đáp án chuẩn thì 782 → 788/869 = 0,907. `ContainsFunc`: file `strings_go1220.md` vẫn ghi "added in go1.21.0", chỉ đổi liên kết nguồn sang go1.22.0.
+
+**Bộ lọc của hai bên.** Họ lọc bằng mã rất ít (`filter_diff_noise`): bỏ dòng trống; bỏ sửa mà hai vế chỉ khác khoảng trắng, **mọi chữ số** và dấu câu khi cả hai vế ≥ 25 ký tự; không có lọc chrome (banner, Edit on GitHub, bản quyền, Feedback); prompt bảo LLM bỏ page numbers, footers, navigation (không chắc chắn). Họ cũng đọc cả file không tách header. Mình đã lọc nhiều hơn: `Source:/Version:`, banner, Last modified, Copyright, Edit on GitHub, Feedback (mẫu cố định), đích liên kết bỏ chữ số, xương chữ giữ chữ số. Mô phỏng trên 313 file docs: 6.055 section-phiên bản, 273 cặp; 32 cặp section bị coi là giống chỉ vì xoá banner (ROS 2 và Kubernetes); 764 cặp chỉ khác chữ số trong đích liên kết; 49 cặp nhiễu xương chữ (hai nhóm sau chưa đối chiếu với câu hỏi). Người dùng chốt bỏ ít như họ: `USE_BOILERPLATE = False`. Thử 20 tài liệu: banner EOL ROS 2 được ghi (iron → jazzy → kilted); 46 node chỉ có ở bản mới (nhiễu chrome Kubernetes), 36 node chỉ có ở bản cũ (sửa hình thức Node.js, chưa rõ nguyên nhân); recall câu (i) 13/14 như cũ. Chưa nạp đủ 40 tài liệu.
+
+**So token ingest.** Mình: docs v6 1.358.391 vào + 49.240 ra (chỉ tính 462 lần gọi thật của lần chạy cuối, 617 lô khác trúng cache), changelog v3 3.509.880 vào + 986.688 ra; cộng khoảng 4,87 triệu vào + 1,04 triệu ra ≈ 5,9 triệu, tức khoảng 1,13 lần corpus 5,22 triệu token. VersionRAG: 4,62–5,04 triệu token (gồm cả ra 0,70–1,03 triệu, tuỳ backbone) = 0,87–0,95 lần corpus 5,29 triệu; họ cắt changelog ở 6.000 ký tự và chỉ đọc 2.000 ký tự đầu để trích thuộc tính. Changelog v6 (note đầy đủ + `identifiers`) sẽ tăng token ra khoảng 2,8 lần so với v3 trên mẫu 20 file.
+
+**Thử cải thiện (chưa chạy đủ 869 câu).**
+- Changelog `changelog_extra_m3` v6: xem `docs/decisions/03_PROMPT_CHANGELOG.md`; 20 file: mục có mã mà `note` giữ đủ 0,01 → 0,99.
+- Danh mục tài liệu có mô tả (code, họ không có): thử 20 câu từng sai, 12/19 câu sai nay đúng; 7 câu còn sai (unstack có thể đáp án chuẩn nhiễu: changelog của corpus ghi `unstack` có `sort` từ 2.1.0, đáp án chuẩn 2.2; `to_parquet` vẫn chọn docs; hai câu TensorRT-LLM; hai câu truy xuất theo phiên bản). Cùng một câu hỏi gọi hai lần cho hai tài liệu khác nhau (#420, #787): bước chọn tài liệu có dao động giữa các lần gọi dù temperature 0.
+- Mẫu thử chọn đúng các câu đang sai nên thiên vị; chỉ chạy đủ 869 câu mới biết có làm hỏng câu đang đúng không.
+
+**Việc kế (chờ người dùng):** nạp changelog đủ với v6 (~999 đoạn), nạp docs đủ với chrome tắt (1.047 lô, phần lớn trúng cache), rồi chạy lại 869 câu (K=5).
+
+### 9.4i. Nạp lại changelog v6 + docs chrome tắt, chạy đủ 869 câu K=5 và nguyên nhân sai (ghi 2026-12-06)
+
+**Cấu hình.** Changelog nạp lại bằng prompt v6 (note đầy đủ + `identifiers`, mã ghép vào note); docs nạp lại với bộ lọc chrome tắt (`USE_BOILERPLATE = False`, "bỏ ít như họ"); danh mục tài liệu có mô tả (`describe_docs`); lọc document cứng; K=5; query/answer gpt-5.4-mini, judge gpt-5.4 prompt v4; thinking tắt; 20 luồng cho query, 20 luồng cho docs, 10 luồng cho changelog; một lần chạy. Kết quả: `local/versionqa/query_run_full_v8/`.
+
+**Ingest.**
+- Changelog: 1.002 đoạn LLM (92 lần thử lại do JSON/khoảng dòng sai, không đoạn nào phải kẹp/bỏ bằng mã), 5.473.722 token vào + 2.275.598 ra, 798 s; 38.613 node Change (37.653 ở v3), trong đó 465 node `(auto)` do mã bù bullet/đoạn LLM bỏ sót (note chung chung); Qdrant 38.633 điểm.
+- Docs: 2.560 node (857 add, 1.649 modify, 54 remove), 803 hiệu lực (chrome bật: 2.513/798); 1.103 lô, chỉ 18 lô gọi thật (còn lại trúng cache của lần chạy trước, bộ lọc chỉ đổi vài cặp); 3.260 điểm Qdrant. Token docs của lần nạp đầy đủ trước (cùng prompt): ~1,36 triệu vào + 0,05 triệu ra.
+- Tổng ingest ≈ 6,9 triệu vào + 2,3 triệu ra ≈ 9,2 triệu token (v6 changelog đắt gấp ~2,2 lần v3 ở token ra). VersionRAG: 4,62–5,04 triệu.
+
+**Kết quả: 811/869 = 0,933** (K=5 cũ 776 = 0,893; VersionRAG mini 94,4).
+
+| Nhóm | Số câu | Cũ | Mới | đúng→sai | sai→đúng | VersionRAG mini |
+|---|---|---|---|---|---|---|
+| Content | 150 | 138 | 142 (0,947) | 2 | 6 | 95 |
+| Content Complex | 139 | 129 | 129 (0,928) | 4 | 4 | |
+| Version-Specific | 143 | 118 | 128 (0,895) | 3 | 13 | |
+| Version Listing | 145 | 143 | 143 (0,986) | 0 | 0 | 99 |
+| Change (e) | 149 | 135 | 143 (0,960) | 0 | 8 | 97 (explicit) |
+| Change (i) | 143 | 113 | 126 (0,881) | 0 | 13 | 86 (implicit) |
+| Tổng | 869 | 776 | 811 | 9 | 44 | 94,4 |
+
+Ghép (e)/(i) với explicit/implicit là suy đoán. Hai thay đổi (chrome tắt, note changelog đầy đủ) cùng tác động nên không tách được phần của từng thay đổi (không ablation).
+
+**Nguyên nhân 58 câu sai** (phân loại tay theo câu hỏi, đáp án chuẩn, ngữ cảnh; "đã kiểm" = đối chiếu file gốc hoặc node):
+1. **Đáp án chuẩn "No information available" (câu bẫy tiền đề sai) nhưng hệ thống vẫn trả lời: 9** (#36, 211, 281, 412, 429, 452, 651, 774, 791). Đây là lỗi hành vi của bước trả lời (không từ chối khi ngữ cảnh không đủ), không phải ingest. #211 và #412 mới mất so với bản cũ.
+2. **Thứ tự phiên bản của đáp án chuẩn khác sổ phiên bản của mình: ≥ 4 (đã kiểm), có thể 8 (TensorRT-LLM, các phiên bản rc).** Đáp án chuẩn dùng thứ tự chuỗi (`1.1.0` đứng trước `1.1.0rc4`); mình dùng thứ tự ngữ nghĩa (rc trước bản chính). Đã kiểm trên file gốc: `sm100/103` có ở 1.1.0, mất ở 1.2.0rc0 theo thứ tự ngữ nghĩa (mình trả 1.2.0rc0, đúng theo file), còn gold #184 là 1.1.0rc4 (đúng theo thứ tự chuỗi); `--ulimit memlock` có ở 1.0.0, mất ở 1.1.0rc0–rc5, có lại từ 1.1.0, gold #301 = 1.2.0rc0 (lần đầu xuất hiện sau chuỗi không có theo thứ tự chuỗi), mình trả 1.0.0. Câu liên quan: #184, 301, 482, 524 (đã kiểm), #283, 307, 346, 664 (cùng tài liệu, chưa kiểm). Chưa rõ VersionRAG sắp thế nào; đây là nhận định từ dữ liệu, cần xác nhận trước khi sửa sổ phiên bản.
+3. **Tên phiên bản trong câu hỏi không có trong sổ: 4 + 2** (`java_jdk` #426, 443, 731, 823: hỏi "17.0.6.0.1" nhưng sổ là "17.0.6"; note chứa "Updates the timezone data to 2022g" nằm ở 17.0.6; `retrieval n_ctx = 0` nên từ chối). Hai câu Version Listing #430, #469 (đếm phiên bản java_jdk): đáp án chuẩn nói 29, mình trả 30; chưa kiểm vì sao lệch.
+4. **Chọn sai/không có document: 4** (#210, 591: hỏi về `maps` của Go nhưng bị phân vào `pandas_maps` không tồn tại; #394: bị phân vào `pandas_dataframe`; #606: ROS 2 About Interfaces không resolve được document). Ba câu đầu là câu có đáp án chuẩn lệch tài liệu (đáp án nói về Go); trước đây đúng nhờ LLM phân loại dao động (cả ba nằm trong 9 câu mất).
+5. **Đáp án chuẩn nhiễu đã biết: ≥ 5** (#408 ContainsFunc; #254, 570 "close the shell"; #420, 787 `unstack(sort)` 2.2 vs file; #805 `truediv` chưa kiểm).
+6. **`to_parquet` tùy chọn nén: 5** (#496, 620, 789, 844, 859): đáp án chuẩn nêu tập tùy chọn theo từng phiên bản, mình trả một danh sách. Chưa kiểm ngữ cảnh đủ phiên bản chưa.
+7. **Từ chối dù có dữ liệu (không đủ ngữ cảnh): ≥ 5** (#8, 60, 438, 703, 751); chưa kiểm xem node có chứa đáp án hay do K=5 không lấy được.
+8. **Thiếu chi tiết/đếm sai, còn lại: ~25** (Content Complex #59, 88, 198, 286, 639, 672; #111, 444, 773 (mất so với bản cũ, mất một vế của đáp án hoặc từ chối), #28, 519, 395, 823, ...). Chưa phân loại từng câu.
+
+**Chưa kết luận được:** điểm kém tập trung ở (a) câu bẫy "không có thông tin" (9) và (b) lệch thứ tự phiên bản/tên phiên bản/đáp án chuẩn (≥ 15) — hai nhóm này không do chất lượng ingest. Phần còn lại (từ chối, thiếu chi tiết, to_parquet) cần xem từng câu mới biết ingest hay truy vấn. 9 câu mất mới: 3 do phân loại document dao động (#210, 394, 591), 2 do câu bẫy (#211, 412), 4 do thiếu/từ chối (#111, 444, 662, 773).
+
+### 9.4j. Hai agent so với pipeline trên VersionQA-Software: thiết kế và tune trên 44 câu (ghi 2026-12-08; chưa chạy 869 câu)
+
+Theo cách M2 extra làm với ECT-QA (`scripts/ect_extra_m2/agent_run.py`, `AgentLoop`): agent là **phương pháp riêng** so với pipeline, không phải dự phòng. Agent chỉ nhận câu hỏi thô (không có bước phân loại/`parse` của pipeline); tune trên 50 câu, tối đa 3 vòng (mỗi vòng: chạy 50 câu, đọc mọi câu sai, sửa, test 4 câu), chốt một bản rồi chạy 869 câu một lần. Cùng model trả lời (gpt-5.4-mini), thinking tắt, judge gpt-5.4 prompt v4, 20 luồng, cache riêng, cùng bộ câu. Bảng cuối: pipeline M3 (811/869 = 0,933), agent A, agent B, VersionRAG mini (94,4). Cần ghi vết công cụ mỗi câu để đo agent gọi công cụ nào theo nhóm câu.
+
+**Agent A (M3: vector + graph).** Dữ liệu: Neo4j + Qdrant bản v8. `document`/`category` so đúng chuỗi như VersionRAG (sai thì trả rỗng kèm gợi ý dùng `list_documents`). Chỉ có `note` được đưa vào LLM với node Change/section cũ; không có node cũ mang text.
+
+| Công cụ | Tham số | Nguồn | Kết quả |
+|---|---|---|---|
+| `list_documents` | `category` | `registry.json` (bộ nhớ) | tên tài liệu, loại, số phiên bản, mô tả ngắn |
+| `list_versions` | `document` | `registry.json` | toàn bộ sổ phiên bản theo `seq` |
+| `search_content` | `document`, `query`, `version?` | Qdrant (docs và changelog) | top 5 chunk kèm `section_id`, phiên bản; có `version` thì lọc `seq ≤ V ≤ seq_end` |
+| `get_changes` | `document`, `query`, `version?` hoặc `version_from`, `version_to` | Qdrant rồi Neo4j | changelog: 20 mục chỉ `note`; docs: ≤ 6 section, mỗi section chuỗi `[op] từ → đến: note` |
+| `section_history` | `document`, `section_id` | Neo4j (khớp thuộc tính `section_id`, sắp theo `seq`) | chuỗi thay đổi của một section, chỉ `note` |
+
+Ghi chú: hiện không có công cụ nào đi theo cạnh `SUPERSEDED_BY` lúc truy vấn; `section_history` khớp theo thuộc tính. Đã cân nhắc công cụ `query_graph` (lọc trực tiếp node theo category/document/khoảng phiên bản/từ khóa) và bỏ theo yêu cầu của người dùng (lý do đã xét: không có xếp hạng, từ khóa dễ trượt, phụ thuộc thứ tự sổ phiên bản). `max_steps` = 5 (chốt 2026-12-08).
+
+**Agent B (file text/markdown thuần, không graph, không vector).** Chạy trên `dataset/external/versionqa/software/corpus/` (882 file: docs và changelog). Không có sổ phiên bản (tên file chỉ mã hóa phiên bản, ví dụ `quantization_120rc0.md`, agent tự suy thứ tự), không có catalog mô tả, không có bộ lọc document cứng (agent tự chọn đường dẫn). Công cụ:
+
+| Công cụ | Tham số | Giới hạn |
+|---|---|---|
+| `list_files` | `path` | liệt kê thư mục hoặc file (category, document, các file phiên bản) |
+| `grep` | `pattern`, `path`, `max_results` | mặc định 30 dòng khớp, tối đa 100; mỗi dòng cắt 300 ký tự; kèm tổng số dòng khớp thật; trả `file:dòng: nội dung` |
+| `read_file` | `path`, `start_line` (mặc định 1), `end_line` (mặc định `start_line + 199`) | tối đa 200 dòng mỗi lần gọi (vượt thì cắt) và khoảng 8.000 ký tự mỗi lần (dòng quá dài bị cắt); cuối kết quả luôn ghi `[lines a–b of N; tiếp tục: start_line=b+1]` khi còn phần sau, hoặc `[cắt ở ký tự 8000]`; mỗi dòng có số dòng ở đầu |
+| `diff_files` | `path_a`, `path_b` | so hai file phiên bản, cắt ở 200 dòng diff |
+
+`max_steps` = 5, như agent A (chốt 2026-12-08); nếu agent B hay chạm trần thì báo tỷ lệ chạm trần, không tự nâng. Các số giới hạn (200 dòng, 8.000 ký tự, 30/100 kết quả grep) là mặc định chốt trước khi tune, không chỉnh theo từng câu sai; chưa có số liệu chứng minh chúng tối ưu. Trần gần với lượng chữ mỗi lần xem của pipeline (K = 5 chunk) để so sánh công bằng.
+
+**Rủi ro đã thấy trước.** Agent B tốn nhiều token (grep, đọc file dài) và phải tự suy thứ tự phiên bản (rc nằm trước bản chính; gold TensorRT lại dùng thứ tự chuỗi, xem §9.4i mục 2). Câu liệt kê/đếm phiên bản có thể dễ hơn với agent B (đếm file), câu Change (i) tốn bước vì phải so nhiều phiên bản.
+
+**Trần lượt (chốt 2026-12-08: 5 cho cả hai agent).** Đồng bộ với agent chính thức (`run_agent_search.py`, người dùng chốt 2026-11-12, có số đo) và M1 extra (5). M2 extra dùng 8 (mặc định trong mã từ commit đầu `f292be2`, không có lý do ghi lại); trong M2 extra 88% câu xong ≤ 3 bước, 78/1.005 câu (7,8%) chạm trần 8.
+
+**Bộ tune:** 50 câu cách đều theo 6 loại, bỏ các câu đã dùng khi tune prompt ở mẫu 20/30 câu trước (`query_run20*`, `query_run30*`); tune tối đa 3 vòng, mỗi vòng 50 câu + 4 câu test.
+
+**Kết quả tune (2026-12-08).** Mã: `scripts/versionqa_extra_m3/agent_tools.py`, `agent_run.py`; prompt chung `agent_extra_m3.md` (một prompt cho cả hai agent, khác nhau chỉ ở mô tả công cụ; lịch sử thay đổi ở `03_PROMPT_CHANGELOG.md`). Quy ước thực tế khác bản thiết kế phía trên: (1) trần `max_steps` = 5 cho cả hai (đồng bộ với agent chính thức và M1 extra; M2 extra dùng 8 và không có lý do ghi lại, trong M2 extra 88% câu xong ≤ 3 bước, 78/1.005 chạm trần 8); (2) agent A không còn tham số `version_from`/`version_to`; (3) bộ tune là **44 câu** (mẫu 20 và mẫu 30 câu của pipeline trùng 6 dòng), không phải 50; (4) câu nhiễu (#408 ContainsFunc) bỏ qua.
+
+| Bộ | Agent A | Agent B | Pipeline |
+|---|---|---|---|
+| 20 câu đầu, lần chạy đầu (prompt riêng) | 17 | 16 | 18 |
+| 20 câu, sau tune | 19 | 19 | 18 |
+| 24 câu còn lại (chưa dùng tune) | 23 | 22 | 24 |
+| 44 câu, sau vòng 2 | 40 | 41 | 42 |
+| **44 câu, bản chốt (vòng 3)** | **42 (0,955)** | **41 (0,932)** | **42 (0,955)** |
+
+Bản chốt theo loại (A / B / pipeline trên số câu): Change (e) 8/8/8 trên 8; Change (i) 7/7/7 trên 8; Content 7/7/7 trên 7; Content Complex 6/5/6 trên 7; Version Listing 7/7/7 trên 7; Version-Specific 7/7/7 trên 7. Chi phí mỗi câu (A | B): bước 2,16 | 3,25; công cụ 1,25 | 2,95; token vào 9.491 | 8.046; token ra 104 | 173; chạm trần 5 bước: 0 | 6 câu; công cụ lỗi 1 | 0; thời gian 3,8 s | 4,4 s. Số liệu đầy đủ: `local/versionqa/agent_{a,b}_tune44_final/summary.json`.
+
+**Các lỗi đã tìm và sửa trong tune** (đều chung, không chép đáp án):
+- `get_changes` của docs thu khoảng phiên bản về `version_to` (A #624 trả rỗng): sửa hàm dùng chung thành `(from, to]`, rồi bỏ tham số khoảng khỏi công cụ. Lý do bỏ: câu "khi nào X thêm" không biết khoảng chứa đáp án; kiểm trên TensorRT quantization cho thấy khoảng lọc đúng (khoảng không chứa phiên bản thêm thì dòng đó mất) nhưng chỉ có ích khi đã biết đáp án; trong 869 câu, phân loại của pipeline cho `version_from` và `version_to` ở 0/267 câu Change, và không câu nào hỏi theo khoảng; schema khoảng là kế thừa từ VersionRAG. Điểm pipeline không đổi.
+- Agent A viết lại truy vấn thành vài từ khóa nên trượt đoạn đúng (#175): mô tả `query` dặn chép nguyên câu hỏi.
+- Agent B đoán sai đường dẫn (3 lỗi công cụ trên 20 câu): bản đồ thư mục hai cấp (khoảng 740 ký tự, tương đương catalog của A nhưng không có mô tả) và ví dụ đường dẫn thật trong mô tả `list_files`; lỗi `path` trả luôn thư mục cha gần nhất; tên file không đồng nhất giữa các thư mục (`whatsnew_0.13.0.md`, `java_jdk_17010.md`) và phiên bản bỏ dấu chấm nên prompt dặn không tự ghép tên và ghi phiên bản dạng có dấu chấm.
+- Thiếu ý khi tổng hợp (A #219, #580; B #684): thêm bước đối chiếu bản nháp với mọi kết quả công cụ, dặn nêu mọi dòng cùng một sự kiện, đọc cả đoạn quanh kết quả grep. Quy tắc "nếu văn bản không nêu lý do thì nói thẳng" bị phản tác dụng (judge phạt vì đáp án chuẩn tự đưa lý do suy diễn, #355): đổi thành "giải thích từ văn bản".
+
+**Còn sai ở bản chốt (ngoài #408 nhiễu):** #292 (Certificate, cả hai agent: thiếu ý static gọi trực tiếp trên class), #684 (B: thiếu ý `batch_first` bị bỏ qua với đầu vào không batch; dao động giữa các lần chạy).
+
+**Hạn chế.** (1) Mỗi cấu hình chạy một lần và vài câu (#292, #684) đổi đúng/sai giữa các lần chạy, nên không tách được ảnh hưởng của từng chỉnh sửa; (2) các bản prompt chung trung gian sửa tại chỗ, không còn file riêng; (3) toàn bộ chỉnh sửa dựa trên chính 44 câu nên điểm trên bộ này lạc quan, điểm thật là điểm 869 câu; (4) 1 và 2 điểm chênh giữa hai agent và pipeline trên 44 câu chưa có ý nghĩa thống kê; (5) agent trên ECT cũng chỉ ngang pipeline (note 07 mục 4.1n), nên chưa kỳ vọng hơn; (6) ghép (e)/(i) với explicit/implicit của VersionRAG vẫn chỉ là suy đoán.
+
+**Việc kế (chờ lệnh):** chạy 869 câu cho agent A, agent B với bản chốt (ước khoảng 1.900 lần gọi LLM mỗi agent cộng judge), báo bảng theo nhóm cạnh pipeline (811/869) và VersionRAG mini (94,4), kèm chi phí/bước/token và tỷ lệ chạm trần.
