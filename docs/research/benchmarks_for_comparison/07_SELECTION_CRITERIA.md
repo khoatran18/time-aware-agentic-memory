@@ -560,6 +560,17 @@ Tổng 12 cấu hình trả lời và chấm: **$12.90** (không cache $15.03). 
 - **Câu unanswerable có công ty ngoài kho** (94 câu Bảng III, 120 câu Bảng IV, chạy qua nhóm bù): từ chối đúng 97,9% (III) và 97,5 đến 99,2% (IV); nhóm bù không làm LLM bịa.
 - Giới hạn: một lần chạy mỗi cấu hình (không đo dao động nên chênh dưới 1 điểm chưa kết luận được); các dòng idx 125, 570, 583 của Bảng IV chạy lại do 404 hoặc j1 trả JSON sai 3 lần: 570 (K=5 không graph), 583 (K=20 có graph và không graph) có nhãn j1 `invalid` (đáp án giữ, j2 hợp lệ), số j1 của ba dòng này không dùng. Chi phí nhỏ: chỉ 53 câu có evidence và 214 câu unanswerable phải gọi mới. Kết quả ở `local/ect_run/cm_t3*`, `cm_t4*`; bản cũ giữ nguyên. Mã: `scripts/ect_extra_m2/{company_extract,make_profiles_cm,retrieve,answer_run}.py`.
 
+### 4.1t ECT-QA: agent chỉ text (đọc nguyên transcript), thang agent text / vector / vector + graph (2026-12-08)
+
+Agent không vector, không graph, không sự kiện đã trích: `list_files`, `grep`, `read_file` trên transcript (`scripts/ect_extra_m2/agent_text_tools.py`, kho dựng từ `cleaned_content`; t3 384 file, t4 480 file), prompt `agent_extra_m2_text.md` / `_t4.md` chép nguyên văn `agent_extra_m2.md` / `_t4.md`, chỉ đổi 13 dòng nhắc công cụ; không tune. GPT-4o-mini, `max_steps` 8, 20 luồng, một lần mỗi bộ, cache `agent_extra_m2_text_{t3,t4}`, judge j2. Dữ liệu: `local/ect_run/agent_text_{t3,t4}/`.
+
+| Bộ | Agent text | Agent v3 không `timeline` (vector) | Agent v3 (vector + graph) | Pipeline K=5 | Pipeline K=20 |
+|---|---|---|---|---|---|
+| Bảng III, 656 câu (t3) | 0,754 | 0,761 | 0,778 | 0,772 | 0,792 |
+| Bảng IV, 1.005 câu (t4) | 0,763 | 0,779 | 0,767 | 0,777 | 0,801 |
+
+Chi tiết (token vào/ra/cache, công cụ, từ chối, giới hạn tràn ngữ cảnh, nhiễu giữa t3 và t4 trên 656 câu cũ, sự cố nhà cung cấp): `docs/eval/18_ABLATION_COVERAGE.md` mục 7. Kết luận: trên ECT-QA mỗi transcript ngắn (khoảng 3.300 token) và tên file đã nêu công ty, quý, nên agent chỉ text ngang agent có chỉ mục (chênh ≤ 2,5 điểm, trong khoảng nhiễu một lần chạy); giá niêm yết t3 2,15 USD và t4 3,33 USD, cùng bậc với agent v3.
+
 ### 4.2 TLQA — hạng 2
 - Bài: [arXiv 2506.21783](https://arxiv.org/abs/2506.21783), ICTIR 2025 (Padua, 18/7/2025). Mã và dữ liệu: [elixir-research-group/TLQA](https://github.com/elixir-research-group/TLQA) (Apache-2.0 cho mã). Kho: [Google Drive TLQA_corpus](https://drive.google.com/drive/folders/1KyYiQEYob5SkK3zyUCXoPRT19dANy2-a) (liên kết mở được, 1 file `title_to_infobox.json` khoảng 2,12 GB; chưa thử tải).
 - Tiếng Anh ✔ (kho Wikipedia tiếng Anh bản 4/2024, mẫu câu tiếng Anh: "List all teams <subject> played for to this day." / "List all political positions <subject> held to this day."). Bài không có câu "tiếng Anh" tường minh.

@@ -223,6 +223,9 @@ local/
 .claude/
 CLAUDE.md
 
+# Codex
+./.codex/
+
 # Output của từng lần chạy (log, kết quả eval) và dữ liệu cục bộ
 output/
 data/
