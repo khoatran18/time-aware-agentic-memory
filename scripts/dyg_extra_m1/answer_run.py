@@ -1,15 +1,15 @@
 """Profile -> truy vấn (Qdrant, rerank) -> trả lời bằng LLM -> chấm theo hàm của DyG-RAG, trên 50 câu của 80 trang C80 (docs/eval/17 mục 36).
-Câu: dev.hard của các trang C80, lấy ngẫu nhiên n câu (seed cố định). Kho: collection `tam_chunks_extra_c80` (nạp bằng scripts/ingest_extra.py).
+Câu: dev.hard của các trang C80, lấy ngẫu nhiên n câu (seed cố định). Kho: collection `tam_chunks_extra_c80` (nạp bằng scripts/dyg_extra_m1/ingest_extra.py).
 Truy vấn cấu hình M1 đã chốt (docs/eval/09: range, decay_from end, t_unknown 0.2) nhưng embedding và rerank theo DyG-RAG: BAAI/bge-m3 (dense) và cross-encoder/ms-marco-TinyBERT-L-2-v2 (replace, top 20).
-Chạy từ gốc repo: python docs/eval/17_ingest_prompt_tune/scripts/answer_run.py --tag a1 --prompt src/tam/llm/prompts/answer_extra_m1.md
+Chạy từ gốc repo: python scripts/dyg_extra_m1/answer_run.py --tag a1 --prompt src/tam/llm/prompts/answer_extra_m1.md
 Một lần truy vấn lấy top-max(ks); mặc định chỉ top-5 (mục 36). Chỉ số: Accuracy, Recall, Precision, F1, EM (hàm DyG-RAG) + ctx_has_answer, ctx_mrr (chunk đầu chứa đáp án), số câu null, số lần trúng cache. Mỗi (prompt, k) gọi LLM một lần, cache riêng data/llm_cache/answer_extra_<tag>.
 """
 import argparse, json, random, re, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(ROOT / "src")); sys.path.insert(0, str(Path(__file__).parent.parent / "dyg_code"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src")); sys.path.insert(0, str(Path(__file__).parent / "dyg_code"))
 from pydantic import BaseModel, Field
 from tam.config.loader import load_config
 from tam.embedding.factory import get_embedder_named

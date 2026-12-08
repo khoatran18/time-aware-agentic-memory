@@ -4,7 +4,7 @@
 
 Mọi lệnh gọi LLM đều được ghi vào `output/<thời điểm>/llm_calls.jsonl` (E2E, token vào/ra, thử lại, lỗi) với query_id = `p<id>` (profile) hoặc `a<id>` (trả lời);
 thời gian truy xuất (embed/search/rerank) ghi theo từng câu. Chạy từ gốc repo:
-    python docs/eval/17_ingest_prompt_tune/scripts/dyg_run.py --tag pilot --n 20 --collection tam_chunks_extra_dygtest
+    python scripts/dyg_extra_m1/dyg_run.py --tag pilot --n 20 --collection tam_chunks_extra_dygtest
 Mỗi tag một cache riêng (data/llm_cache/{profiler,answer}_extra_dyg_<tag>); ghi kết quả vào local/tune_ingest/out/dyg_<tag>.json.
 """
 import argparse, json, random, re, sys, time
@@ -12,8 +12,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(ROOT / "src")); sys.path.insert(0, str(Path(__file__).parent.parent / "dyg_code"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src")); sys.path.insert(0, str(Path(__file__).parent / "dyg_code"))
 from pydantic import BaseModel, Field
 from tam.config.loader import load_config
 from tam.config.logging import get_run_dir, query_context, setup_logging

@@ -3,15 +3,15 @@ Cấu hình lấy y nguyên M1 (scripts/run_agent_search.py, kiểu B): công c�
 (`temporal_mode=range`: agent tự nêu t_start, t_end; KHÔNG có profiler, agent chỉ nhận câu hỏi thô), `max_steps` 5, budget notice, `max_total_tokens` 200000, prompt không nêu tên công cụ.
 Khác M1 (bắt buộc để cùng kho extra): collection BGE-M3 (`tam_chunks_extra_c80_m3`), `temporal_search` dùng `retrieval_extra` (TinyBERT replace top 20, X của M1), LLM GPT-4o-mini, prompt `agent_extra`.
 Câu: 90 câu dev.hard (50 cũ seed 42 + 40 mới seed 7, như answer_run_par.py). Chấm bằng Evaluator của DyG-RAG, gold = các targets nối bằng " | " (như số pipeline 60,0 / 64,7).
-    python docs/eval/17_ingest_prompt_tune/scripts/agent_run.py --agent A4 --tag v0 --prompt extra_m1_v2
+    python scripts/dyg_extra_m1/agent_run.py --agent A4 --tag v0 --prompt extra_m1_v2
 """
 import argparse, json, random, re, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(ROOT / "src")); sys.path.insert(0, str(Path(__file__).parent.parent / "dyg_code"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src")); sys.path.insert(0, str(Path(__file__).parent / "dyg_code"))
 from tam.agents.loop import AgentLoop, load_system_prompt
 from tam.config.loader import load_config
 from tam.config.logging import setup_logging
