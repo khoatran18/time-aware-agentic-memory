@@ -30,11 +30,14 @@ def parse(text):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tag", required=True); ap.add_argument("--idx", default="local/profiler/tune50_idx.json"); ap.add_argument("--prompt", default="extra_m2"); ap.add_argument("--max-steps", type=int, default=8)
-    ap.add_argument("--workers", type=int, default=20); ap.add_argument("--limit", type=int); ap.add_argument("--profile", default="surplus_gpt_4o_mini"); ap.add_argument("--retries", type=int, default=8); ap.add_argument("--no-timeline", action="store_true", help="ablation: bỏ công cụ timeline (dùng kèm --prompt extra_m2_v3_notimeline)")
+    ap.add_argument("--workers", type=int, default=20); ap.add_argument("--limit", type=int); ap.add_argument("--profile", default="surplus_gpt_4o_mini"); ap.add_argument("--retries", type=int, default=8); ap.add_argument("--text", action="store_true", help="agent CHỈ TEXT: đọc thẳng transcript (agent_text_tools.TextTools: list_files, grep, read_file), không vector, không graph; dùng --prompt extra_m2_text (t3) hoặc extra_m2_text_t4 (t4)"); ap.add_argument("--no-timeline", action="store_true", help="ablation: bỏ công cụ timeline (dùng kèm --prompt extra_m2_v3_notimeline)")
     a = ap.parse_args(); t_run = time.perf_counter()
     cfg = load_config(); run_dir = setup_logging(cfg); out = ROOT / "local/ect_run" / f"agent_{a.tag}"; out.mkdir(parents=True, exist_ok=True)
-    qs = questions(); ids = json.loads((ROOT / a.idx).read_text())[:a.limit]
-    llm = get_llm(cfg, a.profile); T = EctTools(cfg); prof = cfg.llm.profiles[a.profile]
+    qs = questions(); ids = list(range(len(qs))) if a.idx == "all" else json.loads((ROOT / a.idx).read_text()); ids = ids[:a.limit]
+    llm = get_llm(cfg, a.profile); prof = cfg.llm.profiles[a.profile]
+    if a.text:
+        from agent_text_tools import TextTools; T = TextTools()
+    else: T = EctTools(cfg)
     tools = [t for t in T.tools() if not (a.no_timeline and t.name == "timeline")]
     cache = SqliteCache(ROOT / f"data/llm_cache/agent_extra_m2_{a.tag}/cache.sqlite", threadsafe=True)
     agent = AgentLoop(llm, tools, load_system_prompt("2026-12-04", a.prompt), budget_notice=True, cache=cache, cache_model=str(prof.get("cache_model") or prof.get("model_id") or a.profile), cache_salt="0",
@@ -48,9 +51,9 @@ def main():
             if r.stop_reason != "llm_error": break
             time.sleep(15 * n); r = agent.run(q["question"], query_id=f"agent-{i}")
         refusal, ans, chk = parse(r.answer); row = dict(idx=i, question=q["question"], question_type=q["question_type"], reasoning_type=q["reasoning_type"], gold=q["answer"],
-            group="ans" if q["evidence_list"] else "unans", subset="tune50", answer=ans, refusal_flag=refusal, checks=chk, raw=r.answer, stop=r.stop_reason, steps=r.steps, tool_calls=r.tool_calls, tin=r.input_tokens, tout=r.output_tokens,
+            group="ans" if q["evidence_list"] else "unans", subset="all" if a.idx == "all" else "tune50", answer=ans, refusal_flag=refusal, checks=chk, raw=r.answer, stop=r.stop_reason, steps=r.steps, tool_calls=r.tool_calls, tin=r.input_tokens, tout=r.output_tokens,
             cached_in=r.cached_input_tokens, llm_s=round(r.llm_time_s, 2), tool_s=round(r.tool_time_s, 2), wall_s=round(r.wall_s, 2), agent_cache_hits=r.cache_hits, n_chunks=len(r.chunk_ids),
-            trace=[dict(step=s, text=t[:600]) for s, t in r.tool_texts])
+            trace=[dict(step=s, text=t) for s, t in r.tool_texts])
         row["rouge_l"] = rouge_l(ans, q["answer"]); row["f1"] = f1(ans, q["answer"])
         if r.stop_reason != "answer" or not r.answer: row["error"] = f"stop={r.stop_reason}"; return row
         with query_context(f"agentjudge-{i}"):
