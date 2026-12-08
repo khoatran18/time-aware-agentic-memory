@@ -150,6 +150,17 @@ llm:
       stream_usage: true               # chưa kiểm chứng; lỗi thì đặt false
       default_headers: {User-Agent: "tam-thesis-agent-eval/0.1"}
       extra_body: {reasoning_effort: "none"}   # TẮT thinking theo quy tắc dự án và theo bài VersionRAG (reasoning none); Đã kiểm 2026-12-04: none cho reasoning_tokens 0. Khóa cache không chứa extra_body: dùng thư mục cache riêng (`data/llm_cache/surplus_gpt54mini_*`)
+    surplus_gpt_5_4:                   # GPT-5.4 (không mini) qua Surplus Intelligence; thêm 2026-12-06, CHƯA GỌI THỬ (chưa kiểm id `gpt-5.4` có trong GET /v1/models, chưa kiểm reasoning_tokens). Dùng làm judge VersionQA-Software cho khớp judge gpt-5.4 của bài VersionRAG
+      provider: "openai"
+      model_id: "gpt-5.4"
+      api_key: "${SURPLUS_GPT54_API_KEY:-}"   # cùng khóa với surplus_gpt_5_4_mini
+      base_url: "https://api.surplusintelligence.ai/v1"
+      temperature: 0
+      timeout: 120
+      structured_output: false
+      stream_usage: true               # chưa kiểm chứng; lỗi thì đặt false
+      default_headers: {User-Agent: "tam-thesis-agent-eval/0.1"}
+      extra_body: {reasoning_effort: "none"}   # TẮT thinking theo quy tắc dự án; chưa kiểm reasoning_tokens của gpt-5.4. Khóa cache không chứa extra_body nhưng chứa model_id: cache judge dùng thư mục riêng (`data/llm_cache/surplus_gpt54_*`)
     surplus_gemini_25_flash_lite:      # Gemini 2.5 Flash-Lite qua Surplus Intelligence, nguồn Vercel AI Gateway (giảm 30% so với giá trực tiếp theo trang Surplus, 2026-12-02); dùng cho bộ ECT-QA (model index của TG-RAG)
       provider: "openai"
       model_id: "google/gemini-2.5-flash-lite"   # id theo trang Surplus Provider Market (đã gọi thử 2026-12-02)
@@ -191,6 +202,8 @@ llm:
     router: "claude_haiku"
     generation: "claude_sonnet"
     judge: "claude_sonnet"
+    answer_extra_m3: "surplus_gpt_5_4_mini"   # VersionQA-Software (M3 extra): phân loại câu hỏi + trả lời (scripts/versionqa_extra_m3/query_run.py); khớp backbone gpt-5.4-mini của VersionRAG
+    judge_extra_m3: "surplus_gpt_5_4"          # VersionQA-Software (M3 extra): judge, khớp judge gpt-5.4 của VersionRAG; CHƯA GỌI THỬ (xem ghi chú profile surplus_gpt_5_4)
     agent: "opencode_deepseek_flash"   # agent search (tam/agents/loop.py): gọi công cụ nhiều lượt; chưa gọi thử (chưa kiểm chứng OpenCode nhận `tools`, streaming có `usage`, và cách xử lý chuỗi suy luận của DeepSeek khi bật thinking)
 
 # ================================================================
@@ -283,7 +296,7 @@ retrieval_extra_m2:
 retrieval_extra:
   dense: "bge_m3"                                   # embedding của DyG-RAG (profile trong embedding.profiles.dense)
   reranker: "cross-encoder/ms-marco-TinyBERT-L-2-v2"  # cross-encoder của DyG-RAG (qua sentence-transformers); X dùng BAAI/bge-reranker-v2-m3-int8
-  collection: "tam_chunks_extra_c80_m3"             # kho 80 trang C80 nạp bằng scripts/ingest_extra.py (prompt `extra`, GPT-4o-mini)
+  collection: "tam_chunks_extra_c80_m3"             # kho 80 trang C80 nạp bằng scripts/dyg_extra_m1/ingest_extra.py (prompt `extra`, GPT-4o-mini)
   w1: 0.7
   w2: 0.3
   decay_lambda: 0.25
