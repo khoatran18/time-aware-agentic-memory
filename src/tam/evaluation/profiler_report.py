@@ -1,4 +1,4 @@
-"""Báo cáo Profiler trên một bộ con: đọc `profiler.jsonl` (scripts/profile_eval.py), nhãn thời gian và nhãn domain của chunk."""
+"""Báo cáo Profiler trên một bộ con: đọc `profiler.jsonl` (scripts/m1_temporal/profile_eval.py), nhãn thời gian và nhãn domain của chunk."""
 from __future__ import annotations
 
 import json

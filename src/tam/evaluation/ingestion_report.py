@@ -1,4 +1,4 @@
-"""Báo cáo chất lượng ingestion trên một bộ con: đọc `extractions.jsonl` (scripts/ingest.py) và `<subset>_subset.json`.
+"""Báo cáo chất lượng ingestion trên một bộ con: đọc `extractions.jsonl` (scripts/m1_temporal/ingest.py) và `<subset>_subset.json`.
 
 Không gọi LLM hay Qdrant. Nhãn thời gian của dataset (`time_start`, `time_end`) là khoảng hiệu lực của *sự việc trả lời câu hỏi*,
 còn mốc của chunk là hợp các sự việc trong đoạn, nên các số "đúng năm / phủ / giao" chỉ là phép đo gián tiếp (xem docs/eval/01).

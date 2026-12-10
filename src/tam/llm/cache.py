@@ -70,7 +70,7 @@ class SqliteCache(CacheStore):
         """`refresh=True`: bỏ qua mục đã có (luôn coi là chưa có) nhưng vẫn ghi đè kết quả mới.
 
         `threadsafe=True`: một kết nối dùng chung giữa các luồng (`check_same_thread=False`) và mọi truy cập qua một khóa; cần khi gọi từ
-        `ThreadPoolExecutor` (vd `scripts/run_agent_search.py --workers N`)."""
+        `ThreadPoolExecutor` (vd `scripts/m1_temporal/run_agent_search.py --workers N`)."""
         self._path = Path(path)
         self._path.parent.mkdir(parents=True, exist_ok=True)
         self._refresh = refresh

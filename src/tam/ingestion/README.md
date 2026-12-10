@@ -1,6 +1,6 @@
 # `tam.ingestion`: nạp tài liệu vào kho time-aware
 
-**Vị trí trong pipeline:** Tầng 1 (Ingestion, **offline**), chạy trước mọi truy vấn: `file dữ liệu → RawDoc → chunk → khử trùng → trích mốc thời gian (LLM) → Chunk → sink → Qdrant`. Chưa có script điểm vào (`scripts/ingest.py` là việc tiếp theo).
+**Vị trí trong pipeline:** Tầng 1 (Ingestion, **offline**), chạy trước mọi truy vấn: `file dữ liệu → RawDoc → chunk → khử trùng → trích mốc thời gian (LLM) → Chunk → sink → Qdrant`. Chưa có script điểm vào (`scripts/m1_temporal/ingest.py` là việc tiếp theo).
 
 ## Các file
 

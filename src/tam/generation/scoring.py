@@ -1,7 +1,7 @@
 """Chấm câu trả lời ngắn: EM, F1 theo từ và `contains`, so với danh sách đáp án (lấy điểm cao nhất).
 
 Chuẩn hóa theo SQuAD: chữ thường, bỏ dấu câu, bỏ mạo từ a/an/the, gộp khoảng trắng. Từ chối (answer rỗng/None) được tính 0 ở mọi chỉ số;
-tỉ lệ từ chối được báo riêng ở scripts/generate_answers.py.
+tỉ lệ từ chối được báo riêng ở scripts/m1_temporal/generate_answers.py.
 """
 from __future__ import annotations
 
