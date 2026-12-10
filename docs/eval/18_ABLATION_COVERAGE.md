@@ -131,3 +131,45 @@ So trên t3 cùng 656 câu: agent text 0,754; agent v3 không `timeline` 0,761; 
 - **Nhiễu giữa hai kho (656 câu cũ trả lời lại):** t3 0,7538, t4 0,7660 (+1,2 điểm); 118 trong 656 câu đổi điểm giữa hai lần chạy (t3 hơn 54, t4 hơn 64): đổi theo cả hai chiều, nên là nhiễu của lần chạy chứ không phải 96 bài 2024 làm hỏng câu cũ.
 - **Sự cố:** t4 bị Surplus trả 404 `minimum_discount_not_met` từ 17:57:35 đến 18:17 (mức giảm tốt nhất 75% dưới ngưỡng 80% của tài khoản; đã xác nhận bằng gọi thử trực tiếp), 29 câu cạn lần thử; sau khi nhà cung cấp hoạt động trở lại, chạy lại cùng cấu hình với `--retries 1`: các câu đã xong trúng cache, 29 câu bị 404 chạy lại bình thường. **Lưu ý số đo (sửa 2026-12-08):** `summary.json` của lần chạy lại tính cả lượt phát lại từ cache (wall trung bình 0,77 giây không đại diện), nhưng **độ trễ thật của lần chạy đầu vẫn còn** trong `output/20261208_175657/llm_calls.jsonl` (các dòng `kind=llm_call`; `rows.jsonl` của lần đầu chưa được ghi vì tiến trình bị dừng). Từ đó: 3.651 lượt gọi thành công, `e2e` trung bình 3,77 giây (p50 2,74; p90 6,90; max 69,3; không tính thời gian chờ thử lại 3,68), 387 lượt gọi thất bại (404/400), token thật lần đầu 20.649.123 vào (9.029.376 cache nhà cung cấp, 44%) và 353.949 ra; thời gian LLM cộng theo câu (987 câu có đo) trung bình 13,0 giây, p50 10,19, p90 26,01. Các số này gồm giai đoạn Surplus chậm/kẹt nên là cận trên; t3 chạy một lần trọn, có `rows.jsonl` đủ (wall trung bình 8,93 giây mỗi câu), là số độ trễ sạch hơn.
 - **Giới hạn riêng của agent text:** 5 câu (0,5%) không trả lời được do vượt trần ngữ cảnh (4 chạm 200.000 token, 1 vượt 128.000 của model); `max_total_tokens` 200.000 đặt cao hơn trần 128.000 của GPT-4o-mini nên một câu bị model từ chối trước khi tới trần của agent. Agent text đọc nguyên transcript nên tốn ngữ cảnh hơn đọc sự kiện đã trích.
+
+## 9. Việc còn mở (ghi 2026-12-08, để kiểm lại sau)
+
+- **Dọn mã/cấu hình chưa làm (người dùng chốt chưa xóa):** `scripts/versionqa_extra_m3/note_detail.py` và `src/tam/llm/prompts/note_detail_extra_m3.md` có vẻ không còn dùng, chưa xóa; ghi chú "CHƯA GỌI THỬ" của profile `surplus_gpt_5_4` và role `judge_extra_m3` trong `configs/config.dev.yaml` đã cũ (judge gpt-5.4 đã chạy nhiều nghìn lần, `reasoning_tokens` = 0, note 06 §9.4h); dòng `./.codex/` trong `.gitignore` sai (có `./` nên không khớp, phải là `.codex/`).
+- **Chưa kiểm từng câu (VersionQA M3 extra):** 4 câu TensorRT-LLM lệch thứ tự phiên bản (đáp án chuẩn sắp theo thứ tự chuỗi, sổ của mình theo ngữ nghĩa: `1.1.0` trước `1.1.0rc4`); 5 câu `to_parquet`; các câu từ chối; chưa quyết có sửa sổ phiên bản theo thứ tự chuỗi hay không (chưa rõ VersionRAG sắp thế nào).
+- **Ablation đã chốt không làm:** bỏ lọc phiên bản (M3 extra, kèm bỏ lọc `document`), bỏ chuỗi giữ note; M1: chỉ lọc cứng / chỉ xếp lại / bỏ λ; M2 extra: bỏ lọc công ty/quý; M1 extra: thang pipeline. Ô ✗ ở mục 1b, 1c.
+- **Giới hạn số đo:** một lần chạy mỗi cấu hình; judge LLM chưa kiểm bằng người (trừ M1 `eval/13`); điểm tune lạc quan; agent text M2 extra có 5/1.005 câu vượt trần (4 chạm 200.000 token, 1 vượt 128.000 của model: `max_total_tokens` 200.000 cao hơn trần model); độ trễ t4 chỉ lấy được từ `output/20261208_175657/llm_calls.jsonl` (lần chạy đầu), `rows.jsonl` của lần đó không có vì tiến trình bị dừng.
+- **Mã mới chưa chia lô commit (nếu còn):** `docs/eval/17_INGEST_PROMPT_TUNE_20PAGES.md` (đường dẫn script sau khi chuyển), `.gitignore`.
+- **Quy hoạch scripts (đang làm 2026-12-08):** xem `scripts/README.md` và mục 10.
+
+## 10. M3 gốc: ba cấu hình chỉ vector (đo 2026-12-09 và 2026-12-10)
+
+Mục tiêu: xem graph có thêm gì so với vector khi trả lời câu `mech3` và timeline của M3 gốc. Dùng Qdrant cũ của từng tập (`tam_chunks_dev_{tune,valid,test_clean}`, chỉ chứa bản mới, không cập nhật), nên một lần chạy dùng chung cho ba hệ cập nhật (Window-replace, Diff-replace, Cơ chế 3). Không Neo4j.
+
+- **Điều kiện:** `deepseek-v4.1-flash` qua OpenCode (profile `opencode_deepseek_flash`, thinking tắt qua `extra_body`), 20 luồng, mỗi cấu hình một lần, cache riêng `data/llm_cache/m3_vec/<tên>`. Surplus bị 404 `minimum_discount_not_met` (ngưỡng giảm giá tài khoản 96 đến 97%, offer tốt nhất 90 đến 96%, offer Baidu 97% bị loại vì provider không tin cậy hoặc hết quota) nên chuyển về OpenCode; profile `surplus_deepseek_flash` và bỏ ghim `dashscope-cn` ở `surplus_deepseek_flash_1017` vẫn nằm trong config, chưa gọi thành công lần nào.
+- **Script chạy:** `local/m3/vec_only/run.sh` (gitignored): 21 bước tuần tự; bảng thư mục output ở `local/m3/vec_only/manifest.tsv`, chỉ số ở `stats.log`.
+- **Pipeline chunk thô K=10 và K=15:** `scripts/m3_update/m3_fixed_mech3.py` (biến thể `chunk10`, `chunk15`; prompt `answer_m3.md`, dòng `[i] ngày | text chunk` sắp theo ngày, giữ chunk của trang được bỏ phiếu) cho `mech3`; `scripts/m2_timeline/v9_eval/v9_chunk_eval.py` (prompt `answer_m2_chunk.md`, cấu hình b của M2) cho timeline. Hybrid dense + BM25 RRF, không rerank, không lọc thời gian.
+- **Agent:** `scripts/m1_temporal/run_agent_search.py --kind C` (text + vector, không `--graph`) và `--kind B` (chỉ vector), prompt `v6` (mech3) và `v5` (timeline), `--normalize-page-names --pages-file`, `--llm-profile`; `vector_search` để `k` mặc định.
+
+Số đúng `mech3` (agent và pipeline chấm bằng `scripts/m3_update/m3_mech3_score.py`):
+
+| Cấu hình | tune (160) | valid (147) | `test_clean` (148) |
+|---|---:|---:|---:|
+| Pipeline chunk K=10 | 153 | 140 | 145 |
+| Pipeline chunk K=15 | 151 | 140 | 143 |
+| Agent text + vector | 155 | 144 | 146 |
+| Agent chỉ vector | 155 | 142 | 147 |
+
+Timeline, exact / F1 (chấm bằng `v9_score` qua `v9_agent_score.py` cho agent, và trong `results.jsonl` cho pipeline):
+
+| Cấu hình | tune (334) | valid (323) | `test_clean` (387) |
+|---|---|---|---|
+| Pipeline chunk K=10 | 0,707 / 0,834 | 0,755 / 0,864 | 0,744 / 0,855 |
+| Pipeline chunk K=15 | 0,737 / 0,855 | 0,805 / 0,891 | 0,780 / 0,889 |
+| Agent text + vector | 0,778 / 0,867 | 0,858 / 0,924 | 0,824 / 0,902 |
+| Agent chỉ vector | 0,817 / 0,915 | 0,870 / 0,941 | 0,876 / 0,953 |
+
+Độ phủ chunk gold của pipeline timeline (K=10 / K=15): tune 0,832 / 0,925; valid 0,876 / 0,938; `test_clean` 0,829 / 0,891.
+
+Token (`test_clean`, trung bình mỗi câu, vào chưa trừ cache API / ra): pipeline `mech3` K=10 1.121 / 29, K=15 1.505 / 29; pipeline timeline K=10 1.572 / 69, K=15 2.051 / 71; agent text + vector 4.329 / 101 (`mech3`, 2,1 lượt LLM) và 9.473 / 280 (timeline, 3,8 lượt); agent chỉ vector 2.850 / 90 (2,0 lượt) và 7.173 / 257 (2,6 lượt). Cả đợt 11.414 lượt gọi LLM, 24,8 triệu token vào (13,9 triệu cache API), 0,80 triệu ra, khoảng 2,15 USD theo giá DeepSeek. 429 của OpenCode xuất hiện khi agent bắt đầu (hạn mức gói Go 93% dùng lúc chạy); mọi câu đều có kết quả, thời gian chờ thử lại nằm trong `retry_wait_s` (cộng dồn 11.074 giây trên các luồng, tách riêng khỏi thời gian thật khi so độ trễ). Agent chỉ vector gọi `vector_search` 749 lần trên timeline `test_clean` (74% với `k` = 10, 21% với `k` = 5); agent text + vector gọi 154 lần (87% với `k` = 5).
+
+**Kết luận:** chỉ vector đạt 143 đến 147/148 trên `mech3` `test_clean`, ngang hoặc hơn mọi cấu hình graph cũ (d và f 125 đến 131, e′ 117 đến 122, agent C có graph 144 đến 146); trên timeline, pipeline K=15 (0,780) hơn pipeline graph f (0,705 đến 0,713) và agent chỉ vector (0,876) ngang agent C có graph (0,868 đến 0,884). Bộ này **không chứng minh graph giúp độ đúng khi trả lời**; graph chỉ khác ở độ gọn khi cập nhật (mất / thêm thừa nút). Cấu hình d cũ không phải vector thuần (đọc nút sự kiện của chunk từ graph, không đi cạnh). Chưa phân tích từng câu sai; một lần chạy mỗi cấu hình, không đo nhiễu.
