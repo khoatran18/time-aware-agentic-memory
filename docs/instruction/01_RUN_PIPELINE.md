@@ -31,7 +31,7 @@ flowchart TD
 ### Bước 2 (tùy chọn). Chọn bộ câu hỏi
 
 ```
-python scripts/make_eval_subset.py --subset local --seed 42
+python scripts/data_prep/make_eval_subset.py --subset local --seed 42
 ```
 
 Đọc `dataset/full_dataset/D/test.*.jsonl`, lấy 8 domain × 5 câu, ghi `dataset/eval/local_subset.json` (câu hỏi easy và hard, các trang cần nạp, `gold_chunk_ids`). File này đã có sẵn trong repo; chạy lại chỉ khi đổi seed, số câu hay cách nhóm. `--subset real` là cấu hình cũ, chưa dùng.
@@ -39,9 +39,9 @@ python scripts/make_eval_subset.py --subset local --seed 42
 ### Bước 3. Nạp dữ liệu
 
 ```
-python scripts/ingest.py --recreate            # nạp thật vào Qdrant
-python scripts/ingest.py --dry-run             # chỉ gọi LLM và ghi extractions.jsonl, không đụng Qdrant
-python scripts/ingest.py --recreate --limit-pages 1   # thử nhanh 1 trang
+python scripts/m1_temporal/ingest.py --recreate            # nạp thật vào Qdrant
+python scripts/m1_temporal/ingest.py --dry-run             # chỉ gọi LLM và ghi extractions.jsonl, không đụng Qdrant
+python scripts/m1_temporal/ingest.py --recreate --limit-pages 1   # thử nhanh 1 trang
 ```
 
 Mỗi trang Wikipedia tách thành chunk theo đoạn của dataset, mỗi trang một lần gọi LLM (tối đa 30 chunk). LLM gán `start`, `end`, `ongoing`, `domain` kèm lý do. Chunk không có `start` bị bỏ.
@@ -53,8 +53,8 @@ Mỗi trang Wikipedia tách thành chunk theo đoạn của dataset, mỗi trang
 ### Bước 4. Chạy Profiler
 
 ```
-python scripts/profile_eval.py                 # câu hỏi mức hard
-python scripts/profile_eval.py --level easy
+python scripts/m1_temporal/profile_eval.py                 # câu hỏi mức hard
+python scripts/m1_temporal/profile_eval.py --level easy
 # Cache Profiler: khóa không chứa ngày (prompt chưa thay {t_now}), nên câu có thời gian tuyệt đối trúng cache qua các ngày.
 # Câu phụ thuộc "bây giờ" (LLM đặt use_t_now = true: tương đối, now/current/latest, hoặc không nhắc thời gian; hoặc t_req rỗng) thì không cache.
 # Mỗi dòng profiler.jsonl ghi thêm `t_now` (ngày chạy) để biết "hiện tại" được hiểu là ngày nào.
@@ -65,8 +65,8 @@ Với mỗi câu hỏi, LLM tách `semantic_query`, `t_req` (mốc tuyệt đố
 ### Bước 5. Đo retrieval
 
 ```
-python scripts/evaluate.py --mode oracle --profiler output/<ts>/profiler.jsonl --extractions output/<ts>/extractions.jsonl
-python scripts/evaluate.py --mode e2e    --profiler output/<ts>/profiler.jsonl --extractions output/<ts>/extractions.jsonl
+python scripts/m1_temporal/evaluate.py --mode oracle --profiler output/<ts>/profiler.jsonl --extractions output/<ts>/extractions.jsonl
+python scripts/m1_temporal/evaluate.py --mode e2e    --profiler output/<ts>/profiler.jsonl --extractions output/<ts>/extractions.jsonl
 ```
 
 Thêm tùy chọn để chạy các cấu hình khác:
@@ -85,7 +85,7 @@ Thêm tùy chọn để chạy các cấu hình khác:
 | `--neighbors 1` | Lấy thêm 1 chunk liền kề mỗi phía của Top-K làm ngữ cảnh; `metrics.json` báo `ctx_*`, `rescued_by_neighbors`, `ctx_size_mean` |
 | `--top-k 10` | Số chunk trả về (cả Plain RAG); dùng để so cùng kích thước ngữ cảnh |
 | `--rerank Xenova/ms-marco-MiniLM-L-12-v2` | Bật cross-encoder rerank (cả `--method dense\|hybrid`); kèm `--rerank-top 20`, `--rerank-mode replace\|mix`, `--rerank-alpha 0.3`, `--rerank-pool final\|semantic`, `--rerank-time`; model lưu ở `data/model/reranker/fastembed`; xem `eval/05` mục 6.18 |
-| `--inferred-factor 0.8` | Hệ số (0,1] cho điểm thời gian của chunk có mốc suy từ chunk liền kề (collection tạo bằng `scripts/infer_neighbor_time.py`) |
+| `--inferred-factor 0.8` | Hệ số (0,1] cho điểm thời gian của chunk có mốc suy từ chunk liền kề (collection tạo bằng `scripts/m1_temporal/infer_neighbor_time.py`) |
 | `--level easy` | Dùng câu hỏi mức easy |
 
 `metrics.json` còn có số đo từng bước (`stage_*`, `cand_recall_*`, `hit@k_pre`, `mrr_pre`/`mrr_post`, `temporal_helped/hurt/same`, `gold_blocked_by_filter`) và, ở chế độ e2e, chất lượng Profiler (`t_req_abs_error_years_mean`, `t_req_in_label_range`, `domain_in_gold_chunk`). `metrics.json` còn có `recall@k`, `n_multi_gold`, `multi_all_hit@k`, `multi_recall@k` cho câu cần từ 2 chunk trở lên (bộ local có 1/40 câu như vậy). `--extractions` giúp Hit@k chỉ tính trên các câu mà chunk đáp án còn trong kho. Đầu ra: `output/<timestamp>/metrics.json` và `predictions.jsonl` (chunk nào được trả về cho từng câu). Hit@k, MRR là gì: xem [`../eval/02_RETRIEVAL_LOCAL.md`](../eval/02_RETRIEVAL_LOCAL.md).
@@ -93,7 +93,7 @@ Thêm tùy chọn để chạy các cấu hình khác:
 ### Bước 6. Báo cáo ingestion và Profiler
 
 ```
-python scripts/ingestion_report.py lan1=output/<ts1> lan2=output/<ts2> --profiler output/<ts>/profiler.jsonl --out report.json
+python scripts/m1_temporal/ingestion_report.py lan1=output/<ts1> lan2=output/<ts2> --profiler output/<ts>/profiler.jsonl --out report.json
 ```
 
 In bảng so các lần nạp cạnh nhau: số chunk vào kho, số `ongoing`, chunk đáp án còn sống, domain khớp, độ đúng mốc so với nhãn. Thư mục truyền vào phải có `extractions.jsonl`.
@@ -137,4 +137,4 @@ Bước 3 và 4 lưu kết quả LLM vào hai file song song trong `data/llm_cac
 
 ## Khi LLM (9router) lỗi giữa chừng
 
-Lỗi tạm thời (mạng, 429, 5xx, 410 do model sau combo bị ngừng) được chờ 1, 2, 4, 8, 16, 32 giây rồi thử lại (`tam/llm/structured.py`). Hết 32 giây vẫn lỗi thì `scripts/ingest.py` dừng với mã thoát 2 và in thông báo. Khi LLM phục hồi, **chạy lại đúng lệnh cũ**: các lô đã xong đọc từ cache (`data/llm_cache/`), chỉ lô chưa xong mới gọi LLM. Lỗi 401/403/400 không được chờ, báo ngay. Chỉ áp dụng cho ingestion; `profile_eval.py` dùng cùng hàm nên cũng chờ, nhưng chưa bắt `LlmUnavailable` để in thông báo.
+Lỗi tạm thời (mạng, 429, 5xx, 410 do model sau combo bị ngừng) được chờ 1, 2, 4, 8, 16, 32 giây rồi thử lại (`tam/llm/structured.py`). Hết 32 giây vẫn lỗi thì `scripts/m1_temporal/ingest.py` dừng với mã thoát 2 và in thông báo. Khi LLM phục hồi, **chạy lại đúng lệnh cũ**: các lô đã xong đọc từ cache (`data/llm_cache/`), chỉ lô chưa xong mới gọi LLM. Lỗi 401/403/400 không được chờ, báo ngay. Chỉ áp dụng cho ingestion; `profile_eval.py` dùng cùng hàm nên cũng chờ, nhưng chưa bắt `LlmUnavailable` để in thông báo.

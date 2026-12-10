@@ -82,7 +82,7 @@ Model `hy4-flash-free` qua OpenCode (7 lần gọi; còn lại 3 chỗ loại C 
 
 ## Lượt siết loại E và chạy lại (2026-11-18, `hy4-flash-free`, `--redo`)
 
-Sửa `scripts/make_past.py`: chọn E chỉ khi mốc `phase=end` và năm kết thúc đứng ngay sau `until|to|through|death in|…` (một lần); kiểm E mới: năm kết thúc phải mất, số từ khóa kết thúc không tăng, cấm số mới (`new_number`), không mất năm khác (`other_year_lost`), không rút câu quá nửa (`over_edit`); prompt E cấm thêm năm/tên, yêu cầu bỏ mệnh đề chỉ có nghĩa sau khi kết thúc. Chế độ `--redo [--no-llm]` kiểm lại `edits_v1.jsonl` (bản cũ giữ nguyên) và chỉ gọi lại chỗ E hỏng.
+Sửa `scripts/m3_update/make_past.py`: chọn E chỉ khi mốc `phase=end` và năm kết thúc đứng ngay sau `until|to|through|death in|…` (một lần); kiểm E mới: năm kết thúc phải mất, số từ khóa kết thúc không tăng, cấm số mới (`new_number`), không mất năm khác (`other_year_lost`), không rút câu quá nửa (`over_edit`); prompt E cấm thêm năm/tên, yêu cầu bỏ mệnh đề chỉ có nghĩa sau khi kết thúc. Chế độ `--redo [--no-llm]` kiểm lại `edits_v1.jsonl` (bản cũ giữ nguyên) và chỉ gọi lại chỗ E hỏng.
 - Kiểm offline luật mới trên 60 E cũ: 43 hỏng, trong đó 40 là câu không phải câu kết thúc (`not_end_sentence`): chọn E cũ quá rộng.
 - Chạy lại: 18 lần gọi (chỗ giữ được câu + chỗ thay bằng ứng viên E khác trên cùng trang), thinking `disabled` gửi đi (chưa kiểm chứng), 20 luồng, cache hit 0 / miss 18, 60 s. Chỉ số: `past/tune/metrics_redo.json`, log `local/make_past_tune_redo.log`.
 - Kết quả: đạt kiểm 173/201; E 32/60 (C 61/61, F 40/40, A 40/40). 25 chỗ E không còn ứng viên hợp lệ trên trang (`no_valid_E_candidate`); 3 chỗ LLM làm hỏng thật (tune-004, 022, 114: bỏ mất năm khác hoặc cụt câu). Đọc tay các E làm lại thấy tự nhiên và không thêm sự thật mới.
@@ -116,7 +116,7 @@ Chưa nạp kho riêng, chưa sinh bản quá khứ cho valid và test_clean. Ch
 
 ## Bộ valid (2026-11-18, `hy4-flash-free`, thinking BẬT, 30 luồng)
 
-`python scripts/make_past.py --split valid --n 200 --workers 30`: 200 chỗ sửa (C/E/F/A mỗi loại 50), 101 trang, 105 chỗ trên gold chunk. Đầu ra `dataset/organized/past/valid/{edits.jsonl, chunks/, metrics*.json}`; log `local/make_past_valid.log`, `local/make_past_valid_redo.log`.
+`python scripts/m3_update/make_past.py --split valid --n 200 --workers 30`: 200 chỗ sửa (C/E/F/A mỗi loại 50), 101 trang, 105 chỗ trên gold chunk. Đầu ra `dataset/organized/past/valid/{edits.jsonl, chunks/, metrics*.json}`; log `local/make_past_valid.log`, `local/make_past_valid_redo.log`.
 - Lượt đầu: 150 lần gọi (hit 0 / miss 150), 142 s, 1 lỗi tạm thời tự thử lại; đạt kiểm 192/200 (E 43, F 49). Lỗi: `end_still_present` 6, `over_edit` 1, `length_grew` 1.
 - Nguyên nhân đọc tay: (a) câu có nhiều mốc kết thúc, LLM bỏ **mốc khác** với mốc của nhãn (valid-004, 025, 028, 029): lỗi thật, sửa bằng prompt retry kèm "năm cần bỏ"; (b) kiểm báo nhầm với mốc tháng (`From January to July 1982` giữ lại 1982 là đạt, valid-036): kiểm theo tháng-năm; (c) tách câu sai sau chữ cái viết tắt đơn (`A . F .`) làm câu F cụt (valid-056); và câu F nuốt cả một tiêu đề ghép vào câu (valid-117: mất "Later life and attempted political comeback ."), thêm kiểm `length_shrunk` (F rút >4 từ, A <60%).
 - Chạy lại (`--redo --swap valid-039,valid-056,valid-117`): 7 lần gọi, **199/200** (E 49, F 50, A 50, C 50). Còn lại valid-039 (E, `over_edit`, không còn ứng viên E thay thế): không có chunk `@past`.
@@ -125,7 +125,7 @@ Chưa nạp kho riêng, chưa sinh bản quá khứ cho valid và test_clean. Ch
 
 ## Bộ test_clean (2026-11-18, `hy4-flash-free`, thinking BẬT, 30 luồng)
 
-`python scripts/make_past.py --split test_clean --n 200 --workers 30`: 200 chỗ (mỗi loại 50), 106 trang, 103 chỗ trên gold chunk. Đầu ra `dataset/organized/past/test_clean/`; log `local/make_past_test_clean*.log`.
+`python scripts/m3_update/make_past.py --split test_clean --n 200 --workers 30`: 200 chỗ (mỗi loại 50), 106 trang, 103 chỗ trên gold chunk. Đầu ra `dataset/organized/past/test_clean/`; log `local/make_past_test_clean*.log`.
 - Lượt đầu: 150 lần gọi (hit 0), 81,5 s, không lỗi JSON; đạt kiểm 189/200 (E 41, F 48). Lỗi: `over_edit` 5, `end_still_present` 4, `value_swap` 2, `other_year_lost` 1, `unchanged` 1, `length_grew` 1.
 - Nguyên nhân (đã đọc từng câu): (a) câu nhiều mốc kết thúc, LLM bỏ nhầm mốc khác (006, 009, 021, 050), chạy lại bằng prompt retry kèm năm cần bỏ; (b) F trên câu cụt: viết tắt `Rev .` làm tách câu sai (197) và câu mất tên tàu (131), thêm các viết tắt `rev, hon, gov, sen, rep, capt, cdr, adm, maj, sgt, cpl, esq, vol, dept, ft, bros...` vào ABBR và thay chỗ (`--swap`); (c) `over_edit` (008, 024, 027, 035, 039): LLM bỏ cả mệnh đề sau mốc kết thúc, chạy lại được 3/5, còn 008 và 035 đọc tay thấy đúng (chỉ cắt phần sau mốc), miễn lỗi bằng `--accept` (ghi `accepted_by_hand`).
 - Chạy lại: 11 lần gọi (miss 11), **200/200** (C/E/F/A 50 mỗi loại; 2 chỗ E miễn tay).
@@ -138,7 +138,7 @@ valid-039 (E) hỏng và không còn câu E hợp lệ nào chưa dùng ở tran
 
 ## Câu hỏi riêng cho các chỗ sửa: thử trên tune (2026-11-18)
 
-`scripts/make_past_questions.py` (chưa chạy cả tập): mỗi chỗ sửa 2–3 câu do LLM viết (hy4-flash-free, thinking BẬT, cache `data/llm_cache/pastq_hy4-flash-free/`), đáp án bám nhãn, code kiểm lộ đáp án/thiếu giá trị nhãn/phân cực/tự thân.
+`scripts/m3_update/make_past_questions.py` (chưa chạy cả tập): mỗi chỗ sửa 2–3 câu do LLM viết (hy4-flash-free, thinking BẬT, cache `data/llm_cache/pastq_hy4-flash-free/`), đáp án bám nhãn, code kiểm lộ đáp án/thiếu giá trị nhãn/phân cực/tự thân.
 - E: `current` (còn không? → không, kết thúc <tháng năm>), `historical` (năm trước kết thúc, còn không? → có; năm tính bằng code), `when`. F: `direct` (đáp án = `real_value`), `verify_false` (khẳng định giá trị sai → không, là `real_value`). C: `year`, `verify_false`. A: `direct`, `direct2` (đối chứng, không đổi).
 - Thử 20 chỗ sửa cân bằng (5 mỗi loại): 45 câu, 0 lỗi LLM, 45/45 đạt kiểm code (20 lần gọi, 16–22 s). Lần đầu định dạng ngày thô (`2009-01`) nên đổi thành `January 2009` (chạy lại 20 lần gọi). Đọc tay: E và C/verify_false tự nhiên; vài câu F `direct` còn vụng (tune-078, tune-115: hỏi vòng).
 - Đã tách `questions_pilot.jsonl` (+ `.metrics.json`) trong `dataset/organized/past/tune/`.
@@ -152,7 +152,7 @@ Chỉnh `make_past_questions.py`: (1) prompt yêu cầu câu ngắn, giọng t�
 
 ### Kiểm độc lập câu hỏi bằng LLM trả lời (2026-11-18, hy4, 40 chỗ sửa tune, 90 câu)
 
-`scripts/validate_past_questions.py`: mỗi chỗ sửa 3 lần gọi (kèm chunk `real` / kèm chunk `@past` / không kèm chunk), đáp án so gold bằng code (120 lần gọi, thinking BẬT, cache `data/llm_cache/pastv_hy4-flash-free/`). Kết quả `questions_pilot.validated.jsonl` + `.metrics.json`: **giữ 54/90 (60%)**.
+`scripts/m3_update/validate_past_questions.py`: mỗi chỗ sửa 3 lần gọi (kèm chunk `real` / kèm chunk `@past` / không kèm chunk), đáp án so gold bằng code (120 lần gọi, thinking BẬT, cache `data/llm_cache/pastv_hy4-flash-free/`). Kết quả `questions_pilot.validated.jsonl` + `.metrics.json`: **giữ 54/90 (60%)**.
 - `real_wrong` 4/90: câu rõ ràng nhưng sai hoặc mơ hồ (tune-059 giá trị F quá chung "Botanical garden"; tune-148 "NBCs" lỗi token hóa; tune-137-q2, tune-158-q1 mơ hồ). Tức ~95% câu hỏi trả lời đúng được từ chunk `real`.
 - `closed_leak` 22/90 (24%): hy4 trả lời đúng **không cần chunk** (kiến thức Wikipedia sẵn có): C `year` 6/10, F `direct` 7/10, A 5/20, E `when` 4/10. Câu này không đo bộ nhớ, loại.
 - `past_not_as_expected` 11/90, **gần hết ở E `current`/`when`** (9/11): với chunk bản cũ mô hình vẫn trả lời "No" (hoặc đúng năm kết thúc), không bị đánh lừa. Nguyên nhân nằm ở **dữ liệu E, không ở câu hỏi**: kiểm trên 3 tập, ~65–68% câu E bản cũ (tune 34/50, valid 34/50, test_clean 32/50) không có dấu hiệu "còn tiếp diễn" (chỉ bỏ năm kết thúc: "from 1814", vẫn quá khứ, không khẳng định còn đang diễn ra); và ~16–20% (tune 10, valid 8, test_clean 9) năm kết thúc vẫn còn ở chỗ khác trong chunk cũ.
@@ -236,7 +236,7 @@ Câu cơ chế 1 (gold chunk trùng chunk sửa) và bộ `mech3` sẽ được 
 
 ## Cập nhật 2026-11-20: cấu hình agent và hạ tầng chạy (liên quan so sánh các hệ cơ chế 3)
 
-- Đã có agent kiểu C (text + vector + graph) trong `scripts/run_agent_search.py` (`--kind C`); kết quả trên tune 619 câu cơ chế 2 và cách chạy: `docs/eval/12_V9_TUNE600_RESULTS.md` mục 7. C ngang agent B + graph về exact (0,869 so với 0,864) nhưng tốn thêm khoảng 39% token vào; chưa là điểm trên biên Pareto khi chi phí tính bằng token.
+- Đã có agent kiểu C (text + vector + graph) trong `scripts/m1_temporal/run_agent_search.py` (`--kind C`); kết quả trên tune 619 câu cơ chế 2 và cách chạy: `docs/eval/12_V9_TUNE600_RESULTS.md` mục 7. C ngang agent B + graph về exact (0,869 so với 0,864) nhưng tốn thêm khoảng 39% token vào; chưa là điểm trên biên Pareto khi chi phí tính bằng token.
 - **Thinking tắt cho mọi lần chạy** (chốt 2026-11-17, nhắc lại 2026-11-20): `deepseek-v4.1-flash` qua OpenCode chỉ cần `thinking: disabled`; `hy4-flash-free` bỏ qua trường đó, cần `reasoning_effort: none`. Mô hình agent giữ `deepseek-v4.1-flash` để so sánh được với các lần chạy cũ (g, h, i).
 - **Giới hạn OpenCode** hôm 20/11 khoảng 50 yêu cầu mỗi phút; dùng 20 luồng, chuẩn bị chạy bù khi có `llm_error` (mất kết nối). Chi tiết ở mục 7 của `eval/12`.
 - Chưa làm (đã bàn, chờ): module diff và bước cập nhật của cơ chế 3, nạp thử bản cũ vào kho riêng (cần người dùng cho phép), chạy lại g và h trên 619 câu, agent cho cơ chế 1 (text, text + vector) và câu giá trị cần prompt khác `v5`.
@@ -245,9 +245,9 @@ Câu cơ chế 1 (gold chunk trùng chunk sửa) và bộ `mech3` sẽ được 
 
 **Chốt cách chạy:** bốn bước chung cho cả ba hệ: (1) diff chunk, (2) cập nhật nút (khác nhau theo hệ), (3) gộp trùng cấp trang (chạy lại quy tắc, chỉ phán quyết cặp mới bằng LLM), (4) ghi lại graph cả trang. Vector không cần dựng bản cũ: cả ba hệ ghi đè theo `chunk_id` và kết thúc ở bản `real`; chỉ cần nếu cơ chế 3 cập nhật mốc thời gian của chunk (chưa làm).
 
-**Mẫu** (`scripts/m3_select_pilot.py`, seed 20261121, ra `dataset/organized/m3_state/tune/pilot.json`): 20 chỗ sửa trên 20 trang (một chỗ mỗi trang), 5 mỗi loại C/E/F/A, chỉ lấy chỗ sửa có ít nhất một câu cơ chế 2 đích (gold event có bằng chứng ở chunk sửa, cùng năm với sự kiện sửa). Ứng viên: C 11, E 6, F 11, A 10. Câu cơ chế 2 trên 20 trang: **79** (đích 23, cùng chunk 8, cùng trang 48); câu đích theo loại câu: list 11, order_gap 5, summary 4, first_last_next 3. Bộ `mech3` không dùng trong pilot (vector ba hệ giống nhau nên không phân biệt được ba hệ); câu cơ chế 1 trùng chunk sửa chỉ khoảng 3 câu.
+**Mẫu** (`scripts/m3_update/m3_select_pilot.py`, seed 20261121, ra `dataset/organized/m3_state/tune/pilot.json`): 20 chỗ sửa trên 20 trang (một chỗ mỗi trang), 5 mỗi loại C/E/F/A, chỉ lấy chỗ sửa có ít nhất một câu cơ chế 2 đích (gold event có bằng chứng ở chunk sửa, cùng năm với sự kiện sửa). Ứng viên: C 11, E 6, F 11, A 10. Câu cơ chế 2 trên 20 trang: **79** (đích 23, cùng chunk 8, cùng trang 48); câu đích theo loại câu: list 11, order_gap 5, summary 4, first_last_next 3. Bộ `mech3` không dùng trong pilot (vector ba hệ giống nhau nên không phân biệt được ba hệ); câu cơ chế 1 trùng chunk sửa chỉ khoảng 3 câu.
 
-**Cách dựng bản cũ** (`scripts/m3_build_old.py`): văn bản trang cũ = trang `real` với chunk sửa thay bằng bản `@past`; chỉ **cửa sổ ingest chứa chunk sửa** (mục, cắt từng khúc 8 chunk từ đầu mục) được trích lại bằng **prompt 10b nguyên bản** (`pass3_p10b_oc.py`, exec bản vá chỉ lọc cửa sổ, file gốc không đổi); các cửa sổ khác dùng lại mốc thô `real`; chạy lại gộp cấp trang (cặp cũ lấy verdict đã lưu theo nội dung; cặp mới gọi `PAIR_PROMPT` của `local/ingest_eval/judge.py`, 25 cặp mỗi lượt). Mô hình `opencode_deepseek_flash`, **thinking tắt**, cache riêng `data/llm_cache/m3_ingest_nothink/`, `m3_pair_nothink/`. Cùng prompt và cùng điều kiện thinking với graph `real` (xem `pending/02` mục "Cache và thinking"), nên trạng thái cũ mô phỏng đúng cách graph thật được dựng.
+**Cách dựng bản cũ** (`scripts/m3_update/m3_build_old.py`): văn bản trang cũ = trang `real` với chunk sửa thay bằng bản `@past`; chỉ **cửa sổ ingest chứa chunk sửa** (mục, cắt từng khúc 8 chunk từ đầu mục) được trích lại bằng **prompt 10b nguyên bản** (`pass3_p10b_oc.py`, exec bản vá chỉ lọc cửa sổ, file gốc không đổi); các cửa sổ khác dùng lại mốc thô `real`; chạy lại gộp cấp trang (cặp cũ lấy verdict đã lưu theo nội dung; cặp mới gọi `PAIR_PROMPT` của `local/ingest_eval/judge.py`, 25 cặp mỗi lượt). Mô hình `opencode_deepseek_flash`, **thinking tắt**, cache riêng `data/llm_cache/m3_ingest_nothink/`, `m3_pair_nothink/`. Cùng prompt và cùng điều kiện thinking với graph `real` (xem `pending/02` mục "Cache và thinking"), nên trạng thái cũ mô phỏng đúng cách graph thật được dựng.
 
 **Đã chạy:** 20 lượt trích cửa sổ (0 lỗi, 77 giây, trung vị 10,7 giây, 1.188 token ra) + 6 lượt gộp cặp = **26 lượt**. Kiểm trước không LLM: bản cũ của 20 trang chỉ khác `real` ở chunk sửa (20/20); thay mốc cửa sổ bằng chính mốc `real` rồi chạy gộp tái tạo đúng nút `real` ở 20/20 trang. Ra 1.098 nút cũ (`m3_state/tune/old/nodes/`), nạp vào **container Neo4j riêng `tam-neo4j-m3`** (cổng 7688, dữ liệu `data/neo4j_m3`); kho `real` (cổng 7687, 24.522 nút) không đổi. Neo4j bản Community chỉ có một database và ràng buộc duy nhất trên `Page.page`, `Chunk.chunk_id`, `Event.node_id`, nên bản cũ không đặt cạnh `real` được trong cùng database. Log lệnh gọi: `local/m3/llm_calls_old_*.jsonl`.
 
@@ -264,7 +264,7 @@ Câu cơ chế 1 (gold chunk trùng chunk sửa) và bộ `mech3` sẽ được 
 
 ## Kết quả pilot ba hệ trên tune (2026-11-21, một lần chạy mỗi hệ)
 
-**Phạm vi.** 19 chỗ sửa trên 19 trang (đã bỏ Fulk_King_of_Jerusalem: chunk đổi không có nút nào ở bản cũ vì sự kiện đã nằm ở chunk 0, nên chỗ sửa không tác động lên graph; lý do ghi ở mục `excluded` của `pilot.json`). 76 câu cơ chế 2, trong đó 72 câu nằm trong bộ `v9_graph_tune_subset.json` (4 câu của Carl_August không có trong bộ này), ghi ở `dataset/organized/m3_state/tune/subset.json`. Mã: `scripts/m3_diff.py` (bước 1), `m3_window_replace.py`, `m3_diff_replace.py`, `m3_update_prompt.py` + `m3_llm_update.py` (cơ chế 3), `m3_state_metrics.py`, `m3_agent_by_group.py`. Mọi lượt LLM: `deepseek-v4.1-flash` qua OpenCode, thinking tắt, cache riêng (`m3_ingest_nothink`, `m3_diffrep_nothink`, `m3_pair_nothink`, `m3_update_nothink`, `agent_m3_nothink`).
+**Phạm vi.** 19 chỗ sửa trên 19 trang (đã bỏ Fulk_King_of_Jerusalem: chunk đổi không có nút nào ở bản cũ vì sự kiện đã nằm ở chunk 0, nên chỗ sửa không tác động lên graph; lý do ghi ở mục `excluded` của `pilot.json`). 76 câu cơ chế 2, trong đó 72 câu nằm trong bộ `v9_graph_tune_subset.json` (4 câu của Carl_August không có trong bộ này), ghi ở `dataset/organized/m3_state/tune/subset.json`. Mã: `scripts/m3_update/m3_diff.py` (bước 1), `m3_window_replace.py`, `m3_diff_replace.py`, `m3_update_prompt.py` + `m3_llm_update.py` (cơ chế 3), `m3_state_metrics.py`, `m3_agent_by_group.py`. Mọi lượt LLM: `deepseek-v4.1-flash` qua OpenCode, thinking tắt, cache riêng (`m3_ingest_nothink`, `m3_diffrep_nothink`, `m3_pair_nothink`, `m3_update_nothink`, `agent_m3_nothink`).
 
 **Ba hệ.** Bốn bước chung (diff chunk, cập nhật nút, gộp trùng cấp trang, tính lại `node_id` và ghi trang); chỉ bước 2 khác. Mỗi hệ bắt đầu từ cùng trạng thái cũ (`m3_state/tune/old`).
 - Window-replace: thay mốc cả cửa sổ 8 chunk bằng mốc trích bản mới. Trong pilot lấy mốc từ ingest `real` đã lưu (cùng prompt, cùng thinking tắt, cùng cửa sổ), kết quả trùng nút `real` 20/20 trang.
@@ -284,7 +284,7 @@ Ghi chú: cột "nút cũ đã đánh dấu" đếm nút còn mang giá trị c�
 
 **Đọc tay các trang nghi vấn.** Fulk: bỏ (xem trên). Josep_Rull và First_Air_Group: các token năm mới còn thấy ở bản cũ là của sự kiện khác (bầu cử, xét xử; Stenfeldt, colonel), không phải nút bị sửa; cả ba hệ xử lý chỗ sửa đúng. Cơ chế 3 để `phase` `point` cho mốc `add` của Josep_Rull, còn graph real và Diff-replace ghi `end`.
 
-**Chi phí cập nhật (bước 2 và gộp cặp, 20 chỗ sửa gồm Fulk; log lệnh gọi không gắn trang nên không tách Fulk ra).** Giá dùng như `scripts/score_agent_runs.py`: vào 0,15, cache 0,003, ra 0,60 USD mỗi triệu token (giờ thấp điểm). Không có token cache nhà cung cấp trong các lượt này (`cached_input_tokens` = 0).
+**Chi phí cập nhật (bước 2 và gộp cặp, 20 chỗ sửa gồm Fulk; log lệnh gọi không gắn trang nên không tách Fulk ra).** Giá dùng như `scripts/m1_temporal/score_agent_runs.py`: vào 0,15, cache 0,003, ra 0,60 USD mỗi triệu token (giờ thấp điểm). Không có token cache nhà cung cấp trong các lượt này (`cached_input_tokens` = 0).
 
 | hệ | lượt LLM | token vào | token ra | USD |
 |---|---|---|---|---|
@@ -324,7 +324,7 @@ Câu sai chung cả ba hệ: Good_Game_TV_program:0, Lenin_Peak:3, Michael_Batty
 
 **Đọc tay 19 chỗ pilot (cơ chế 3):** 9 nút `invalidate` đều đúng (nút mang giá trị cũ); 14 mốc `add` đều có `quote` nằm nguyên văn trong bản mới. Lệch: Marc_Bohan (`close` một nút "được mời làm việc" bằng ngày rời hãng 1958), Hasselhoff (đổi CBS thành NBC bằng `edit`, đáng lẽ `invalidate` cộng `add`), MS_GNV_Azzurra (bỏ sót, nút cũ còn `quote` của câu cũ); ba mốc `add` để `phase` `point` thay vì `end`. Bước 3 đầy đủ (`--dedup`: ghép cặp mốc `add` với nút cũ qua cổng, phán quyết bằng prompt gộp cặp, `same` thì bỏ mốc `add` và hợp chunk nguồn): trên 19 chỗ có 1 cặp qua cổng, 0 gộp; trên 40 chỗ mới có 4 lượt gộp cặp (xem số trong bảng).
 
-**Đợt mở rộng** (`M3_STATE_NAME=m3_state_ext`, `scripts/m3_select_pilot.py --any-edit --exclude-state m3_state`, seed 20261122): 40 chỗ sửa trên 40 trang tune khác (10 mỗi loại C/E/F/A); không đòi câu cơ chế 2 đích (chỉ 7 chỗ có), nên **không chạy agent**, chỉ đo trạng thái và chi phí cập nhật. Điều kiện cũ chỉ còn 14 ứng viên nên phải nới. Selftest 40/40; dựng bản cũ 39 lượt trích (1 trúng cache) + 19 lượt gộp cặp.
+**Đợt mở rộng** (`M3_STATE_NAME=m3_state_ext`, `scripts/m3_update/m3_select_pilot.py --any-edit --exclude-state m3_state`, seed 20261122): 40 chỗ sửa trên 40 trang tune khác (10 mỗi loại C/E/F/A); không đòi câu cơ chế 2 đích (chỉ 7 chỗ có), nên **không chạy agent**, chỉ đo trạng thái và chi phí cập nhật. Điều kiện cũ chỉ còn 14 ứng viên nên phải nới. Selftest 40/40; dựng bản cũ 39 lượt trích (1 trúng cache) + 19 lượt gộp cặp.
 
 | hệ (40 chỗ) | còn giá trị cũ (mở) | nút cũ đã đánh dấu | có giá trị mới | nút mất ngoài chỗ sửa | nút thêm ngoài chỗ sửa |
 |---|---|---|---|---|---|
@@ -345,7 +345,7 @@ Thứ tự theo đổi thừa và token ra lặp lại như trên 19 chỗ: Wind
 
 ### Sửa prompt cơ chế 3 hai lần và bỏ `edit` (2026-11-21, chạy lại 59 chỗ = 19 pilot + 40 mới)
 
-Ba bản (kết quả lưu ở `mech3_v1`, `mech3_v2`, `mech3` trong `m3_state` và `m3_state_ext`; kiểm bằng `scripts/m3_action_check.py`, `m3_state_metrics.py`):
+Ba bản (kết quả lưu ở `mech3_v1`, `mech3_v2`, `mech3` trong `m3_state` và `m3_state_ext`; kiểm bằng `scripts/m3_update/m3_action_check.py`, `m3_state_metrics.py`):
 - **v1:** prompt đầu. `edit` dùng cho cả đổi giá trị (Hasselhoff: CBS đổi NBC) và đổi nghĩa (E: "đang tiếp diễn" thành "đã kết thúc").
 - **v2:** siết `edit` (chỉ khi mọi ngày, số, tên giữ nguyên), thêm "đọc lại bản mới và `add` mọi sự kiện chưa có nút", quy tắc `phase` `end`. Kết quả: F không có nút cũ được xử lý (44_Union_Square, Supreme_Council có `add`) nhưng `edit` sai vẫn còn (E 5, Hasselhoff).
 - **v3 (đang dùng):** bỏ hẳn `edit` khỏi schema và mã; diễn đạt lại thì để nguyên nút (không liệt kê); đổi dù một ngày/số/tên là `invalidate` cộng `add`; kết thúc là `close` cộng `add`.
@@ -387,7 +387,7 @@ Chỉ số trạng thái theo loại: C, E, F không tệ hơn v2 (C ở đợt 
 
 **Nhãn:** g, h, i là agent (A, B, B + graph); cấu hình cố định là a, b, d, f (`graph`), f′ (`graph_tb`), f″ (`graph_tt`) (`docs/eval/12`). Các ghi chú trước đây gọi nhầm "cấu hình cố định g/h/i".
 
-**Hạ tầng.** Ba container Neo4j, mỗi hệ một cái: Window-replace `tam-neo4j-wr` (7689), Diff-replace `tam-neo4j-dr` (7690), cơ chế 3 `tam-neo4j-m3` (7688); `real` (7687) không đụng. Vector dùng chung `tam_chunks_dev_tune` (chỉ tìm trang và chunk vào). Cờ mới, mặc định tắt: `TimelineRetriever(state_filter)` (`STATE_FILTER=1`: bỏ nút `invalidated_at`, thêm `(ended <ngày>)` cho nút có `end_time`), `NODES_FILE=none` (không lọc theo danh sách nút; chấm theo ngày và text nên `node_id` mới không bị phạt), `NEO4J_URL`. Script: `local/m3/run_fixed.sh`, `scripts/m3_fixed_by_group.py`.
+**Hạ tầng.** Ba container Neo4j, mỗi hệ một cái: Window-replace `tam-neo4j-wr` (7689), Diff-replace `tam-neo4j-dr` (7690), cơ chế 3 `tam-neo4j-m3` (7688); `real` (7687) không đụng. Vector dùng chung `tam_chunks_dev_tune` (chỉ tìm trang và chunk vào). Cờ mới, mặc định tắt: `TimelineRetriever(state_filter)` (`STATE_FILTER=1`: bỏ nút `invalidated_at`, thêm `(ended <ngày>)` cho nút có `end_time`), `NODES_FILE=none` (không lọc theo danh sách nút; chấm theo ngày và text nên `node_id` mới không bị phạt), `NEO4J_URL`. Script: `local/m3/run_fixed.sh`, `scripts/m3_update/m3_fixed_by_group.py`.
 
 **Thiết lập.** 72 câu pilot (bộ câu hỏi Cơ chế 2 trên 19 trang, gold của `real` = đích của cập nhật); thinking tắt, cache `reader_nothink`, 5 luồng; mỗi cấu hình một lần; 164 prompt khác nhau mỗi lần chạy; 0 lỗi.
 

@@ -178,7 +178,7 @@ Giống cấu hình gốc về `hit@k` và `mrr`; khác ở `ctx_hit` (tỉ lệ
 | Cơ chế 1 · tìm kiếm hybrid · end stored · lấy thêm 1 chunk liền kề · chunk không mốc tắt | 0.650 | **0.725** | 0.420 | 20261019_224241_3 |
 | Cơ chế 1 · tìm kiếm hybrid · end stored · lấy thêm 2 chunk liền kề · chunk không mốc tắt | 0.650 | **0.725** | 0.420 | 20261019_224241_2 |
 
-Dữ liệu thô: [`results_local.csv`](../../dataset/eval/results_local.csv) (sinh bằng `scripts/summarize_runs.py`); biểu đồ sinh bằng `scripts/plot_results.py`.
+Dữ liệu thô: [`results_local.csv`](../../dataset/eval/results_local.csv) (sinh bằng `scripts/m1_temporal/summarize_runs.py`); biểu đồ sinh bằng `scripts/m1_temporal/plot_results.py`.
 
 **Đọc nhanh:**
 - Cơ chế 1 (tìm kiếm dense) hơn plain RAG (dense thuần): `mrr` 0.494 so 0.340. So từng câu: **15 câu lên, 3 câu xuống**, và không rò rỉ. Đây là kết quả mạnh nhất về Cơ chế 1.

@@ -7,7 +7,7 @@ Tiếp nối [`05_TIME_SEMANTICS_AND_CHUNKING.md`](05_TIME_SEMANTICS_AND_CHUNKIN
 | File | Việc |
 |---|---|
 | `src/tam/evaluation/subset.py` | `sample_cases` (lấy mẫu theo chủ đề, seed cố định), `paragraph_spans`, `gold_paragraph_indices`, `build_subset` |
-| `scripts/make_eval_subset.py` | `python scripts/make_eval_subset.py --subset local` (hoặc `real`), mặc định seed 42 |
+| `scripts/data_prep/make_eval_subset.py` | `python scripts/data_prep/make_eval_subset.py --subset local` (hoặc `real`), mặc định seed 42 |
 | `dataset/eval/local_subset.json` | Kết quả: 40 câu (80 dòng easy + hard), 37 trang, có `domain` và `gold_chunk_ids` |
 | `tests/test_eval_subset.py` | Ánh xạ đáp án sang đoạn, tính tất định của lấy mẫu |
 
@@ -35,9 +35,9 @@ Bộ local seed 42 không dính hai câu vắt đoạn.
 - 40 câu (8 domain × 5), **37 trang**; 1 câu có nhiều chunk đúng; 1 câu đáp án nằm ở tiêu đề mục (cờ `answer_in_heading`, lấy đoạn kế tiếp). Kế hoạch ban đầu là 25 câu / 21 trang theo 5 relation, đã đổi sang chia theo domain để kiểm chứng đủ 8 nhãn.
 - Kiểm tra: mọi chunk đúng đều chứa nguyên văn `targets` của câu.
 
-## Ingestion bộ local: `scripts/ingest.py`
+## Ingestion bộ local: `scripts/m1_temporal/ingest.py`
 
-`python scripts/ingest.py --dry-run [--limit-pages N]` chỉ gọi LLM (role `ingestion_time`, hiện là 9router/`basic-llm`) và ghi `output/<timestamp>/extractions.jsonl`: mỗi chunk một dòng gồm `start`, `end`, `ongoing`, `skipped`, `reason_end_date`, `text`. Bỏ `--dry-run` thì ghi thêm vào Qdrant (`--recreate` để tạo lại collection). Để ghi vết, `IngestionPipeline` có thêm tham số `on_result` và `TimeResult` có thêm `ongoing`, `note` (không đổi schema kho).
+`python scripts/m1_temporal/ingest.py --dry-run [--limit-pages N]` chỉ gọi LLM (role `ingestion_time`, hiện là 9router/`basic-llm`) và ghi `output/<timestamp>/extractions.jsonl`: mỗi chunk một dòng gồm `start`, `end`, `ongoing`, `skipped`, `reason_end_date`, `text`. Bỏ `--dry-run` thì ghi thêm vào Qdrant (`--recreate` để tạo lại collection). Để ghi vết, `IngestionPipeline` có thêm tham số `on_result` và `TimeResult` có thêm `ongoing`, `note` (không đổi schema kho).
 
 **Domain:** cùng lệnh gọi LLM còn trả `domain` (1 đến 3 nhãn trong 8 domain + `other`, danh sách ở `src/tam/schemas/domains.py`, theo `TOPICS.md`). Nhãn lạ bị bỏ, quá 3 thì cắt. Chunk lưu `domain_features.domain` dạng **danh sách**; payload index vẫn là keyword nên `MatchValue` khớp nếu nhãn nằm trong danh sách, và `passes_hard_filter` cũng chấp nhận danh sách. Profiler **chưa** đổi sang danh sách đóng (vẫn chuỗi tự do).
 
@@ -57,7 +57,7 @@ Bộ local seed 42 không dính hai câu vắt đoạn.
 
 ## Bộ thật: đã dựng (`dataset/eval/real_subset.json`)
 
-`python scripts/make_eval_subset.py --subset real` (seed 42, không gọi LLM): **8 domain × 50 câu = 400 câu, 204 trang** (sau khi thay 1 câu, xem bên dưới). Mã: `build_topup_subset` trong `src/tam/evaluation/subset.py`.
+`python scripts/data_prep/make_eval_subset.py --subset real` (seed 42, không gọi LLM): **8 domain × 50 câu = 400 câu, 204 trang** (sau khi thay 1 câu, xem bên dưới). Mã: `build_topup_subset` trong `src/tam/evaluation/subset.py`.
 
 - Ưu tiên `D/test.hard`; domain nào thiếu thì mượn `D/train.hard`: military 18, media_arts 16, business 1 (35 câu, ghi trong `borrowed_from_train`; mỗi câu có trường `split`). **Phải loại các câu mượn khỏi mẫu tinh chỉnh** (đợt 6) để không dùng chung câu giữa tune và test.
 - Trong mỗi domain, lấy **xoay vòng qua các relation** (`sample_balanced`) để relation lớn không lấn hết. Quỹ relation của hai domain nhỏ vẫn hẹp: military chỉ có P4791 (27), P410 (17), P241 (6).
@@ -91,7 +91,7 @@ Bộ local seed 42 không dính hai câu vắt đoạn.
 | `src/tam/evaluation/ingestion_report.py` | Báo cáo ingestion so với nhãn bộ con (chunk bị bỏ, `ongoing`, chunk đáp án còn sống, domain, độ đúng mốc) |
 | `src/tam/evaluation/profiler_report.py` | Báo cáo Profiler (`t_req` trong nhãn, domain khớp chunk) |
 | `src/tam/evaluation/retrieval_eval.py` | Dựng `EvalCase` (oracle hoặc e2e) cho `evaluate_retrieval` |
-| `scripts/profile_eval.py`, `scripts/ingestion_report.py`, `scripts/evaluate.py` | Điểm vào dòng lệnh |
+| `scripts/m1_temporal/profile_eval.py`, `scripts/m1_temporal/ingestion_report.py`, `scripts/m1_temporal/evaluate.py` | Điểm vào dòng lệnh |
 | `src/tam/llm/cache.py` | Cache kết quả LLM trên đĩa (`data/llm_cache/cache.sqlite` làm nguồn sự thật, `cache.json` để xem), dùng trong `invoke_structured`; cờ `--no-cache`, `--refresh-cache` ở `ingest.py` và `profile_eval.py` |
 | `tests/test_eval_reports.py`, `tests/test_llm_cache.py` | Test các báo cáo và cache trên dữ liệu giả |
 

@@ -26,7 +26,7 @@ Ba tập trang: tune 203, valid 167, test_clean 186 (tổng 556). Ba tập câu 
 | Câu hỏi Cơ chế 2 (v9, timeline) | `dataset/eval/timeline_pilot/questions_v9/<trang>.jsonl` (553 file, 1.861 câu: tune 639, valid 557, test_clean 665); `extras/`, `derived_classify/` | tracked (bản làm việc ở `local/questions/v9/`) |
 | Danh sách câu v9 dùng cho graph | `dataset/eval/v9_graph*_subset.json` | tracked |
 | Kết quả chạy hỏi đáp (vòng đầu) | `dataset/eval/results_*.csv`, `local/results/`, cache `data/llm_cache/{reader,agent,chain,...}` | tracked / ignored |
-| **Kết quả chuẩn Cơ chế 1 (15 hệ × 3 tập, `m1_v4`)** (thêm 2026-11-29) | `dataset/organized/results/<tập>/` (xuất bằng `scripts/organize_results.py`) | tracked |
+| **Kết quả chuẩn Cơ chế 1 (15 hệ × 3 tập, `m1_v4`)** (thêm 2026-11-29) | `dataset/organized/results/<tập>/` (xuất bằng `scripts/organize/organize_results.py`) | tracked |
 | Model embedding, reranker | `data/model/` | ignored |
 
 ## 2. Vấn đề
@@ -40,7 +40,7 @@ Ba tập trang: tune 203, valid 167, test_clean 186 (tổng 556). Ba tập câu 
 
 ## 3. Bản gom `dataset/organized/` (2026-11-18, chỉ copy, thư mục cũ giữ nguyên)
 
-Tạo bằng `scripts/organize_data.py` (chạy lại được, ghi đè; xuất vector cần Qdrant chạy, `--no-vector` để bỏ). Mỗi nhóm chia theo ba tập `tune`, `valid`, `test_clean`; danh sách trang ở `pages_<tập>.txt` (203 / 167 / 186).
+Tạo bằng `scripts/organize/organize_data.py` (chạy lại được, ghi đè; xuất vector cần Qdrant chạy, `--no-vector` để bỏ). Mỗi nhóm chia theo ba tập `tune`, `valid`, `test_clean`; danh sách trang ở `pages_<tập>.txt` (203 / 167 / 186).
 
 ```
 dataset/organized/                         (~55 MB)
@@ -65,4 +65,4 @@ Chưa gom (vẫn ở chỗ cũ): 73 thư mục thử nghiệm `outline_trial/out
 
 ## Bản quá khứ mô phỏng cho Cơ chế 3 (thêm 2026-11-18)
 
-`dataset/organized/past/<tập>/` (tune, valid, test_clean; chưa nạp kho nào): `edits.jsonl` (nhãn 200 chỗ sửa: C/E/F/A mỗi loại 50; `edits_v*.jsonl`, `edits_prev.jsonl` là bản lưu các lượt chạy), `chunks/<trang>.txt` (chunk bản cũ, id `<id>@past`), `metrics*.json`. Tune còn `questions_pilot*.jsonl` (câu hỏi thử và bản đã kiểm bằng LLM trả lời). `past/tune_prev2/` và `past/pilot_prev/` là bản cũ, không dùng. Sinh bằng `scripts/make_past.py` (`--redo`, `--swap`, `--accept`, `--from-current`), câu hỏi bằng `scripts/make_past_questions.py`, kiểm câu hỏi bằng `scripts/validate_past_questions.py`. **Câu hỏi Cơ chế 3 để chấm: `dataset/organized/questions/mech3/<tập>/questions.jsonl`** (tune 332, valid 309, test_clean 319 câu; bản cuối copy từ `past/<tập>/questions_vN.clean.jsonl`, N chỉ là số lần gộp, xem `dataset/organized/README.md`). Chi tiết và kết quả: `docs/decisions/16_MECH3_PAST_VERSION_DESIGN.md`. Cache LLM: `data/llm_cache/pastgen_hy4-flash-free/` (sinh bản cũ), `pastq_hy4-flash-free/` (câu hỏi), `pastv_hy4-flash-free/` (kiểm); thư mục `*_test/` là thử nghiệm.
+`dataset/organized/past/<tập>/` (tune, valid, test_clean; chưa nạp kho nào): `edits.jsonl` (nhãn 200 chỗ sửa: C/E/F/A mỗi loại 50; `edits_v*.jsonl`, `edits_prev.jsonl` là bản lưu các lượt chạy), `chunks/<trang>.txt` (chunk bản cũ, id `<id>@past`), `metrics*.json`. Tune còn `questions_pilot*.jsonl` (câu hỏi thử và bản đã kiểm bằng LLM trả lời). `past/tune_prev2/` và `past/pilot_prev/` là bản cũ, không dùng. Sinh bằng `scripts/m3_update/make_past.py` (`--redo`, `--swap`, `--accept`, `--from-current`), câu hỏi bằng `scripts/m3_update/make_past_questions.py`, kiểm câu hỏi bằng `scripts/m3_update/validate_past_questions.py`. **Câu hỏi Cơ chế 3 để chấm: `dataset/organized/questions/mech3/<tập>/questions.jsonl`** (tune 332, valid 309, test_clean 319 câu; bản cuối copy từ `past/<tập>/questions_vN.clean.jsonl`, N chỉ là số lần gộp, xem `dataset/organized/README.md`). Chi tiết và kết quả: `docs/decisions/16_MECH3_PAST_VERSION_DESIGN.md`. Cache LLM: `data/llm_cache/pastgen_hy4-flash-free/` (sinh bản cũ), `pastq_hy4-flash-free/` (câu hỏi), `pastv_hy4-flash-free/` (kiểm); thư mục `*_test/` là thử nghiệm.

@@ -74,7 +74,7 @@ Ghi 2026-11-02, theo quyết định: **Cơ chế 1: dữ liệu chính là `rea
 | Bộ | Từ đâu | Có phải bộ công bố không |
 |---|---|---|
 | `real` (1,394 câu; tune 595 / valid 399 / test 400) | Lấy từ **TimeQA** (Chen và cộng sự, NeurIPS 2021, [arXiv 2108.06314](https://arxiv.org/abs/2108.06314), BSD-3), bản đã ghép thêm thông tin trang ở `dataset/full_dataset/` | Có, chọn tập con của bộ công bố |
-| `timeline_gold` (1,241 câu, 1,019 reliable) | **Tự dựng bằng mã** (`python scripts/build_timeline_gold.py --subset real`, module `tam.evaluation.timeline_gold`) từ chú thích câu hỏi `hard` của TimeQA, gộp theo ô (trang, quan hệ); không gọi LLM | **Không**, không có bài báo; chỉ nguồn chú thích là TimeQA. Mô tả ở `eval/08`. **Quyết 2026-11-02: không dùng làm bộ chính, lý do ở mục 2.0** |
+| `timeline_gold` (1,241 câu, 1,019 reliable) | **Tự dựng bằng mã** (`python scripts/m2_timeline/build_timeline_gold.py --subset real`, module `tam.evaluation.timeline_gold`) từ chú thích câu hỏi `hard` của TimeQA, gộp theo ô (trang, quan hệ); không gọi LLM | **Không**, không có bài báo; chỉ nguồn chú thích là TimeQA. Mô tả ở `eval/08`. **Quyết 2026-11-02: không dùng làm bộ chính, lý do ở mục 2.0** |
 | S0/S1 (bộ Cơ chế 3 tự dựng) | Sẽ dựng từ lịch sử Wikidata + bản Wikipedia cũ/mới của các trang TimeQA | Không; chưa dựng |
 
 ### Cơ chế 1 (Temporal Retrieval)
@@ -126,7 +126,7 @@ Phân bố `time_relation` trong 260 câu: in 100, between 67, from…to 40, on 
 
 | # | Việc | Phụ thuộc |
 |---|---|---|
-| 2.0 | **Quyết 2026-11-02: không dùng bộ sinh từ `scripts/build_timeline_gold.py`** (`dataset/eval/timeline_gold_real.json`, `timeline_questions_real.jsonl`). Chọn bộ thay thế (xem bên dưới bảng) | Bạn quyết bộ thay thế |
+| 2.0 | **Quyết 2026-11-02: không dùng bộ sinh từ `scripts/m2_timeline/build_timeline_gold.py`** (`dataset/eval/timeline_gold_real.json`, `timeline_questions_real.jsonl`). Chọn bộ thay thế (xem bên dưới bảng) | Bạn quyết bộ thay thế |
 | 2.1 | **Tạm dừng** (dựa trên bộ cũ). Phần làm tay theo `eval/08`: thời lượng (~30 sự kiện), khoảng trống (~30 ô), precision (~100 nút), câu ghép hai ô (vài câu), kiểm oracle (~40 ô) | Không |
 | 2.2 | **Tạm dừng** đến khi có bộ thay thế; ý tưởng giữ nguyên (graph oracle so với vector top-k). Chạy bước go/no-go: graph oracle so với vector top-k (k = 3, 5, 10, thích nghi), chunk đáp án và cả trang, trên `tune`/`valid` (không dùng `test_clean`); thêm prompt cho nhóm câu cấu trúc vào sổ prompt (`decisions/03`) | Không |
 | 2.3 | **Tạm dừng.** Nếu oracle hơn vector ở ít nhất một loại có ý nghĩa: trích sự kiện bằng LLM ~20 ô rồi toàn bộ (tầng 1) | 2.2 |
@@ -138,7 +138,7 @@ Lưu ý (áp dụng cho bộ cũ, chỉ để biết): `test_clean` chiếm 55% 
 
 #### 2.0. Vì sao không dùng bộ sinh từ script, và còn lại gì
 
-Quyết ngày 2026-11-02. Bộ cũ gồm `dataset/eval/timeline_gold_real.json` và `timeline_questions_real.jsonl` (1,241 câu, 1,019 reliable), dựng bằng `scripts/build_timeline_gold.py` / `tam.evaluation.timeline_gold`, mô tả ở `eval/08`. Lý do:
+Quyết ngày 2026-11-02. Bộ cũ gồm `dataset/eval/timeline_gold_real.json` và `timeline_questions_real.jsonl` (1,241 câu, 1,019 reliable), dựng bằng `scripts/m2_timeline/build_timeline_gold.py` / `tam.evaluation.timeline_gold`, mô tả ở `eval/08`. Lý do:
 
 1. **`gold_chunk_ids` sai (lỗi mã).** `src/tam/evaluation/timeline_gold.py` dòng 64 gọi `gold_paragraph_indices(spans, [ans["from"]], [ans["end"]])`. `ans["from"]` và `ans["end"]` là vị trí *trong đoạn* (ví dụ 30 đến 43), còn hàm cần vị trí *trong toàn trang* (ví dụ 10968 đến 10981, trường `row["from"]` / `row["end"]` mà mã gold của Cơ chế 1 ở `splits.py` và `subset.py` đang dùng). Đo trên 800 đáp án của bộ `real` (2026-11-02): đoạn tìm ra chứa chuỗi đáp án ở **191/800 (23.9%)** theo cách của script, **793/800 (99.1%)** theo cách của Cơ chế 1. Ví dụ ô (1. FC Köln, head coach): TimeQA ghi đáp án Anfang ở đoạn 26, bộ cũ ghi `#0`. Hệ quả: số token "chunk đáp án" và `event_coverage` ở tầng 2 sai. Các số ở `eval/08` ("graph nhỏ hơn chunk đáp án ở 95 đến 100% câu", độ phủ vector top-k 0.62 / 0.77 / 0.90) **không dùng làm bằng chứng**. Đáp án chuẩn, giá trị, thứ tự và mốc của graph oracle không bị ảnh hưởng vì lấy từ `targets` / `time_start` / `time_end`.
 2. **Gold không đầy đủ.** Chỉ có sự kiện mà TimeQA từng đặt câu hỏi; 22.5% ô thủng (`q_index` không liên tục), 222 câu không `reliable`; precision của dòng thời gian không đo được tự động. Ô chỉ có một sự kiện thì không sinh câu (13 ô).

@@ -43,7 +43,7 @@ Nhận xét:
 - **79 cấu hình ngẫu nhiên:** mỗi cấu hình bốc ngẫu nhiên một giá trị cho từng tham số trong bảng dưới (seed 0, giữ nguyên các cài đặt còn lại của cấu hình xuất phát). Không gian có khoảng 380 nghìn tổ hợp, nên 79 điểm chỉ là mẫu thăm dò.
 - Tổng 3 họ × 80 = 240 cấu hình.
 
-Hai tham số `decay_lambda` và `top_n` trước đây chỉ nằm trong file config, nên thêm hai cờ tùy chọn cho `scripts/evaluate.py` (`--decay-lambda`, `--top-n`; mặc định theo config). Mọi cấu hình cũ đều dùng `decay_lambda = 0.5` và `top_n = 50` (giá trị mặc định trong config) nên kết quả cũ không đổi.
+Hai tham số `decay_lambda` và `top_n` trước đây chỉ nằm trong file config, nên thêm hai cờ tùy chọn cho `scripts/m1_temporal/evaluate.py` (`--decay-lambda`, `--top-n`; mặc định theo config). Mọi cấu hình cũ đều dùng `decay_lambda = 0.5` và `top_n = 50` (giá trị mặc định trong config) nên kết quả cũ không đổi.
 
 | Tham số | Ý nghĩa | Giá trị thử |
 |---|---|---|
@@ -250,7 +250,7 @@ Thử Gemma 4 qua Gemini API để có thêm LLM kiểm tra việc chọn prompt
 - **Hạn mức:** 30 request/phút, 16.000 token/phút, 14.400 request/ngày. Giới hạn thật là token/phút: một request 4 câu khoảng 3.050 token (v1) và 3.330 token (v4), nên tối đa khoảng 4 request/phút; 3 request/phút vẫn gặp 429 nhưng cơ chế chờ rồi thử lại vượt qua được (khoảng 8 đến 16 phút mỗi lượt, so với 2 phút của Gemini).
 - **JSON theo schema:** cả hai model trả đúng định dạng `AnswerBatch`, 0 lô sai định dạng.
 - **Lỗi mạng:** `httpx.RemoteProtocolError` / `ReadError` làm sập tiến trình vì không được xếp vào lỗi tạm thời; đã sửa (`_is_transient` nhận `TransportError`, kèm test).
-- **Lỗi riêng của 31B:** một lô 4 câu (Ruud Lubbers, Sarah Bond, Senate of the Kingdom of Italy, Sergio Pérez) luôn trả `500 INTERNAL` khi gộp; chạy riêng từng câu thì qua (4/4), nên v3 trên Temporal + bge của 31B có 4 câu chạy bù bằng 1 câu/request (cờ `--ids-file` của `scripts/generate_answers.py`).
+- **Lỗi riêng của 31B:** một lô 4 câu (Ruud Lubbers, Sarah Bond, Senate of the Kingdom of Italy, Sergio Pérez) luôn trả `500 INTERNAL` khi gộp; chạy riêng từng câu thì qua (4/4), nên v3 trên Temporal + bge của 31B có 4 câu chạy bù bằng 1 câu/request (cờ `--ids-file` của `scripts/m1_temporal/generate_answers.py`).
 
 ## 8. Tái lập
 

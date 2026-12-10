@@ -1,6 +1,6 @@
 # Kết quả retrieval Cơ chế 1 trên bộ local
 
-Chạy 2026-10-19 bằng `scripts/evaluate.py` trên kho Qdrant nạp từ lần chạy ingestion 4 (`output/20261019_120005/`, 949 chunk của 37 trang, model phía sau combo 9router là `gemini-3.1-flash-lite`). 40 câu (8 domain × 5), mức `hard`. Mã: `src/tam/evaluation/retrieval_eval.py`, `scripts/evaluate.py`. Cấu hình retrieval: `W1=0.7`, `W2=0.3`, `λ=0.5`, `top_n=50` mỗi nhánh, `top_k=5`.
+Chạy 2026-10-19 bằng `scripts/m1_temporal/evaluate.py` trên kho Qdrant nạp từ lần chạy ingestion 4 (`output/20261019_120005/`, 949 chunk của 37 trang, model phía sau combo 9router là `gemini-3.1-flash-lite`). 40 câu (8 domain × 5), mức `hard`. Mã: `src/tam/evaluation/retrieval_eval.py`, `scripts/m1_temporal/evaluate.py`. Cấu hình retrieval: `W1=0.7`, `W2=0.3`, `λ=0.5`, `top_n=50` mỗi nhánh, `top_k=5`.
 
 ## Cách đo
 

@@ -13,7 +13,7 @@ Ngày đo: 2026-10-24. Mục đích: trả lời hai câu hỏi trước khi ch�
 
 - **Phạm vi:** 204 trang của `dataset/eval/real_subset.json` (bộ 400 câu), toàn bộ revision từ 2021-01-01 đến 2026-10-24, lấy qua MediaWiki API (`prop=revisions`).
 - **Kết quả crawl:** 38,273 revision (metadata: `revid`, `timestamp`, `comment`, `tags`, `size`, `user`). Dữ liệu thô nằm ở `local/wiki_revisions/` (gitignore, tái tạo được bằng script).
-- **Script:** [`scripts/crawl_wiki_revisions.py`](../../scripts/crawl_wiki_revisions.py), [`scripts/analyze_revision_comments.py`](../../scripts/analyze_revision_comments.py), [`scripts/measure_chunk_stability.py`](../../scripts/measure_chunk_stability.py), [`scripts/measure_old_info_retention.py`](../../scripts/measure_old_info_retention.py), [`scripts/measure_chunk_matching.py`](../../scripts/measure_chunk_matching.py), [`scripts/measure_cross_page_overlap.py`](../../scripts/measure_cross_page_overlap.py).
+- **Script:** [`scripts/data_prep/crawl_wiki_revisions.py`](../../scripts/data_prep/crawl_wiki_revisions.py), [`scripts/data_prep/analyze_revision_comments.py`](../../scripts/data_prep/analyze_revision_comments.py), [`scripts/data_prep/measure_chunk_stability.py`](../../scripts/data_prep/measure_chunk_stability.py), [`scripts/data_prep/measure_old_info_retention.py`](../../scripts/data_prep/measure_old_info_retention.py), [`scripts/data_prep/measure_chunk_matching.py`](../../scripts/data_prep/measure_chunk_matching.py), [`scripts/data_prep/measure_cross_page_overlap.py`](../../scripts/data_prep/measure_cross_page_overlap.py).
 
 ## 1. Đính chính "sai từ đầu" có nhiều không
 
@@ -135,7 +135,7 @@ Hash câu trên đoạn đầy đủ tốt hơn hash chunk một chút (giảm k
 - Chồng lấn giữa các cửa sổ liên tiếp gần như không có (140/9,274, nhiều khả năng trùng ngẫu nhiên).
 - Trường `context` là một chuỗi liền không có dấu xuống dòng; ranh giới đoạn chỉ còn trong danh sách `paragraphs` (mỗi phần tử là một chunk kèm `title` mục). Có thể dựng lại đoạn từ chunk bằng quy tắc "chunk dài đúng 100 từ rồi đến chunk cùng mục là phần tiếp nối", nhưng đây là heuristic (đoạn dài đúng 100 từ sẽ bị nhầm).
 
-**Kiểm chứng chia chunk nội bộ trong đoạn** ([`scripts/verify_timeqa_chunking.py`](../../scripts/verify_timeqa_chunking.py)). Ghép chunk thành nhóm (chunk dài đúng 100 từ rồi đến chunk cùng mục không kết thúc ở cuối câu thì nối vào nhóm trước), rồi so mỗi nhóm với các đoạn của bản Wikipedia đầu 2021 (60 trang, 1,384 nhóm, so khớp Jaccard 3-gram từ ≥ 0.8):
+**Kiểm chứng chia chunk nội bộ trong đoạn** ([`scripts/data_prep/verify_timeqa_chunking.py`](../../scripts/data_prep/verify_timeqa_chunking.py)). Ghép chunk thành nhóm (chunk dài đúng 100 từ rồi đến chunk cùng mục không kết thúc ở cuối câu thì nối vào nhóm trước), rồi so mỗi nhóm với các đoạn của bản Wikipedia đầu 2021 (60 trang, 1,384 nhóm, so khớp Jaccard 3-gram từ ≥ 0.8):
 
 | Kết quả | Số nhóm | Tỉ lệ |
 |---|---:|---:|

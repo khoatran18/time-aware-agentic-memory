@@ -11,10 +11,10 @@ Tiếp nối [`08_RANGE_PROFILER_AND_ANSWER_METRICS.md`](08_RANGE_PROFILER_AND_A
 | Nhóm | File | Việc |
 |---|---|---|
 | Dữ liệu (đã commit hoặc sẽ commit) | `dataset/eval/capability_probe/questions.jsonl`, `questions_v2.jsonl`, `tune_questions.jsonl`, `valid_questions.jsonl` | 100 câu mỗi bộ: 31 `day`, 34 `relative`, 18 `no_anchor`, 17 `open_end`; mỗi câu có `id`, `question`, `answer` (danh sách phương án), `t_now`, `note` (ngày đã suy ra cho "N năm trước"), `gold_chunk_ids` |
-| | `dataset/eval/capability_probe_subset.json`, `capability_probe_v2_subset.json`, `capability_probe_tune_subset.json`, `capability_probe_valid_subset.json` | Định dạng `*_subset.json` mà `scripts/profile_eval.py` và `scripts/evaluate.py` đọc; `time_start`/`time_end` chỉ là năm tham chiếu để script cũ không lỗi, không phải nhãn khoảng hiệu lực |
+| | `dataset/eval/capability_probe_subset.json`, `capability_probe_v2_subset.json`, `capability_probe_tune_subset.json`, `capability_probe_valid_subset.json` | Định dạng `*_subset.json` mà `scripts/m1_temporal/profile_eval.py` và `scripts/m1_temporal/evaluate.py` đọc; `time_start`/`time_end` chỉ là năm tham chiếu để script cũ không lỗi, không phải nhãn khoảng hiệu lực |
 | Tài liệu | `docs/eval/09_CAPABILITY_PROBE_RESULTS.md`, file này, mục 1.3 và 1.4 của `decisions/11`, mục 1.2 của `03_EVALUATION_PLAN_BY_MECHANISM.md` | Kết quả, quy trình, khai trước |
 | Chạy (trong `local/`, gitignore) | `local/scripts/run_replay_probe.py`, `run_replay_probe_tune.py`, `run_replay_probe_valid.py` | Bản sao của `run_replay.py`, đổi ba chỗ: kho và lần nạp theo bộ, không dùng server GPU (bge-reranker-v2-m3-int8 chạy CPU), chạy song song 3 luồng. Mọi lượt đều dùng cùng cờ `evaluate.py` của cấu hình cũ |
-| | `local/scripts/profile_*.sh` | Chạy Profiler (`scripts/profile_eval.py --ranges`) có vòng thử lại |
+| | `local/scripts/profile_*.sh` | Chạy Profiler (`scripts/m1_temporal/profile_eval.py --ranges`) có vòng thử lại |
 | | `local/results/probe_*.tsv`, `mainunk_*.tsv`, `probe_*_summary.json` | Nhãn cấu hình, thư mục `output/<ts>/`, tổng hợp |
 
 **Không sửa `src/`, `scripts/` hay `configs/`**: mọi thứ chạy bằng script sao chép trong `local/` và các cờ `evaluate.py` đã có.
@@ -44,7 +44,7 @@ flowchart TD
 
 ### Profiler
 
-Chạy `scripts/profile_eval.py --subset <bộ> --ranges`, rồi so `t_req` từng câu với ngày tham chiếu. Model Profiler ghi ở `output/<ts>/config.resolved.yaml` của lần chạy. `t_now` lấy từ đồng hồ máy (script không có cờ riêng), nên **các lượt phải chạy trong ngày 2026-11-03**.
+Chạy `scripts/m1_temporal/profile_eval.py --subset <bộ> --ranges`, rồi so `t_req` từng câu với ngày tham chiếu. Model Profiler ghi ở `output/<ts>/config.resolved.yaml` của lần chạy. `t_now` lấy từ đồng hồ máy (script không có cờ riêng), nên **các lượt phải chạy trong ngày 2026-11-03**.
 
 ### Chạy cấu hình
 

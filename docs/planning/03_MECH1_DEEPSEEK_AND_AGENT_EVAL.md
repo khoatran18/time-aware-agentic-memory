@@ -28,9 +28,9 @@
 | P7 | Temporal + L6 | `a5e602ff4e` (`mrr` 0.558) |
 | P8 | Temporal + L12 | `b73bc37f8c` (`mrr` 0.563) |
 | P9 | Temporal + bge-v2-m3 | `0a1b716ac7` (cấu hình chính cũ, `mrr` 0.620; "Temporal + bge" ở `eval/07` mục 7) |
-| P10 | Temporal X | `2d10bbb571` (cấu hình chính hiện tại; tham số ở `scripts/run_agent_search.py` hằng `X_SETTINGS`); chưa nằm trong 28 cấu hình `test_clean` tháng 10 |
+| P10 | Temporal X | `2d10bbb571` (cấu hình chính hiện tại; tham số ở `scripts/m1_temporal/run_agent_search.py` hằng `X_SETTINGS`); chưa nằm trong 28 cấu hình `test_clean` tháng 10 |
 
-**Agent (5 cấu hình; `scripts/run_agent_search.py`):**
+**Agent (5 cấu hình; `scripts/m1_temporal/run_agent_search.py`):**
 
 | # | Cấu hình | Công cụ | Cờ |
 |---|---|---|---|
@@ -52,15 +52,15 @@
 - **Cross-encoder bge/L12/L6 các lần chạy cũ chạy trên server GPU từ xa** (`TAM_RERANK_REMOTE_URL`, `local/results/rerank_remote.url`; điểm fp16, khóa cache `remote:<model>`), kèm cache điểm `data/model/reranker/score_cache.sqlite`. Với đo thời gian phải quyết: chạy cục bộ CPU (không cache điểm) hay GPU từ xa; ghi rõ lựa chọn vào kết quả. Chạy thử B1 cục bộ: `temporal_search` X mất 4,1 giây lần đầu (nạp model) và 2,2 giây lần sau trên CPU.
 - Profile `opencode_deepseek_flash` đã có `extra_body.thinking.disabled` trong config; ghi vào log "thinking tắt".
 
-**B1. Nối `temporal_search` vào agent — XONG 2026-11-25.** `scripts/run_agent_search.py` có cờ `--temporal-search` (kiểu B hoặc C): dựng `TemporalRetriever` cấu hình X (`X_SETTINGS`, cross-encoder `BAAI/bge-reranker-v2-m3-int8`, `rerank_score_cache` để trống để thời gian là thời gian chấm thật, `top_k` = trần `--k-cap`). `src/tam/tools/vector_tools.py` ghi log `temporal_search timings_ms=...` theo `query_id`. Đã thử không gọi LLM trên Qdrant thật: công cụ có mặt (`vector_search`, `temporal_search`, `read_chunk`); câu "trainer của 1. FC Köln" trả đúng chunk gold `#26` ở hạng 1. 307 test pass. Chưa chạy agent nào.
+**B1. Nối `temporal_search` vào agent — XONG 2026-11-25.** `scripts/m1_temporal/run_agent_search.py` có cờ `--temporal-search` (kiểu B hoặc C): dựng `TemporalRetriever` cấu hình X (`X_SETTINGS`, cross-encoder `BAAI/bge-reranker-v2-m3-int8`, `rerank_score_cache` để trống để thời gian là thời gian chấm thật, `top_k` = trần `--k-cap`). `src/tam/tools/vector_tools.py` ghi log `temporal_search timings_ms=...` theo `query_id`. Đã thử không gọi LLM trên Qdrant thật: công cụ có mặt (`vector_search`, `temporal_search`, `read_chunk`); câu "trainer của 1. FC Köln" trả đúng chunk gold `#26` ở hạng 1. 307 test pass. Chưa chạy agent nào.
 
-**B2. Chạy lại truy xuất trên kho hiện tại (không gọi LLM).** Kho nay có thêm chunk nạp bù không mốc (`test_clean` +110), nên không dùng lại `predictions.jsonl` của tháng 10. Chạy cho 10 cấu hình P1 đến P10 theo đúng cách `eval/07` mục 6 đã chạy (`--mode e2e --profiler output/20261024_143251/profiler.jsonl --extractions output/20261021_230913/extractions.jsonl`, qua `local/scripts/run_replay.py` với `REPLAY_CONFIGS` trỏ tới file cấu hình mới, hoặc gọi thẳng `scripts/evaluate.py`), đổi `--top-k 5`. Profiler đã chạy sẵn nên không gọi LLM. Mỗi dòng `predictions.jsonl` có `timings_ms` (embed, search, fuse_score, rerank, neighbors, total) nhờ bộ đo mới.
+**B2. Chạy lại truy xuất trên kho hiện tại (không gọi LLM).** Kho nay có thêm chunk nạp bù không mốc (`test_clean` +110), nên không dùng lại `predictions.jsonl` của tháng 10. Chạy cho 10 cấu hình P1 đến P10 theo đúng cách `eval/07` mục 6 đã chạy (`--mode e2e --profiler output/20261024_143251/profiler.jsonl --extractions output/20261021_230913/extractions.jsonl`, qua `local/scripts/run_replay.py` với `REPLAY_CONFIGS` trỏ tới file cấu hình mới, hoặc gọi thẳng `scripts/m1_temporal/evaluate.py`), đổi `--top-k 5`. Profiler đã chạy sẵn nên không gọi LLM. Mỗi dòng `predictions.jsonl` có `timings_ms` (embed, search, fuse_score, rerank, neighbors, total) nhờ bộ đo mới.
 
 **B3. Sinh đáp án bằng DeepSeek, 10 cấu hình × 400 câu = 4.000 lần gọi.**
-`scripts/generate_answers.py --profile opencode_deepseek_flash --batch 1 --top-k 5 --prompt v1 --rpm <cao> --workers 15 --cache-dir data/llm_cache/mech1_ds/<cấu hình> --label <cấu hình>`.
+`scripts/m1_temporal/generate_answers.py --profile opencode_deepseek_flash --batch 1 --top-k 5 --prompt v1 --rpm <cao> --workers 15 --cache-dir data/llm_cache/mech1_ds/<cấu hình> --label <cấu hình>`.
 `--batch 1` bắt buộc để token và thời gian là của một câu; `--rpm` đặt cao vì mặc định 12 là hạn mức Gemini. Mỗi dòng `answers.jsonl` có `llm_wall_s`, `retrieval_ms`, và `llm_calls.jsonl` nối được theo `query_id`. Chi phí chưa ước lượng; tính từ số token ngữ cảnh top-5 trước khi hỏi.
 
-**B4. Chạy agent A1 đến A5 trên 400 câu.** `scripts/run_agent_search.py --subset dataset/eval/test_clean_subset.json --collection tam_chunks_dev_test_clean --n 400 --no-thinking --workers 15 --cache-dir data/llm_cache/mech1_agent/<tên> [--kind ...]`. Prompt agent (`--prompt`) **chưa chốt** (các lần cũ dùng P2 hoặc P3, `planning/02` mục 11.11); chọn trước, giữ nguyên cho cả năm cấu hình. Ước tính theo `planning/02` mục 11.11: khoảng 0,02 đến 0,03 USD mỗi 20 câu ở kiểu B, nên khoảng 0,5 USD mỗi cấu hình 400 câu (số suy ra từ lần chạy cũ, chưa đo lại).
+**B4. Chạy agent A1 đến A5 trên 400 câu.** `scripts/m1_temporal/run_agent_search.py --subset dataset/eval/test_clean_subset.json --collection tam_chunks_dev_test_clean --n 400 --no-thinking --workers 15 --cache-dir data/llm_cache/mech1_agent/<tên> [--kind ...]`. Prompt agent (`--prompt`) **chưa chốt** (các lần cũ dùng P2 hoặc P3, `planning/02` mục 11.11); chọn trước, giữ nguyên cho cả năm cấu hình. Ước tính theo `planning/02` mục 11.11: khoảng 0,02 đến 0,03 USD mỗi 20 câu ở kiểu B, nên khoảng 0,5 USD mỗi cấu hình 400 câu (số suy ra từ lần chạy cũ, chưa đo lại).
 
 **B5. Chấm.** Cùng một bộ chấm cho cả hai nhóm: EM, F1, `contains`, từ chối (`src/tam/generation/scoring.py`). Với agent lấy dòng `Answer:` (`score_agent_runs.py`); thống nhất cách chuẩn hóa để không lệch giữa hai nhóm. Δ ghép cặp theo câu ± một sai số chuẩn.
 
@@ -104,7 +104,7 @@
 **Đã làm**
 - [x] Chốt hướng: Cơ chế 1 không graph, thêm phương pháp agent; ablation không đưa vào phép so (`decisions/12`, mục 1 file này).
 - [x] Bộ đo thời gian: `RetrievalTrace.timings_ms`, `BranchHits.embed_ms` (embed, search, fuse_score, rerank, neighbors, total) ở `TemporalRetriever`, `PlainRetriever`, `QdrantStore.search`, ghi vào `predictions.jsonl`.
-- [x] `scripts/generate_answers.py`: `--cache-dir`, `llm_wall_s`, `retrieval_ms`, `query_context` (nối `llm_calls.jsonl`); mới kiểm cú pháp, chưa chạy.
+- [x] `scripts/m1_temporal/generate_answers.py`: `--cache-dir`, `llm_wall_s`, `retrieval_ms`, `query_context` (nối `llm_calls.jsonl`); mới kiểm cú pháp, chưa chạy.
 - [x] B0: Plain RAG = dense; kho dựng bằng prompt v3; `eval/07` mục 6 chạy e2e; cross-encoder cũ chạy server GPU.
 - [x] B1: `--temporal-search` (cấu hình X) trong `run_agent_search.py`; thử không gọi LLM đạt.
 - [x] Docs: `eval/01` mục 11 (kho hiện tại, mốc so với `t_req`, cách chỉnh prompt), `eval/07` mục 6 (ghi chú trước nạp bù), `planning/02` mục 11.10 (lỗi thời), `decisions/README.md`, `decisions/10`, `12`, `16`.
@@ -140,14 +140,14 @@ Sao lưu **ngoài repo**, tại `~/backups_tam/2026-11-25/` (tức `/home/tmkhoa
 - Dữ liệu Qdrant và Neo4j nằm ở thư mục máy chủ (bind mount) nên restart hay xóa container không làm mất. Không chạy `docker compose down -v` hay `docker volume prune` (volume `pgdata` của dự án Postgres khác nằm trong đó).
 - `docker-compose.yml` trỏ Neo4j tới `./docker/neo4j/neo4j_data`, khác `data/neo4j` mà container hiện chạy: dựng lại bằng file này sẽ ra graph rỗng. Phải mount đúng `data/neo4j*`.
 - Khôi phục: dừng container, chép thư mục tương ứng từ bản sao lưu về nguồn, khởi động lại. Chưa thử khôi phục thực tế.
-- Nạp lại từ JSON (khi mất cả dữ liệu): chunk từ `dataset/full_dataset/pages.jsonl`, mốc từ `extractions.jsonl` (`scripts/ingest.py --recreate`, trúng cache `data/llm_cache/ingest*` nếu khóa còn khớp, chưa kiểm), 386 chunk không mốc bằng `local/ingest_eval/vec_fill.py`; graph bằng `local/ingest_eval/graph_build{,_V,_C}.py` từ `judge_out/graph_nodes*.json`. Chưa thử nạp lại thực tế.
+- Nạp lại từ JSON (khi mất cả dữ liệu): chunk từ `dataset/full_dataset/pages.jsonl`, mốc từ `extractions.jsonl` (`scripts/m1_temporal/ingest.py --recreate`, trúng cache `data/llm_cache/ingest*` nếu khóa còn khớp, chưa kiểm), 386 chunk không mốc bằng `local/ingest_eval/vec_fill.py`; graph bằng `local/ingest_eval/graph_build{,_V,_C}.py` từ `judge_out/graph_nodes*.json`. Chưa thử nạp lại thực tế.
 
 ## 10. Prompt Cơ chế 1 và kế hoạch tune (2026-11-25)
 
 **Việc đã làm ngày 2026-11-25 (sau mục 8):**
 - Thử 10 câu `tune` (`dataset/eval/tune10_subset.json`): truy xuất P1–P10 (top-5, e2e, `--no-score-cache`) chạy sạch; trả lời pipeline (DeepSeek, prompt cũ `answer_v1`, 5 câu, 50 lần gọi) sạch; agent A1–A5 (prompt cũ `agent_v3`, 5 câu) sạch: không `llm_error`, không lỗi công cụ, mọi câu dừng bằng `answer`; mỗi cấu hình agent khoảng 0,004 đến 0,006 USD (giá thường). Đây chỉ là kiểm lỗi, không phải kết quả.
 - Đã bắt đầu rồi dừng (bằng PID) lần chạy 100 câu (`tune100`): truy xuất P1–P10 và agent A1–A5 với `agent_v3`; chưa lấy kết quả nào. `output/` giữ nguyên các thư mục chạy dở; cache `data/llm_cache/ds_agent_tune100_*_v3` giữ các lượt đã gọi.
-- Thêm cờ `scripts/evaluate.py --no-score-cache` (tắt `rerank_score_cache` để đo thời gian rerank thật; `temporal_search` của agent đã tắt từ trước).
+- Thêm cờ `scripts/m1_temporal/evaluate.py --no-score-cache` (tắt `rerank_score_cache` để đo thời gian rerank thật; `temporal_search` của agent đã tắt từ trước).
 - Sao lưu dữ liệu Docker ra ngoài repo (mục 9).
 - **Gom và đổi tên prompt** (chi tiết `src/tam/llm/prompts/README.md`): tên dạng `<vai trò>_<cơ chế>.md`, bản cũ vào `archive/`, lệnh cũ (`--prompt v5`, `--prompt-version v3`) vẫn chạy nhờ `ALIASES`. Các prompt nằm trong script đã tách ra file giống hệt nguyên văn (`ingest_m2`, `pair_m2`, `answer_m2`, `answer_m3`, `update_m3`); `answer_m2_chunk` vào `archive/` (chỉ là đối chứng). Tài liệu cũ khác (`process/04`, `05`, `07`, README của `query/`, `ingestion/`) còn nhắc tên cũ `ingestion_time_v1`, `time_extractor_v1`: đã ánh xạ ở `prompts/README.md`, chưa sửa từng chỗ.
 
@@ -194,8 +194,8 @@ Một phần câu "sai" ở mọi hệ không do hệ mà do nhãn. Đây là đ
 
 | Bộ câu hỏi | Chấm bằng | Cách tính điểm | Cần LLM giám khảo? |
 |---|---|---|---|
-| M2 timeline v9 (`first_last_next`, `order_gap`, `list`, `summary`) | `scripts/v9_eval/v9_score.py`, không gọi LLM | Đáp án là danh sách mốc `{date, text}`; ghép mốc dự đoán với mốc chuẩn theo **ngày** (một bên chỉ có năm thì cần trùng năm), nhiều mốc cùng ngày thì chọn theo độ trùng từ khóa của `text`; tính precision, recall, F1, thứ tự, `exact` (đủ, không thừa, đúng thứ tự); `order_gap` là số năm, đúng khi bằng nhau | Không cần: khớp theo ngày nên ít lệch chữ. Điểm yếu nhỏ: ghép theo từ khóa khi nhiều mốc cùng ngày |
-| M3 câu có/không (E current, E historical, F verify_false, C verify_false; khoảng 190 câu mỗi tập) | `scripts/m3_mech3_score.py` (dựa `validate_past_questions.match`), không gọi LLM | So cực tính yes/no ở đầu câu trả lời; câu từ chối ("cannot determine", "no passage...") tính sai | Không cần. Điểm yếu: không đòi nêu giá trị đúng ở `verify_false`; luôn trả "No" đúng 0,44 đến 0,51 tùy tập (valid 65/147, test_clean 76/148), nên phải báo cùng mốc này (`decisions/16`, chấm chặt đã có bảng) |
+| M2 timeline v9 (`first_last_next`, `order_gap`, `list`, `summary`) | `scripts/m2_timeline/v9_eval/v9_score.py`, không gọi LLM | Đáp án là danh sách mốc `{date, text}`; ghép mốc dự đoán với mốc chuẩn theo **ngày** (một bên chỉ có năm thì cần trùng năm), nhiều mốc cùng ngày thì chọn theo độ trùng từ khóa của `text`; tính precision, recall, F1, thứ tự, `exact` (đủ, không thừa, đúng thứ tự); `order_gap` là số năm, đúng khi bằng nhau | Không cần: khớp theo ngày nên ít lệch chữ. Điểm yếu nhỏ: ghép theo từ khóa khi nhiều mốc cùng ngày |
+| M3 câu có/không (E current, E historical, F verify_false, C verify_false; khoảng 190 câu mỗi tập) | `scripts/m3_update/m3_mech3_score.py` (dựa `validate_past_questions.match`), không gọi LLM | So cực tính yes/no ở đầu câu trả lời; câu từ chối ("cannot determine", "no passage...") tính sai | Không cần. Điểm yếu: không đòi nêu giá trị đúng ở `verify_false`; luôn trả "No" đúng 0,44 đến 0,51 tùy tập (valid 65/147, test_clean 76/148), nên phải báo cùng mốc này (`decisions/16`, chấm chặt đã có bảng) |
 | M3 câu giá trị (A direct, direct2..4, F direct, C year; khoảng 130 câu mỗi tập) và E when | cùng `match` | Giá trị: phủ ≥70% từ của gold (so khớp chuỗi con, số "17" khớp "2017"); E when: đúng nếu năm kết thúc nằm trong câu trả lời | **Nên thêm giám khảo cho nhóm này**: khớp 70% từ bỏ lỡ cách viết khác (ví dụ `1993-12-13` so với `13 December 1993` bị tính sai, đã ghi ở `decisions/16`) và có thể chấp nhận câu chứa đáp án sai kèm đáp án đúng |
 
 Kết luận: M2 và phần lớn M3 đủ bao quát bằng luật; chỉ nhóm câu giá trị của M3 (khoảng 40% số câu mech3) nên có LLM giám khảo bổ sung, dùng chung khung `judge_correct` đề xuất cho TimeQA, và kiểm giám khảo bằng duyệt tay một mẫu trước khi tin. Chưa làm.
@@ -340,7 +340,7 @@ Ghi chú: P6 đến P9 mang tham số tối ưu riêng của đợt tháng 10 n�
 
 **Mọi thành phần có thời gian dùng `time_mode = range` và `decay_from = end`** (cấu hình X). Lý do: point và range không phân biệt được trên 200 câu `tune` (pipeline P6 +0,015 z +1,1; P10 −0,005 z −0,4; agent A4 point 0,640, range 0,625, choice 0,635, đều không hơn A2), nên chọn theo nguyên tắc: `range` chấm chồng lấn cả khoảng, phù hợp câu hỏi "between A and B", và X đã dùng range.
 
-Đã sửa: `configs/config.dev.yaml` và `config.prod.yaml` (`time_mode: range`, `decay_from: end`); `scripts/run_agent_search.py` (`--temporal-mode` mặc định `range`). Mặc định tham số hàm trong `scoring.py`, `retriever.py`, `evaluate.py` giữ `start` và `point` để tái tạo được bảng tháng 10 (cấu hình ghi rõ trong tham số).
+Đã sửa: `configs/config.dev.yaml` và `config.prod.yaml` (`time_mode: range`, `decay_from: end`); `scripts/m1_temporal/run_agent_search.py` (`--temporal-mode` mặc định `range`). Mặc định tham số hàm trong `scoring.py`, `retriever.py`, `evaluate.py` giữ `start` và `point` để tái tạo được bảng tháng 10 (cấu hình ghi rõ trong tham số).
 
 **Phải chạy P6 đến P9 theo X (`range`, `end`)** làm bảng chính: số P6 `point` và P7, P9 `start` ở trên chỉ là đối chiếu. A4 và A5 dùng bản `range` (`t_start`, `t_end`); các bản `legacy`, `point`, `choice` ghi làm đối chiếu.
 
@@ -368,7 +368,7 @@ Chưa có: `judge_correct`, độ trễ chính thức, `valid`, `test_clean`.
 
 ## 16. LLM judge `judge_correct` (thiết kế và thử, 2026-11-26)
 
-**Model:** GLM-5.3 qua OpenCode Go (`opencode_glm_5_3`; khác họ DeepSeek). Gọi thử 2026-11-25: cần header `x-opencode-session` (như DeepSeek), trả `usage` đầy đủ; `reasoning_tokens` = 0 trên các lần thử (thinking tắt nhận được, mới thử vài prompt). Mỗi cặp (câu hỏi, đáp án) một lần gọi; cache riêng `data/llm_cache/judge_*`; `scripts/judge_answers.py` ghi `judgments.jsonl` kèm `llm_calls.jsonl`.
+**Model:** GLM-5.3 qua OpenCode Go (`opencode_glm_5_3`; khác họ DeepSeek). Gọi thử 2026-11-25: cần header `x-opencode-session` (như DeepSeek), trả `usage` đầy đủ; `reasoning_tokens` = 0 trên các lần thử (thinking tắt nhận được, mới thử vài prompt). Mỗi cặp (câu hỏi, đáp án) một lần gọi; cache riêng `data/llm_cache/judge_*`; `scripts/m1_temporal/judge_answers.py` ghi `judgments.jsonl` kèm `llm_calls.jsonl`.
 
 **Đầu vào:** câu hỏi (có mốc), danh sách đáp án vàng, các đoạn văn hệ có khi trả lời (pipeline: top-5; agent: các chunk thấy trong vết công cụ, tối đa 20), số thứ tự các đoạn hệ đã trích, đáp án hệ (dòng `Answer:`). Không đưa tên hệ.
 

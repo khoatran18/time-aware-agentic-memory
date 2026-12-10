@@ -331,9 +331,9 @@ Chọn Qdrant vì design 02 đã dùng cú pháp Qdrant, hỗ trợ dense + spar
 
 - `docker compose up -d qdrant`
 - `pytest tests/` xanh.
-- `python scripts/ingest.py --subset local` nạp 37 trang, in số chunk nạp / bỏ (không có mốc thời gian) / bỏ (hash trùng).
+- `python scripts/m1_temporal/ingest.py --subset local` nạp 37 trang, in số chunk nạp / bỏ (không có mốc thời gian) / bỏ (hash trùng).
 - `python scripts/ask.py "Luật năm 2020 quy định gì?"` trả bản 2018 (TH2), không trả bản 2021 (chặn tương lai).
-- `python scripts/evaluate.py --subset local` in EM/F1 của hệ time-aware và baseline; log và kết quả nằm trong `output/<timestamp>/`.
+- `python scripts/m1_temporal/evaluate.py --subset local` in EM/F1 của hệ time-aware và baseline; log và kết quả nằm trong `output/<timestamp>/`.
 
 ### 6.2 Test bằng cách gọi thẳng hàm, không cần chạy agent hay đồ thị
 

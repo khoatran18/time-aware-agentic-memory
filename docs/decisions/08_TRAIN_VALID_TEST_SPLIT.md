@@ -1,6 +1,6 @@
 # Quyết định 08: tách tập train, valid, test cho bộ đánh giá
 
-**Ngày:** 2026-10-20. **Trạng thái:** **đã tạo các bộ con (2026-10-21), chưa nạp kho và chưa chạy Profiler** (hoãn vì hạn mức API Gemini miễn phí chưa đủ). Code lấy mẫu: `src/tam/evaluation/splits.py`, `scripts/make_splits.py` (3 test).
+**Ngày:** 2026-10-20. **Trạng thái:** **đã tạo các bộ con (2026-10-21), chưa nạp kho và chưa chạy Profiler** (hoãn vì hạn mức API Gemini miễn phí chưa đủ). Code lấy mẫu: `src/tam/evaluation/splits.py`, `scripts/data_prep/make_splits.py` (3 test).
 
 **Cập nhật 2026-10-24:** đã nạp kho và chạy Profiler cho `tune` (595 câu: 400 gốc + 195 câu `real` có trang không trùng `valid`/`test_clean`), `valid` (399 câu, bỏ 1 câu nhãn hỏng) và `test_clean` (400/400). Đã chọn phương pháp và quét tham số trên `tune`, xác nhận trên `valid`; `test_clean` đã chạy một lần (28 cấu hình). Kết quả: [`eval/07`](../eval/07_TUNE_VALID_RESULTS.md).
 
@@ -66,7 +66,7 @@ Sai số chuẩn của `mrr` khoảng 0.02 ở 400 câu. So ghép cặp hai cấ
 
 ## Đã tạo (2026-10-21, chế độ `pooled`)
 
-`python scripts/make_splits.py` (seed 42, không gọi LLM, không nạp kho) ghi `dataset/eval/{tune,valid,test_clean}_subset.json` và CSV danh sách câu. **Chia lại theo quyết định của người dùng:** D/train và D/test cùng một phân phối (câu do người viết; xem số liệu so sánh trong lịch sử trao đổi: kiểu câu, độ dài, domain gần nhau, hơn nhau ở số relation), nên gộp lại làm một kho D rồi chia; chỉ loại các `idx` đã nằm trong `real`/`local`, **không loại trang**.
+`python scripts/data_prep/make_splits.py` (seed 42, không gọi LLM, không nạp kho) ghi `dataset/eval/{tune,valid,test_clean}_subset.json` và CSV danh sách câu. **Chia lại theo quyết định của người dùng:** D/train và D/test cùng một phân phối (câu do người viết; xem số liệu so sánh trong lịch sử trao đổi: kiểu câu, độ dài, domain gần nhau, hơn nhau ở số relation), nên gộp lại làm một kho D rồi chia; chỉ loại các `idx` đã nằm trong `real`/`local`, **không loại trang**.
 
 | Tập | Câu | Trang | Chunk | Nguồn câu | Domain |
 |---|---:|---:|---:|---|---|

@@ -24,7 +24,7 @@ Graph lý tưởng đưa tầng 1 về 1.0 theo định nghĩa, nên nó cho **c
 
 ## Cách tạo dữ liệu (không LLM)
 
-`python scripts/build_timeline_gold.py --subset real` (module `tam.evaluation.timeline_gold`):
+`python scripts/m2_timeline/build_timeline_gold.py --subset real` (module `tam.evaluation.timeline_gold`):
 
 1. Lấy mọi câu hỏi `hard` của TimeQA (C và D, mọi split) thuộc các trang của bộ con; mỗi `(page_id, relation, q_index)` một dòng (C và D trùng sự kiện, bỏ trùng).
 2. Gộp theo **ô** (trang, quan hệ). Trong ô, gộp theo giá trị đáp án (chuẩn hóa) thành **sự kiện**: `start` = đầu nhỏ nhất, `end` = cuối lớn nhất của các cửa sổ chú thích có giá trị đó; `chunk_ids` = các chunk chứa đáp án (suy từ vị trí ký tự bằng `gold_paragraph_indices`, cùng cách nhãn chunk của Cơ chế 1).
@@ -110,7 +110,7 @@ Khuôn bản ghi tay (một dòng JSON mỗi câu, cùng schema với `timeline_
 3. Nếu oracle hơn rõ vector ở ít nhất một loại có ý nghĩa (liệt kê/đếm/kế nhiệm), làm trích xuất ~20 ô (tầng 1) rồi toàn bộ.
 4. Chốt trên bộ giữ riêng, một lần.
 
-Chi phí lần gọi LLM ở bước 2: khoảng 1,019 câu `reliable` × 3 phương án; ngữ cảnh ngắn (vài chục đến vài trăm token), gộp lô được như `scripts/generate_answers.py`.
+Chi phí lần gọi LLM ở bước 2: khoảng 1,019 câu `reliable` × 3 phương án; ngữ cảnh ngắn (vài chục đến vài trăm token), gộp lô được như `scripts/m1_temporal/generate_answers.py`.
 
 ## Hạn chế
 
@@ -123,5 +123,5 @@ Chi phí lần gọi LLM ở bước 2: khoảng 1,019 câu `reliable` × 3 phư
 ## Liên quan
 
 - Thiết kế và giả thuyết: [`decisions/10`](../decisions/10_TIMELINE_GRAPH_AND_VECTOR_LINK.md).
-- Mã: `src/tam/evaluation/{timeline_gold,metrics_timeline}.py`, `scripts/build_timeline_gold.py`, `tests/test_timeline_eval.py`.
+- Mã: `src/tam/evaluation/{timeline_gold,metrics_timeline}.py`, `scripts/m2_timeline/build_timeline_gold.py`, `tests/test_timeline_eval.py`.
 - Dữ liệu sinh ra: `dataset/eval/timeline_gold_real.json`, `dataset/eval/timeline_questions_real.jsonl`.

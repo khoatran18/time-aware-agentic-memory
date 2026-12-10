@@ -15,7 +15,7 @@ Bảng tra nhanh, dùng khi cần trả lời "đồ án đã có gì, chưa có
 | Ghi đồ thị (`GraphSink`, Neo4j) | Chưa | Cơ chế 2 và 3 |
 | Mốc ở mức sự việc (không phải mức chunk) | Chưa | Cần đồ thị |
 
-Điểm vào: `scripts/ingest.py`. Biến thể bằng tham số: `--dry-run` (không ghi Qdrant), `--recreate`, `--limit-pages`, `--no-cache`, `--refresh-cache`.
+Điểm vào: `scripts/m1_temporal/ingest.py`. Biến thể bằng tham số: `--dry-run` (không ghi Qdrant), `--recreate`, `--limit-pages`, `--no-cache`, `--refresh-cache`.
 
 ## Retrieval (tầng 3)
 
@@ -27,7 +27,7 @@ Bảng tra nhanh, dùng khi cần trả lời "đồ án đã có gì, chưa có
 | Cách chấm `end` A / B / C | **Đã code, mặc định C** (`retrieval.end_mode`: `open` = A, `decay` = B, `stored` = C; cần `end_status` trong kho) | [`decisions/02`](../decisions/02_END_TIME_ONGOING.md) |
 | Mở rộng chunk liền kề (trước, sau) | **Đã code, mặc định tắt** (`retrieval.neighbor_window`; `evaluate.py --neighbors 1`). Kết quả ở `RetrievalResult.neighbors`, không xếp hạng, vẫn qua hard filter | `eval/01` mục 10 |
 | Cross-encoder rerank (top-20 sau `Final`, `replace` hoặc `mix`) | **Đã code, mặc định tắt** (`retrieval.rerank`, `src/tam/retrieval/temporal/rerank.py`; `evaluate.py --rerank`). Cải thiện lớn nhất đã đo, mục 6.18 | [`decisions/07`](../decisions/07_RANKING_AND_TIME_RANGE_PROPOSALS.md) đề xuất 4 |
-| Mốc thời gian suy từ chunk liền kề | **Đã code, không bật** (`scripts/infer_neighbor_time.py`, `retrieval.inferred_factor`); kết quả trung tính | `decisions/07` đề xuất 11 |
+| Mốc thời gian suy từ chunk liền kề | **Đã code, không bật** (`scripts/m1_temporal/infer_neighbor_time.py`, `retrieval.inferred_factor`); kết quả trung tính | `decisions/07` đề xuất 11 |
 | Baseline plain RAG (`dense`, `bm25`, `hybrid`) | **Đã code** (`src/tam/retrieval/baseline.py`, `evaluate.py --method`) | `eval/03` đợt 1 |
 | Số đo từng bước (ứng viên, lọc cứng, trước/sau điểm thời gian, Profiler) | **Đã code** (`src/tam/evaluation/funnel.py`, trong `metrics.json`) | `eval/03` đợt 2 |
 | Nhánh chunk không mốc, `T_unknown` | **Đã code, mặc định tắt** (`ingest.py --keep-undated`, `retrieval.t_unknown`) | [`decisions/04`](../decisions/04_UNDATED_CHUNKS.md) |
@@ -46,9 +46,9 @@ Bảng tra nhanh, dùng khi cần trả lời "đồ án đã có gì, chưa có
 
 | | Trạng thái | Ở đâu |
 |---|---|---|
-| Dựng bộ câu hỏi, nhãn chunk đúng (bộ local 40 câu) | **Có** | `scripts/make_eval_subset.py`, `src/tam/evaluation/subset.py` |
-| Hit@k, MRR, rò rỉ tương lai (chế độ `oracle` và `e2e`; bỏ điểm thời gian; lọc cứng domain) | **Có**: 1 bộ truy xuất, 5 cấu hình chạy | `scripts/evaluate.py`, `src/tam/evaluation/retrieval_eval.py` |
-| Báo cáo ingestion và Profiler | **Có** | `scripts/ingestion_report.py`, `src/tam/evaluation/{ingestion,profiler}_report.py` |
+| Dựng bộ câu hỏi, nhãn chunk đúng (bộ local 40 câu) | **Có** | `scripts/data_prep/make_eval_subset.py`, `src/tam/evaluation/subset.py` |
+| Hit@k, MRR, rò rỉ tương lai (chế độ `oracle` và `e2e`; bỏ điểm thời gian; lọc cứng domain) | **Có**: 1 bộ truy xuất, 5 cấu hình chạy | `scripts/m1_temporal/evaluate.py`, `src/tam/evaluation/retrieval_eval.py` |
+| Báo cáo ingestion và Profiler | **Có** | `scripts/m1_temporal/ingestion_report.py`, `src/tam/evaluation/{ingestion,profiler}_report.py` |
 | Bộ thật (400 câu, 8 domain × 50) | Chưa (quyết định tạm) | `docs/process/06_EVAL_SUBSET.md` |
 | Tinh chỉnh `λ`, `W1/W2` trên `D/train` | Chưa | `docs/process/06_EVAL_SUBSET.md` |
 

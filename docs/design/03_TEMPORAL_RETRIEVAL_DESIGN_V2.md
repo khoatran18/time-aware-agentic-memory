@@ -128,7 +128,7 @@ Số liệu kho thật (6880 chunk, prompt `v1`): `known` 3974 (57.8%), `unknown
 | `v2` | Thứ tự quyết định cho `end`: sự việc một lần / nhiều mốc / chunk mở đầu / tình huống bắt đầu; "hôm sau còn đúng không?" | Thử 3 trang: `unknown` tăng 9 → 19. **Chưa đo bằng truy xuất** |
 | `v3` | v2 + tách "giai đoạn riêng" với "một nhiệm kỳ đang diễn ra" | Thử 3 trang: ≈ v2 (75 known / 16 unknown). **Chưa đo bằng truy xuất** |
 
-Quy ước: sửa prompt thì tạo file `_v<N+1>`, không ghi đè (cache LLM khóa theo nội dung prompt). Chọn bằng `scripts/ingest.py --prompt-version`, nên nạp vào collection riêng.
+Quy ước: sửa prompt thì tạo file `_v<N+1>`, không ghi đè (cache LLM khóa theo nội dung prompt). Chọn bằng `scripts/m1_temporal/ingest.py --prompt-version`, nên nạp vào collection riêng.
 
 ---
 

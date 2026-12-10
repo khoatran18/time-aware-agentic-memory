@@ -6,7 +6,7 @@ Ghi 2026-11-15. Tổng hợp một chỗ để đưa vào báo cáo. Phân tích
 
 - **Dữ liệu:** 600 câu v9 thuộc split tune (195 trang có trong graph Neo4j và đủ chunk trong kho vector `tam_chunks_dev_tune`); loại `list` 214, `first_last_next` 165, `order_gap` 157, `summary` 64. Bộ con: `dataset/eval/v9_graph203_subset.json`.
 - **LLM:** `opencode_deepseek_flash` (OpenCode Go, DeepSeek V4.1 Flash). Mỗi cấu hình chạy một lần cho mỗi chế độ; mọi lần gọi qua cache.
-- **Chấm:** `scripts/v9_eval/v9_score.py` (exact, F1 theo mốc), cùng thước đo cho mọi cấu hình.
+- **Chấm:** `scripts/m2_timeline/v9_eval/v9_score.py` (exact, F1 theo mốc), cùng thước đo cho mọi cấu hình.
 - **Nhãn cấu hình (mục 14):** a dense thuần; b hybrid (dense + BM25); d hybrid + sự kiện của chunk (không đi ô); f graph + vector (f: `graph`; f′: `graph_tb`; f″: `graph_tt`); g agent A; h agent B; i agent B + graph. c (có lọc thời gian) và e (graph không vector) bỏ vì không áp dụng được cho câu neo vào sự kiện (chỉ 78/600 câu có năm).
 
 ## 2. Kết quả
@@ -76,7 +76,7 @@ Theo loại, exact: i — `first_last_next` 0,89, `list` 0,81, `order_gap` 0,98,
 **Ghi chú.**
 1. Số tuyệt đối không so thẳng với a, b, g, h (đo trên 600 câu, kho vector chưa có chunk bù); kho tune nay có thêm 97 chunk nên a, b có thể lệch nhẹ nếu đo lại, chưa đo.
 2. Số trúng cache cục bộ trong lần d, f: 75/2.476 (cùng prompt giữa các cấu hình trong một lần chạy, không phải cache cũ).
-3. Thư mục thô: `output/20261117_115607` (d, f, f′, f″; 2.476 mục, 311 s) và `output/20261117_115405` (i; 619 câu, `stop_reason` đều là `answer`). Lệnh: `THINKING=off WORKERS=30 SUBSET=dataset/eval/v9_graph_tune_subset.json python3 -I scripts/v9_eval/v9_fixed_eval.py`; `python3 scripts/run_agent_search.py --subset dataset/eval/v9_graph_tune_subset.json --n 1000 --prompt v5 --workers 30 --no-thinking --kind B --graph --normalize-page-names`.
+3. Thư mục thô: `output/20261117_115607` (d, f, f′, f″; 2.476 mục, 311 s) và `output/20261117_115405` (i; 619 câu, `stop_reason` đều là `answer`). Lệnh: `THINKING=off WORKERS=30 SUBSET=dataset/eval/v9_graph_tune_subset.json python3 -I scripts/m2_timeline/v9_eval/v9_fixed_eval.py`; `python3 scripts/m1_temporal/run_agent_search.py --subset dataset/eval/v9_graph_tune_subset.json --n 1000 --prompt v5 --workers 30 --no-thinking --kind B --graph --normalize-page-names`.
 
 ## 5. Kết quả trên tập valid (554 câu, thinking tắt)
 
@@ -155,7 +155,7 @@ Thư mục thô (chỉ có trên máy): a, b `output/20261117_175918`; d, f, f�
 
 Thêm cấu hình **C**: agent có đủ ba nhóm công cụ (text `list_pages`/`grep`/`read_page`, vector `vector_search`/`read_chunk`, graph `timeline`/`events_of_chunk`). Cài bằng `--kind C` (kiểu A và B không đổi); mỗi lần chạy ghi thêm `run_meta.json` (kiểu, công cụ, thinking, mô hình, prompt, bộ câu, luồng, cache). Prompt `agent_v5.md` giữ nguyên (không nêu tên công cụ). Mô hình `deepseek-v4.1-flash` qua OpenCode, `extra_body: {thinking: {type: disabled}}` (đủ với model này, không cần `reasoning_effort`). Cache riêng `data/llm_cache/agent_nothink_C/` (khóa cache có `tools_key`, nên không lẫn với A/B).
 
-Lệnh: `python3 scripts/run_agent_search.py --subset dataset/eval/v9_graph_tune_subset.json --n 1000 --prompt v5 --workers 20 --no-thinking --kind C --graph --normalize-page-names` (chạy hai lượt: lượt sau chạy bù các câu `llm_error`, lấy phần đã xong từ cache). Thư mục kết quả cuối: `output/20261120_172436` (619/619 `answer`, 0 `llm_error`).
+Lệnh: `python3 scripts/m1_temporal/run_agent_search.py --subset dataset/eval/v9_graph_tune_subset.json --n 1000 --prompt v5 --workers 20 --no-thinking --kind C --graph --normalize-page-names` (chạy hai lượt: lượt sau chạy bù các câu `llm_error`, lấy phần đã xong từ cache). Thư mục kết quả cuối: `output/20261120_172436` (619/619 `answer`, 0 `llm_error`).
 
 | Cấu hình | exact | F1 | `first_last_next` | `list` | `order_gap` | `summary` | token vào/câu | lượt/câu | USD (619 câu) |
 |---|---|---|---|---|---|---|---|---|---|

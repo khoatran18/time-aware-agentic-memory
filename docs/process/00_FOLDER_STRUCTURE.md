@@ -98,10 +98,10 @@ time-aware-agentic-memory/
 │       ├── update_m3.md, answer_m3.md, agent_m3.md                   #   Cơ chế 3
 │       └── archive/                 #     bản cũ: agent_v1..v4, answer_v1..v4, answer_m2_chunk, ingestion_time_v1/v2, time_extractor_v1
 │   (prompt_files.py cạnh prompts/: tìm file, ánh xạ tên cũ như agent_v5, ingestion_time_v3)
-├── scripts/build_text_corpus.py     # Dựng data/text_corpus từ pages.jsonl và 3 bộ con (không gọi LLM)
-├── scripts/run_agent_search.py      # Chạy agent kiểu A (mặc định) hoặc B (--kind B, kho Qdrant) trên bộ con câu hỏi (GỌI LLM): --prompt, --pick, --workers, --max-steps (mặc định 5), --no-budget-notice, --no-cache, --repeat-id
-├── scripts/make_v9_graph_subset.py  # Bộ con câu v9 thuộc trang đã có trong graph (không gọi LLM) -> dataset/eval/v9_graph_subset.json
-├── scripts/score_agent_runs.py      # Chấm lại các lần chạy agent đã có (KHÔNG gọi LLM): chấm theo dòng Answer, chia nhóm lỗi (thấy mà không chốt / tìm không ra), ước USD
+├── scripts/m1_temporal/build_text_corpus.py     # Dựng data/text_corpus từ pages.jsonl và 3 bộ con (không gọi LLM)
+├── scripts/m1_temporal/run_agent_search.py      # Chạy agent kiểu A (mặc định) hoặc B (--kind B, kho Qdrant) trên bộ con câu hỏi (GỌI LLM): --prompt, --pick, --workers, --max-steps (mặc định 5), --no-budget-notice, --no-cache, --repeat-id
+├── scripts/m2_timeline/make_v9_graph_subset.py  # Bộ con câu v9 thuộc trang đã có trong graph (không gọi LLM) -> dataset/eval/v9_graph_subset.json
+├── scripts/m1_temporal/score_agent_runs.py      # Chấm lại các lần chạy agent đã có (KHÔNG gọi LLM): chấm theo dòng Answer, chia nhóm lỗi (thấy mà không chốt / tìm không ra), ước USD
 ├── tests/
 │   ├── test_text_corpus.py          #   17 test: dựng kho, grep, read_page, list_pages
 │   ├── test_vector_tools.py         #   11 test: công cụ B trên kho giả

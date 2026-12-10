@@ -34,7 +34,7 @@ Kết quả đo Cơ chế 1 (truy xuất thời gian, chỉ vector, không graph
 
 **Đầu vào của judge (mỗi câu):** câu hỏi (có nêu mốc thời gian), danh sách gold, các đoạn hệ đã có khi trả lời (pipeline: top-5 đoạn từ Qdrant theo `context_ids`; agent: các đoạn thấy trong kết quả công cụ, tối đa 20), danh sách số đoạn hệ nêu làm bằng chứng, và đáp án của hệ (hoặc "không trả lời").
 
-**Đầu ra của judge (schema `Judgment`, `scripts/judge_answers.py`, ghi vào `judgments.jsonl`):**
+**Đầu ra của judge (schema `Judgment`, `scripts/m1_temporal/judge_answers.py`, ghi vào `judgments.jsonl`):**
 
 | Trường | Giá trị | Ý nghĩa |
 |---|---|---|
@@ -88,7 +88,7 @@ Nguyên nhân: pipeline chỉ thấy top-5, nên khi từ chối thường là v
 
 ## 3. Vì sao A1 chưa có điểm judge dùng được
 
-A1 **đã đo** EM, F1, contains, từ chối (0,595 / 0,671 / 0,655 / 0,115) và **đã chạy judge 200 câu**, nhưng các điểm judge của A1 không dùng được. Nguyên nhân: judge cần "các đoạn hệ đã thấy". Với agent, mã (`agent_passages` trong `scripts/judge_answers.py`) chỉ tách đoạn từ kết quả công cụ có dạng chunk của `vector_search` (`/wiki/<Trang>#<id> (<khoảng hiệu lực>) <văn bản>`). `grep` và `read_page` của A1 trả định dạng khác (tên trang, số đoạn, trích dòng; `read_page` trả cả trang), nên regex không tách được gì: `n_passages = 0` cho cả 200 câu. Judge không có đoạn nào để đối chiếu, nên `grounded` = 0, `bịa` = 0,405 (đáp án nào cũng bị coi là không có trong đoạn), recall = precision = 0; `judge nghiêm/rộng` của A1 chỉ dựa vào đáp án và gold nên cũng chưa tin được. A3 (grep + vector) chỉ thiếu phần `grep`/`read_page`, nên các cột đoạn văn bị hụt một phần. Cách sửa: cho `agent_passages` đọc cả kết quả `grep` và `read_page` rồi chấm lại A1, A3 (~400 lần gọi GLM); chưa làm, chờ người dùng đồng ý.
+A1 **đã đo** EM, F1, contains, từ chối (0,595 / 0,671 / 0,655 / 0,115) và **đã chạy judge 200 câu**, nhưng các điểm judge của A1 không dùng được. Nguyên nhân: judge cần "các đoạn hệ đã thấy". Với agent, mã (`agent_passages` trong `scripts/m1_temporal/judge_answers.py`) chỉ tách đoạn từ kết quả công cụ có dạng chunk của `vector_search` (`/wiki/<Trang>#<id> (<khoảng hiệu lực>) <văn bản>`). `grep` và `read_page` của A1 trả định dạng khác (tên trang, số đoạn, trích dòng; `read_page` trả cả trang), nên regex không tách được gì: `n_passages = 0` cho cả 200 câu. Judge không có đoạn nào để đối chiếu, nên `grounded` = 0, `bịa` = 0,405 (đáp án nào cũng bị coi là không có trong đoạn), recall = precision = 0; `judge nghiêm/rộng` của A1 chỉ dựa vào đáp án và gold nên cũng chưa tin được. A3 (grep + vector) chỉ thiếu phần `grep`/`read_page`, nên các cột đoạn văn bị hụt một phần. Cách sửa: cho `agent_passages` đọc cả kết quả `grep` và `read_page` rồi chấm lại A1, A3 (~400 lần gọi GLM); chưa làm, chờ người dùng đồng ý.
 
 ## 4. Kết quả
 **Phạm vi:** `tune100` + `tune100c` (200 câu), `m1_v4`, top-5, DeepSeek flash (thinking tắt), chỉ `time_mode = range`, `decay_from = end`. Judge: GLM-5.3 (`opencode_glm_5_3`, thinking tắt), prompt `judge_m1.md`, đủ 200 câu mỗi hệ (30 lượt chạy × 100 câu, không lỗi). Chưa đụng `valid`, `test_clean`. Mỗi cấu hình chạy một lần. Bảng sinh bởi `local/scripts/final_table.py` (kết quả `local/results/final_table.json`); thư mục judge ghi trong `local/logs/rest2/status.json`; log `local/logs/rest2/`, chạy bằng `local/scripts/run_rest2.py` (10 luồng DeepSeek + 10 luồng GLM theo lời người dùng sau khi 20 + 20 gây 429).
@@ -254,7 +254,7 @@ Thư mục dở dang không dùng cho bảng (giữ nguyên): `20261125_2352*`, 
 
 ## 7. Đợt 395 câu `tune` còn lại và gộp 595 câu (2026-11-26)
 
-Đo nốt phần `tune` chưa đo: `tune` có 595 câu (400 câu gốc + 195 câu thêm từ `real`, `scripts/extend_tune_with_real.py`), đã đo 200 (`tune100` + `tune100c`), còn **395 câu**. Không đụng `valid`, `test_clean`. Nguồn các bảng: `local/scripts/final595.py` (điểm), `local/scripts/cost_time395.py` (chi phí, thời gian), kết quả thô `local/results/final595.json`.
+Đo nốt phần `tune` chưa đo: `tune` có 595 câu (400 câu gốc + 195 câu thêm từ `real`, `scripts/data_prep/extend_tune_with_real.py`), đã đo 200 (`tune100` + `tune100c`), còn **395 câu**. Không đụng `valid`, `test_clean`. Nguồn các bảng: `local/scripts/final595.py` (điểm), `local/scripts/cost_time395.py` (chi phí, thời gian), kết quả thô `local/results/final595.json`.
 
 ### 7.1 Cách làm và khác biệt so với 200 câu
 
@@ -262,7 +262,7 @@ Thư mục dở dang không dùng cho bảng (giữ nguyên): `20261125_2352*`, 
 - **Cấu hình giữ như 200 câu:** `m1_v4`, top-5, `time_mode = range`, `decay_from = end`, DeepSeek flash (thinking tắt), judge GLM-5.3 (`judge_m1`, thinking tắt), 15 hệ P1 đến P10 và A1 đến A5, mỗi hệ một lần.
 - **Khác 1: cross-encoder chạy trên GPU Kaggle.** Cross-encoder (bge-reranker-v2-m3-int8, MiniLM L6, L12) của P3 đến P5, P7 đến P10 và `temporal_search` của A4, A5 gọi server `/rerank` qua đường hầm Cloudflare (`TAM_RERANK_REMOTE_URL`, `TAM_RERANK_REMOTE_ALL=1`). Điểm fp16 trên GPU khác nhẹ điểm int8 trên CPU của 200 câu cũ (khóa cache điểm riêng `remote:`). Khi gộp 595 câu, xếp hạng trong cùng một hệ có thể lệch nhẹ vì lý do này. Mọi lượt truy xuất đều bật `--no-score-cache`.
 - **Khác 2: judge GLM-5.3 chấm đủ 395 câu** (phần 3, 4 chấm làm hai đợt, cùng judge, cùng prompt); điểm judge tính trên 395 và 595 câu.
-- **Khác 3: A1, A3, A5 đã chấm lại.** `agent_passages` trong `scripts/judge_answers.py` đã sửa để đọc cả kết quả `read_page` và `grep` (agent kind A, C); chấm lại A1, A3, A5 trên 200 câu cũ và phần 1, 2; phần 3, 4 chấm bằng bản đã sửa. Mục 3 ở trên (mô tả lỗi) vẫn đúng cho lần chấm cũ; **số liệu của A1, A3 trong mục 4 là số cũ, dùng số ở mục 7**. Trên 200 câu cũ: A1 recall 0,000 lên 0,950, grounded 0,000 lên 0,880, lenient 0,620 lên 0,770; A3 recall 0,810 lên 0,970, lenient 0,745 lên 0,795; hallucinated về 0,000 ở cả hai.
+- **Khác 3: A1, A3, A5 đã chấm lại.** `agent_passages` trong `scripts/m1_temporal/judge_answers.py` đã sửa để đọc cả kết quả `read_page` và `grep` (agent kind A, C); chấm lại A1, A3, A5 trên 200 câu cũ và phần 1, 2; phần 3, 4 chấm bằng bản đã sửa. Mục 3 ở trên (mô tả lỗi) vẫn đúng cho lần chấm cũ; **số liệu của A1, A3 trong mục 4 là số cũ, dùng số ở mục 7**. Trên 200 câu cũ: A1 recall 0,000 lên 0,950, grounded 0,000 lên 0,880, lenient 0,620 lên 0,770; A3 recall 0,810 lên 0,970, lenient 0,745 lên 0,795; hallucinated về 0,000 ở cả hai.
 - **Luồng:** DeepSeek 6 luồng, GLM 6 luồng (hạ từ 10 do 429). DeepSeek tự tạm dừng ở khung giá ×2 (mục 7.6).
 - **ONNX mở thừa luồng:** `fastembed` tạo embedding cho câu hỏi bằng ONNX trên CPU, tự ghim luồng lên mọi nhân và bỏ qua `taskset`, làm CPU lên 75–85%. Đã thêm biến `TAM_EMBED_THREADS` (`src/tam/embedding/providers/fastembed.py`), đặt 1 luồng mỗi tiến trình thì CPU còn khoảng 10%. Không đổi model, kết quả không đổi.
 
@@ -432,7 +432,7 @@ A4, A5 trên CPU (200 câu cũ, chạy lúc máy tải nặng, không sạch): t
 
 ### 7.7 Dấu vết
 
-Mọi thư mục dưới `output/` (không xóa). Trạng thái: `local/logs/rest395/status.json` (và `status_timing.json`, `local/logs/rejudge_A/status.json`, `status_A5.json`, `local/logs/judge_rest98/status.json`), log từng việc ở cùng thư mục; điều phối: `local/scripts/run_rest395.py` (chạy chính, `TIMING_ONLY=1` cho pha đo thời gian), `local/scripts/rejudge_A.py` (chấm lại A1, A3). Cache LLM: `data/llm_cache/ds_r395_*` (DeepSeek), `judge_glm_r395_*` và `judge_glm_fixA_*` (judge). Bản cũ của doc này trước khi gộp: `local/results/doc14_before_395.md`; bản cũ của `scripts/judge_answers.py`: `local/scripts/judge_answers.before_fix.py`.
+Mọi thư mục dưới `output/` (không xóa). Trạng thái: `local/logs/rest395/status.json` (và `status_timing.json`, `local/logs/rejudge_A/status.json`, `status_A5.json`, `local/logs/judge_rest98/status.json`), log từng việc ở cùng thư mục; điều phối: `local/scripts/run_rest395.py` (chạy chính, `TIMING_ONLY=1` cho pha đo thời gian), `local/scripts/rejudge_A.py` (chấm lại A1, A3). Cache LLM: `data/llm_cache/ds_r395_*` (DeepSeek), `judge_glm_r395_*` và `judge_glm_fixA_*` (judge). Bản cũ của doc này trước khi gộp: `local/results/doc14_before_395.md`; bản cũ của `scripts/m1_temporal/judge_answers.py`: `local/scripts/judge_answers.before_fix.py`.
 
 | Hệ | Phần | Thư mục trả lời / agent | Thư mục truy xuất | Thư mục judge | Judge chấm lại (A1, A3, A5) |
 |---|---|---|---|---|---|

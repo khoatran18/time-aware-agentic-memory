@@ -19,7 +19,7 @@ Chạy lại **toàn bộ 142 kịch bản đã chạy ở bộ local** (cùng c
 | LLM nạp kho | Gemini 3.5 flash-lite gọi thẳng API Google (có structured output); `output/20261020_143820/extractions.jsonl` |
 | LLM Profiler | Gemini 3.1 flash-lite gọi thẳng; `output/20261020_144033/profiler.jsonl`, 400/400 câu, 0 lỗi |
 | Chế độ | `e2e` (Profiler lấy `t_req` từ câu hỏi), mức `hard`, `top_k` 5, `top_n` 50 |
-| Chạy | `local/scripts/run_real_eval.py` (không gọi LLM), 142 lần, 0 lỗi, rồi thêm lưới chunk liền kề 32 lần (`local/scripts/run_neighbors.py`); gom bằng `scripts/summarize_runs.py`, vẽ bằng `scripts/plot_results.py`, phễu bằng `scripts/funnel_real.py` |
+| Chạy | `local/scripts/run_real_eval.py` (không gọi LLM), 142 lần, 0 lỗi, rồi thêm lưới chunk liền kề 32 lần (`local/scripts/run_neighbors.py`); gom bằng `scripts/m1_temporal/summarize_runs.py`, vẽ bằng `scripts/m1_temporal/plot_results.py`, phễu bằng `scripts/m1_temporal/funnel_real.py` |
 | Dữ liệu | [`results_real.csv`](../../dataset/eval/results_real.csv) (132 nhóm xếp hạng + 38 nhóm có chunk liền kề), [`results_compare.csv`](../../dataset/eval/results_compare.csv) (local và real cạnh nhau, 170 dòng), [`real_funnel.csv`](../../dataset/eval/real_funnel.csv) |
 
 Khác biệt với local khi so sánh: nạp kho và Profiler của hai bộ không cùng model (local: 3.5 qua 9router cho cả hai; real: 3.5 nạp kho, 3.1 Profiler). Cỡ mẫu: `mrr` có sai số chuẩn khoảng 0.07 ở 40 câu, khoảng 0.02 ở 400 câu, nên chênh lệch dưới ~0.04 ở local không phân biệt được, còn ở bộ thật chỉ khoảng 0.04 là cần thiết (ghép cặp: 0.01–0.04, xem mục 6).
@@ -473,7 +473,7 @@ Không cấu hình `range` nào hơn `point` vượt sai số (tốt nhất +0.0
 
 ### 6.16 Mốc thời gian suy từ chunk liền kề (decisions/07 đề xuất 11)
 
-Hậu xử lý không gọi LLM (`src/tam/ingestion/infer_time.py`, `scripts/infer_neighbor_time.py`): sao chép vector từ kho v3 sang 9 collection mới (`tam_chunks_dev_real_inf_*`), chỉ đổi nhãn thời gian và thêm `time_inferred`. `ongoing` không suy. Quy tắc:
+Hậu xử lý không gọi LLM (`src/tam/ingestion/infer_time.py`, `scripts/m1_temporal/infer_neighbor_time.py`): sao chép vector từ kho v3 sang 9 collection mới (`tam_chunks_dev_real_inf_*`), chỉ đổi nhãn thời gian và thêm `time_inferred`. `ongoing` không suy. Quy tắc:
 
 | Tên | Quy tắc | Số chunk được suy |
 |---|---|---|

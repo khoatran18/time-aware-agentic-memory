@@ -51,7 +51,7 @@ Thiết kế ở [`design/02`](../../design/02_TEMPORAL_RETRIEVAL_DESIGN.md) và
 
 ## 2. Bộ data 400 câu
 
-- **Lấy mẫu:** `scripts/make_eval_subset.py` lấy 400 câu từ TimeQA (8 domain × 50 câu, 204 trang) và đổi vị trí đáp án thành nhãn **chunk đúng** (`gold_chunk_ids`).
+- **Lấy mẫu:** `scripts/data_prep/make_eval_subset.py` lấy 400 câu từ TimeQA (8 domain × 50 câu, 204 trang) và đổi vị trí đáp án thành nhãn **chunk đúng** (`gold_chunk_ids`).
 - **Chunk:** dùng nguyên các đoạn của dataset (trung vị 69 từ, tối đa 100 từ). Sau khi nạp kho Qdrant có tất cả 6,737 chunk, embedding dense bằng `BAAI/bge-small-en-v1.5`.
 - **Gán `start_time`, `end_time` cho chunk:** LLM **Gemini 3.5 flash-lite** đọc từng lô chunk của một trang.
 - **Trích `T_req` từ câu hỏi (Profiler):** LLM **Gemini 3.1 flash-lite**.

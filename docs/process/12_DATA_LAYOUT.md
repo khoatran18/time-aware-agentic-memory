@@ -18,14 +18,14 @@ huggingface-cli download <tài khoản>/tam-runs  --repo-type dataset --local-di
 ```
 **Trạng thái:** hai bộ này **chưa được đăng** (chưa có tên và đường dẫn thật). Cho tới khi đăng, dữ liệu chỉ có trên máy tác giả (`dataset/`, `output/`, `local/`) và trong lịch sử git cũ. Cập nhật tên thật vào mục này khi đăng.
 
-Dữ liệu cần dựng lại từ nguồn khác (không nằm trong hai bộ): cache LLM (`data/llm_cache`), model embedding và reranker (`data/model`, tải bằng `local/scripts/dl_rerankers.py` và fastembed), Qdrant (nạp từ `source/<tập>/chunks` + `vector/` bằng `scripts/ingest.py`), Neo4j (nạp từ `graph/<tập>/nodes`).
+Dữ liệu cần dựng lại từ nguồn khác (không nằm trong hai bộ): cache LLM (`data/llm_cache`), model embedding và reranker (`data/model`, tải bằng `local/scripts/dl_rerankers.py` và fastembed), Qdrant (nạp từ `source/<tập>/chunks` + `vector/` bằng `scripts/m1_temporal/ingest.py`), Neo4j (nạp từ `graph/<tập>/nodes`).
 
 Thay cho bản đồ cũ `11_DATA_MAP.md` (giữ làm lịch sử, ghi hiện trạng 2026-11-18). Tra ở đây trước: dữ liệu nào nằm đâu, cái nào là **bản chuẩn**, cái nào là đợt cũ.
 
 ## 1. Quy tắc "bản chuẩn"
 
 - **Kết quả Cơ chế 1 chuẩn = kết quả của prompt cuối `m1_v4`** (top-5, `time_mode=range`, `decay_from=end`, judge `judge_m1`, GLM-5.3). Các phiên bản prompt/tham số khác (`m1_v1..v6`, các lượt tune, thử Z.ai, thử judge) là đợt cũ, không dùng để báo cáo.
-- `scripts/organize_results.py` xuất bản chuẩn và **kiểm trường `prompt` của từng thư mục chạy** (`metrics.json` / `run_meta.json`); `manifest.json` ghi thư mục nào đã dùng. Đợt này cả 3 tập × 15 hệ đều `m1_v4` (0 thư mục khác prompt). `answer_m1.md`, `agent_m1.md` hiện tại giống `archive/*_m1_v4.md`; judge dùng `judge_m1.md` hiện tại (sửa 2026-11-26 00:21, trước mọi lần chấm của `tune` 595, `valid`, `test_clean`).
+- `scripts/organize/organize_results.py` xuất bản chuẩn và **kiểm trường `prompt` của từng thư mục chạy** (`metrics.json` / `run_meta.json`); `manifest.json` ghi thư mục nào đã dùng. Đợt này cả 3 tập × 15 hệ đều `m1_v4` (0 thư mục khác prompt). `answer_m1.md`, `agent_m1.md` hiện tại giống `archive/*_m1_v4.md`; judge dùng `judge_m1.md` hiện tại (sửa 2026-11-26 00:21, trước mọi lần chấm của `tune` 595, `valid`, `test_clean`).
 - **Cấu hình truy xuất thật** không đọc được từ `config.resolved.yaml` (không ghi cờ dòng lệnh); đã đối chiếu với lệnh gọi trong `local/scripts/run_{rest2,valid,test}.py` và `pm_retrieval.py`: mọi hệ `range` + `end`, top-5 (P1 là dense, không dùng thời gian).
 - Không xóa `output/`; đợt cũ giữ nguyên chỗ (người dùng chốt 2026-11-29: không chuyển archive; copy quá lớn, nhiều doc và script trỏ đường dẫn cũ), chỉ được **đánh dấu** ở mục 3.
 
@@ -42,7 +42,7 @@ Thay cho bản đồ cũ `11_DATA_MAP.md` (giữ làm lịch sử, ghi hiện tr
 | Câu hỏi Cơ chế 2 (timeline, v9) | `questions/mech2/` | |
 | Câu hỏi Cơ chế 3 + bản quá khứ giả lập | `questions/mech3/`, `past/`, `m3_state*` | |
 | **Kết quả đo Cơ chế 1** (15 hệ × 3 tập, từng câu) | `results/<tập>/<hệ>.jsonl`, `manifest.json`, `summary.md` | mới, xem `results/README.md` |
-| **Kết quả đo Cơ chế 2, 3** (từng câu) | `results/mech2/<tập>/<hệ>.jsonl`, `results/mech3/<tập>/<bước>.jsonl` | `scripts/organize_results_m23.py`; mô tả ở `results/README.md` |
+| **Kết quả đo Cơ chế 2, 3** (từng câu) | `results/mech2/<tập>/<hệ>.jsonl`, `results/mech3/<tập>/<bước>.jsonl` | `scripts/organize/organize_results_m23.py`; mô tả ở `results/README.md` |
 | **Kiểm judge bằng đọc tay** (100 câu) | `results/judge_check/` | `check100.md` để người chấm; `opencode_vs_surplus_10/` |
 
 Đã đối chiếu tự động: EM, strict, lenient của cả 45 ô (15 hệ × 3 tập) khớp bảng ở `docs/eval/14`, `15`, `16`; các phần câu hỏi (`part*`, `tune100*`, `rest_part*`) ghép lại đúng bằng tập đầy đủ, không trùng.
@@ -60,12 +60,22 @@ Thay cho bản đồ cũ `11_DATA_MAP.md` (giữ làm lịch sử, ghi hiện tr
 
 ## 4. Tái tạo
 
-- Kết quả: `python scripts/organize_results.py [valid|test_clean|tune]` (ghi đè, không gọi LLM; cần `local/logs/` và `output/` còn nguyên).
-- Gom dữ liệu nguồn/graph/câu hỏi: `python scripts/organize_data.py`.
+- Kết quả: `python scripts/organize/organize_results.py [valid|test_clean|tune]` (ghi đè, không gọi LLM; cần `local/logs/` và `output/` còn nguyên).
+- Gom dữ liệu nguồn/graph/câu hỏi: `python scripts/organize/organize_data.py`.
 - Sao lưu Qdrant, Neo4j, cache: `~/backups_tam/2026-11-25/` (xem `docs/planning/03` mục 9).
 
 ## 5. Việc còn mở
 
-- **Dấu vết lượt chạy (`runs/`, ngoài git, bộ `tam-runs`):** đã gom cả ba cơ chế (~160 MB nén): Cơ chế 1 `scripts/organize_runs.py` (49 MB: profile, ingest, đáp án, truy xuất, dấu vết agent, `llm_calls`, judge thô, prompt và script chụp), Cơ chế 2 và 3 `scripts/organize_runs_m23.py` (41 MB và 70 MB). Mục lục và danh sách lượt chuẩn: `runs/README.md`. Quy ước: chỉ **ghi lại dữ liệu đã sinh**, không đồng bộ model giữa các lượt (bản quá khứ giả lập của Cơ chế 3 do `hy4-flash-free` sinh). Đã quét khóa API và tên cá nhân: không có. Kết quả chấm từng câu của Cơ chế 2, 3: xem dưới.
-- **Kết quả chấm từng câu Cơ chế 2, 3** (`scripts/organize_results_m23.py` → `dataset/organized/results/mech2`, `mech3`): đã xuất, không gọi LLM; mọi ô khớp `local/m3/final_mech3.py` và `docs/eval/12`. Mô tả cột ở `results/README.md`.
+- **Dấu vết lượt chạy (`runs/`, ngoài git, bộ `tam-runs`):** đã gom cả ba cơ chế (~160 MB nén): Cơ chế 1 `scripts/organize/organize_runs.py` (49 MB: profile, ingest, đáp án, truy xuất, dấu vết agent, `llm_calls`, judge thô, prompt và script chụp), Cơ chế 2 và 3 `scripts/organize/organize_runs_m23.py` (41 MB và 70 MB). Mục lục và danh sách lượt chuẩn: `runs/README.md`. Quy ước: chỉ **ghi lại dữ liệu đã sinh**, không đồng bộ model giữa các lượt (bản quá khứ giả lập của Cơ chế 3 do `hy4-flash-free` sinh). Đã quét khóa API và tên cá nhân: không có. Kết quả chấm từng câu của Cơ chế 2, 3: xem dưới.
+- **Kết quả chấm từng câu Cơ chế 2, 3** (`scripts/organize/organize_results_m23.py` → `dataset/organized/results/mech2`, `mech3`): đã xuất, không gọi LLM; mọi ô khớp `local/m3/final_mech3.py` và `docs/eval/12`. Mô tả cột ở `results/README.md`.
 - **Token vào / cache / ra từng câu** nằm trong `results/` của cả ba cơ chế, **để trống ở dòng trúng cache cục bộ** (không điền token của lần chạy gốc), nên tổng thấp hơn doc 15, 16 mục 3 (các bảng đó cộng cả token phát lại): số cụ thể ở `results/README.md`. Judge không có token theo câu.
+
+## 6. Bộ ngoài (`dataset/external/`, gitignore; thêm 2026-12-08)
+
+| Thư mục | Bộ | Dùng cho | Nội dung |
+|---|---|---|---|
+| `dataset/external/dyg_rag/` | DyG-RAG (TimeQA, TempReason, ComplexTR) | M1 extra | Câu hỏi, kho trang của bài DyG-RAG (so với Qwen2.5-14B, 2.613 câu `test.hard`) |
+| `dataset/external/ect_qa/` | ECT-QA (TG-RAG) | M2 extra | `data/old` 384 transcript (2020–2023), `data/new` 96 (2024), `questions/{local,global}_questions_{old,new}.json`; 38 MB |
+| `dataset/external/versionqa/software/` | VersionQA-Software (VersionRAG, arXiv 2510.08109) | M3 extra | `corpus` (882 file: 313 docs + 569 changelog, 40 tài liệu, 10 bộ changelog, 16 category), `chunks`, `evaluation/evaluation_set.csv` (869 câu, 6 nhóm), `gold_audit` (120 câu, 60 software); `LICENSES.md`, `SOURCES.md`; 30 MB |
+
+Kho dựng từ bộ ngoài (không nằm trong `dataset/`, gitignore): Qdrant `versionqa_docs_extra_m3` (3.260 điểm) và `versionqa_changelog_extra_m3` (38.633), Neo4j `tam-neo4j-versionqa` (bolt 7688, thư mục `local/neo4j_versionqa`), `local/ect_text/{t3,t4}/` (kho text cho agent chỉ text M2 extra, dựng từ `cleaned_content`). Kết quả chạy: `local/versionqa/<tên lượt>/` (agent A, B, C, ablation bỏ Change, pipeline) và `local/ect_run/agent_text_{t3,t4}/`; cache LLM ở `data/llm_cache/<việc>/`. Bảng độ phủ ablation: `docs/eval/18_ABLATION_COVERAGE.md`.

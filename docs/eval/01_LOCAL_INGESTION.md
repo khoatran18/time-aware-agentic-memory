@@ -1,6 +1,6 @@
 # Kết quả ingestion bộ local (LLM gán mốc thời gian và domain)
 
-Lần 1 và 2 (2026-10-19): `python scripts/ingest.py --dry-run` trên 37 trang của `dataset/eval/local_subset.json` (40 câu, 8 domain × 5). LLM: role `ingestion_time` = 9router, combo `basic-llm` (model thật phía sau combo chưa rõ). Chi tiết từng chunk: `output/20261019_104340/extractions.jsonl` (thư mục `output/` bị gitignore). Cách dựng bộ và mã: [`../process/06_EVAL_SUBSET.md`](../process/06_EVAL_SUBSET.md).
+Lần 1 và 2 (2026-10-19): `python scripts/m1_temporal/ingest.py --dry-run` trên 37 trang của `dataset/eval/local_subset.json` (40 câu, 8 domain × 5). LLM: role `ingestion_time` = 9router, combo `basic-llm` (model thật phía sau combo chưa rõ). Chi tiết từng chunk: `output/20261019_104340/extractions.jsonl` (thư mục `output/` bị gitignore). Cách dựng bộ và mã: [`../process/06_EVAL_SUBSET.md`](../process/06_EVAL_SUBSET.md).
 
 `--dry-run` = chạy tới bước LLM rồi dừng, không embedding, không ghi Qdrant; chỉ ghi `extractions.jsonl`.
 
@@ -123,7 +123,7 @@ Không phải LLM sót: văn bản không có mốc. Chỉ nhánh "chunk không 
 
 ## 8. Lần nạp thật vào Qdrant (lần 4) và so ba lần chạy
 
-Báo cáo tự động: `python scripts/ingestion_report.py lan1=output/20261019_104340 lan2=output/20261019_111731 lan4=output/20261019_120005 --profiler output/20261019_115213/profiler.jsonl` (mã: `src/tam/evaluation/ingestion_report.py`, `profiler_report.py`).
+Báo cáo tự động: `python scripts/m1_temporal/ingestion_report.py lan1=output/20261019_104340 lan2=output/20261019_111731 lan4=output/20261019_120005 --profiler output/20261019_115213/profiler.jsonl` (mã: `src/tam/evaluation/ingestion_report.py`, `profiler_report.py`).
 
 | Đo | Lần 1 | Lần 2 | Lần 4 (nạp thật, 949 chunk) |
 |---|---:|---:|---:|

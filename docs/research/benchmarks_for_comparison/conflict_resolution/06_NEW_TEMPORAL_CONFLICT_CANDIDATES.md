@@ -862,7 +862,7 @@ Ghép (e)/(i) với explicit/implicit là suy đoán. Hai thay đổi (chrome t�
 
 **Chưa kết luận được:** điểm kém tập trung ở (a) câu bẫy "không có thông tin" (9) và (b) lệch thứ tự phiên bản/tên phiên bản/đáp án chuẩn (≥ 15) — hai nhóm này không do chất lượng ingest. Phần còn lại (từ chối, thiếu chi tiết, to_parquet) cần xem từng câu mới biết ingest hay truy vấn. 9 câu mất mới: 3 do phân loại document dao động (#210, 394, 591), 2 do câu bẫy (#211, 412), 4 do thiếu/từ chối (#111, 444, 662, 773).
 
-### 9.4j. Hai agent so với pipeline trên VersionQA-Software: thiết kế và tune trên 44 câu (ghi 2026-12-08; chưa chạy 869 câu)
+### 9.4j. Hai agent so với pipeline trên VersionQA-Software: thiết kế và tune trên 44 câu (ghi 2026-12-08; đã chạy đủ 869 câu cùng ngày, kết quả ba agent A, B, C và hai ablation bỏ Change ở §9.5, chương trước mục "Agent: không cần cấu hình mới")
 
 Theo cách M2 extra làm với ECT-QA (`scripts/ect_extra_m2/agent_run.py`, `AgentLoop`): agent là **phương pháp riêng** so với pipeline, không phải dự phòng. Agent chỉ nhận câu hỏi thô (không có bước phân loại/`parse` của pipeline); tune trên 50 câu, tối đa 3 vòng (mỗi vòng: chạy 50 câu, đọc mọi câu sai, sửa, test 4 câu), chốt một bản rồi chạy 869 câu một lần. Cùng model trả lời (gpt-5.4-mini), thinking tắt, judge gpt-5.4 prompt v4, 20 luồng, cache riêng, cùng bộ câu. Bảng cuối: pipeline M3 (811/869 = 0,933), agent A, agent B, VersionRAG mini (94,4). Cần ghi vết công cụ mỗi câu để đo agent gọi công cụ nào theo nhóm câu.
 

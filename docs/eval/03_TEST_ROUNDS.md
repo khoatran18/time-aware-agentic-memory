@@ -23,8 +23,8 @@ Mỗi đợt giữ cấu hình tốt nhất của đợt trước làm nền, ch
 ## Chuẩn bị chung (một lần)
 
 1. 9router chạy với combo `basic-gemini-3.5-flash-lite` (một model Gemini; lỗi thì code tự chờ 1 đến 32 giây rồi dừng, chạy lại đúng lệnh cũ).
-2. Nạp kho: `python scripts/ingest.py --recreate --keep-undated`. Gọi LLM thật cho 37 trang (cache gần như trống); lần sau đọc từ cache. Ghi lại thư mục `output/<ts>/` của lần nạp: gọi nó là `$E`.
-3. Profiler đã có sẵn ở `output/20261019_115213/profiler.jsonl` (gọi là `$P`). Chỉ chạy lại `scripts/profile_eval.py` nếu muốn Profiler chạy bằng combo mới.
+2. Nạp kho: `python scripts/m1_temporal/ingest.py --recreate --keep-undated`. Gọi LLM thật cho 37 trang (cache gần như trống); lần sau đọc từ cache. Ghi lại thư mục `output/<ts>/` của lần nạp: gọi nó là `$E`.
+3. Profiler đã có sẵn ở `output/20261019_115213/profiler.jsonl` (gọi là `$P`). Chỉ chạy lại `scripts/m1_temporal/profile_eval.py` nếu muốn Profiler chạy bằng combo mới.
 4. Kho có chunk không mốc nhưng `t_unknown` mặc định `null`, nên chúng không bao giờ được trả về ở đợt 0 đến 3 và các đợt này vẫn so được với lần 4.
 
 Mỗi lệnh `evaluate.py` ghi `output/<ts>/metrics.json` và `predictions.jsonl`; ghi tên cấu hình và `<ts>` vào bảng kết quả của `eval/04_...` (tạo khi chạy đợt đầu).
@@ -32,11 +32,11 @@ Mỗi lệnh `evaluate.py` ghi `output/<ts>/metrics.json` và `predictions.jsonl
 ## Đợt 0. Chạy thông
 
 ```
-python scripts/evaluate.py --mode oracle --profiler $P --extractions $E/extractions.jsonl
-python scripts/evaluate.py --mode oracle --no-temporal ...
-python scripts/evaluate.py --mode e2e    --profiler $P --extractions $E/extractions.jsonl
-python scripts/evaluate.py --mode e2e    --no-temporal ...
-python scripts/evaluate.py --mode e2e    --facets domain ...
+python scripts/m1_temporal/evaluate.py --mode oracle --profiler $P --extractions $E/extractions.jsonl
+python scripts/m1_temporal/evaluate.py --mode oracle --no-temporal ...
+python scripts/m1_temporal/evaluate.py --mode e2e    --profiler $P --extractions $E/extractions.jsonl
+python scripts/m1_temporal/evaluate.py --mode e2e    --no-temporal ...
+python scripts/m1_temporal/evaluate.py --mode e2e    --facets domain ...
 ```
 
 Đọc: `leakage_rate` và `invalidated_rate` phải bằng 0 ở mọi cấu hình. Khác 0 là lỗi cần sửa trước khi làm tiếp.

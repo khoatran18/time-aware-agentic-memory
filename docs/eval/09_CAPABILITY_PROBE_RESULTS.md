@@ -146,7 +146,7 @@ Số liệu đầy đủ của bốn cấu hình (`hit@1`, `hit@5`, `mrr`, `ans_
 
 **Khai báo:** đây là lần chạy thứ hai trên `test_clean`, sau khi thấy bộ kiểm khả năng và chọn lại cấu hình; số liệu của lần đầu (cấu hình cũ) giữ nguyên ở mục 6 của [`07`](07_TUNE_VALID_RESULTS.md). Khi báo cáo cần nói rõ điều này và đặt hai hàng cạnh nhau như bảng trên.
 
-**Cấu hình X dạng cờ `scripts/evaluate.py`** (`--mode e2e` với Profiler khoảng `--ranges`, kho và `--extractions` của tập):
+**Cấu hình X dạng cờ `scripts/m1_temporal/evaluate.py`** (`--mode e2e` với Profiler khoảng `--ranges`, kho và `--extractions` của tập):
 
 ```
 --decay-from end --decay-lambda 0.25 --end-mode unknown_decay --neighbors 0 --open-decay 0.05 --page-expand none --rerank BAAI/bge-reranker-v2-m3-int8 --rerank-mode replace --rerank-pool final --rerank-top 20 --sparse-weight 0.0 --t-unknown 0.2 --time-mode range --top-k 15 --top-n 50 --w2 0.3 --rerank-norm minmax --overlap binary

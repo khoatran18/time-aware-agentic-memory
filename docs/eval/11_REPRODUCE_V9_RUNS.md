@@ -20,14 +20,14 @@ Mỗi cấu hình chạy **một lần**, mọi lần gọi LLM qua cache (CLAUD
 
 | Script | Việc | Gọi LLM |
 |---|---|---|
-| `scripts/make_v9_graph_subset.py` | Lấy trang đang có trong graph Neo4j, ghép với `questions_v9`, loại trang thiếu chunk trong kho vector, ghi bộ con câu hỏi (`--out`). Câu hỏi đổi thành `tên trang. câu hỏi` (cột `question_hard`) | không |
-| `scripts/run_agent_search.py` | Chạy agent (A: văn bản thô; B: công cụ vector; `--graph` thêm `timeline`, `events_of_chunk`) trên bộ con, tối đa 5 lượt mỗi câu, prompt v5. Ghi `output/<thời điểm>/` (`results.jsonl`, `agent_trace.jsonl`, `agent_calls.jsonl`, `tool_texts.jsonl`, `llm_calls.jsonl`, `run.log`) | có |
-| `scripts/v9_eval/v9_score.py` | Bộ chấm câu v9 (exact, precision, recall, F1, order); `selftest` kiểm bộ chấm bằng đáp án oracle và biến dạng cố ý | không |
-| `scripts/v9_eval/v9_agent_score.py` | Chấm lại kết quả của `run_agent_search.py` bằng `v9_score.py`; tính độ phủ (cov_tl theo dòng timeline, cov_ch theo chunk), `--detail` | không |
-| `scripts/v9_eval/v9_fixed_eval.py` | Phương pháp cố định d (`vec`) và f (`graph`, `graph_tb`, `graph_tt`): truy xuất sự kiện, một lần gọi LLM chọn `selected_ids`, đổi thành `{date, text}`, chấm bằng `v9_score.py`. `DRY=1`: chỉ truy xuất, in trần truy xuất | có (trừ DRY) |
-| `scripts/v9_eval/v9_chunk_eval.py` | Phương pháp cố định a (`dense`) và b (`hybrid`): top-k chunk thô (k = 15) đưa cho LLM, một lần gọi, đáp án `{kind, number, events}` như agent. Ghi số đo từng câu (thời gian, token vào/ra/cache). `DRY=1`: chỉ truy xuất, đếm token ước | có (trừ DRY) |
+| `scripts/m2_timeline/make_v9_graph_subset.py` | Lấy trang đang có trong graph Neo4j, ghép với `questions_v9`, loại trang thiếu chunk trong kho vector, ghi bộ con câu hỏi (`--out`). Câu hỏi đổi thành `tên trang. câu hỏi` (cột `question_hard`) | không |
+| `scripts/m1_temporal/run_agent_search.py` | Chạy agent (A: văn bản thô; B: công cụ vector; `--graph` thêm `timeline`, `events_of_chunk`) trên bộ con, tối đa 5 lượt mỗi câu, prompt v5. Ghi `output/<thời điểm>/` (`results.jsonl`, `agent_trace.jsonl`, `agent_calls.jsonl`, `tool_texts.jsonl`, `llm_calls.jsonl`, `run.log`) | có |
+| `scripts/m2_timeline/v9_eval/v9_score.py` | Bộ chấm câu v9 (exact, precision, recall, F1, order); `selftest` kiểm bộ chấm bằng đáp án oracle và biến dạng cố ý | không |
+| `scripts/m2_timeline/v9_eval/v9_agent_score.py` | Chấm lại kết quả của `run_agent_search.py` bằng `v9_score.py`; tính độ phủ (cov_tl theo dòng timeline, cov_ch theo chunk), `--detail` | không |
+| `scripts/m2_timeline/v9_eval/v9_fixed_eval.py` | Phương pháp cố định d (`vec`) và f (`graph`, `graph_tb`, `graph_tt`): truy xuất sự kiện, một lần gọi LLM chọn `selected_ids`, đổi thành `{date, text}`, chấm bằng `v9_score.py`. `DRY=1`: chỉ truy xuất, in trần truy xuất | có (trừ DRY) |
+| `scripts/m2_timeline/v9_eval/v9_chunk_eval.py` | Phương pháp cố định a (`dense`) và b (`hybrid`): top-k chunk thô (k = 15) đưa cho LLM, một lần gọi, đáp án `{kind, number, events}` như agent. Ghi số đo từng câu (thời gian, token vào/ra/cache). `DRY=1`: chỉ truy xuất, đếm token ước | có (trừ DRY) |
 
-`v9_fixed_eval.py` chứa nguyên văn prompt đọc của `local/ingest_eval/reader.py` (sao ngày 2026-11-15) để tái hiện được dù file đó thay đổi; đổi chữ nào là đổi khóa cache. Bản cũ của bốn script `v9_*` còn ở `local/` (gitignore); bản trong `scripts/v9_eval/` là bản chính.
+`v9_fixed_eval.py` chứa nguyên văn prompt đọc của `local/ingest_eval/reader.py` (sao ngày 2026-11-15) để tái hiện được dù file đó thay đổi; đổi chữ nào là đổi khóa cache. Bản cũ của bốn script `v9_*` còn ở `local/` (gitignore); bản trong `scripts/m2_timeline/v9_eval/` là bản chính.
 
 ## 3. Lệnh đã chạy
 
@@ -35,32 +35,32 @@ Chạy từ gốc repo. `S` là thư mục tạm; các lệnh dưới đây là 
 
 **Bộ con câu hỏi**
 ```
-python3 scripts/make_v9_graph_subset.py --out $S/all203.json    # 600 câu, 195 trang sau khi loại 8 trang thiếu chunk
+python3 scripts/m2_timeline/make_v9_graph_subset.py --out $S/all203.json    # 600 câu, 195 trang sau khi loại 8 trang thiếu chunk
 # v9_graph53_subset.json = 53 trang đầu (204 câu); v9_graph203_rest_subset.json = 600 trừ 204 (396 câu)
 ```
 
 **Agent (g, h, i), mỗi phần ba cấu hình**
 ```
 C="--subset dataset/eval/v9_graph53_subset.json --n 300 --prompt v5 --workers 20"       # phần 204 câu, chạy lần lượt
-python3 scripts/run_agent_search.py $C --kind B --graph --normalize-page-names           # i: B + graph
-python3 scripts/run_agent_search.py $C --kind B                                          # h: B
-python3 scripts/run_agent_search.py $C                                                   # g: A
+python3 scripts/m1_temporal/run_agent_search.py $C --kind B --graph --normalize-page-names           # i: B + graph
+python3 scripts/m1_temporal/run_agent_search.py $C --kind B                                          # h: B
+python3 scripts/m1_temporal/run_agent_search.py $C                                                   # g: A
 
 C="--subset dataset/eval/v9_graph203_rest_subset.json --n 500 --prompt v5"               # phần 396 câu, chạy song song
-python3 scripts/run_agent_search.py $C --workers 7 --kind B --graph --normalize-page-names
-python3 scripts/run_agent_search.py $C --workers 7 --kind B
-python3 scripts/run_agent_search.py $C --workers 6
+python3 scripts/m1_temporal/run_agent_search.py $C --workers 7 --kind B --graph --normalize-page-names
+python3 scripts/m1_temporal/run_agent_search.py $C --workers 7 --kind B
+python3 scripts/m1_temporal/run_agent_search.py $C --workers 6
 ```
-Chấm: `python3 -I scripts/v9_eval/v9_agent_score.py . <tên thư mục chạy> [--detail]` (tên thư mục trong `output/`, không kèm `output/`).
+Chấm: `python3 -I scripts/m2_timeline/v9_eval/v9_agent_score.py . <tên thư mục chạy> [--detail]` (tên thư mục trong `output/`, không kèm `output/`).
 
 **Phương pháp cố định d, f**
 ```
-python3 -I scripts/v9_eval/v9_fixed_eval.py        # VARIANTS mặc định vec,graph,graph_tb,graph_tt; 20 luồng; DRY=1 để chỉ truy xuất
+python3 -I scripts/m2_timeline/v9_eval/v9_fixed_eval.py        # VARIANTS mặc định vec,graph,graph_tb,graph_tt; 20 luồng; DRY=1 để chỉ truy xuất
 ```
 
 **Phương pháp cố định a, b**
 ```
-python3 -I scripts/v9_eval/v9_chunk_eval.py        # VARIANTS mặc định dense,hybrid; K=15; 20 luồng; DRY=1 để chỉ truy xuất
+python3 -I scripts/m2_timeline/v9_eval/v9_chunk_eval.py        # VARIANTS mặc định dense,hybrid; K=15; 20 luồng; DRY=1 để chỉ truy xuất
 ```
 
 ## 4. Kết quả nằm ở đâu
@@ -92,10 +92,10 @@ Mọi kết quả ở mục 4 và 5 chạy với thinking **bật** (mặc đị
 
 | Cấu hình (thinking tắt) | Thư mục `output/` | Lệnh |
 |---|---|---|
-| a | `20261115_220403` | `THINKING=off VARIANTS=dense python3 -I scripts/v9_eval/v9_chunk_eval.py` |
-| b | `20261115_221607` | `THINKING=off VARIANTS=hybrid WORKERS=12 python3 -I scripts/v9_eval/v9_chunk_eval.py` |
-| d, f, f′, f″ | `20261115_223117` (không dùng `20261115_221726`: chạy nhầm thinking bật, toàn trúng cache) | `THINKING=off WORKERS=12 python3 -I scripts/v9_eval/v9_fixed_eval.py` |
-| g (agent A) | `20261115_221538` | `python3 scripts/run_agent_search.py --subset dataset/eval/v9_graph203_subset.json --n 1000 --prompt v5 --workers 12 --no-thinking` |
+| a | `20261115_220403` | `THINKING=off VARIANTS=dense python3 -I scripts/m2_timeline/v9_eval/v9_chunk_eval.py` |
+| b | `20261115_221607` | `THINKING=off VARIANTS=hybrid WORKERS=12 python3 -I scripts/m2_timeline/v9_eval/v9_chunk_eval.py` |
+| d, f, f′, f″ | `20261115_223117` (không dùng `20261115_221726`: chạy nhầm thinking bật, toàn trúng cache) | `THINKING=off WORKERS=12 python3 -I scripts/m2_timeline/v9_eval/v9_fixed_eval.py` |
+| g (agent A) | `20261115_221538` | `python3 scripts/m1_temporal/run_agent_search.py --subset dataset/eval/v9_graph203_subset.json --n 1000 --prompt v5 --workers 12 --no-thinking` |
 | h (agent B) | `20261115_220350` | cùng lệnh g, thêm `--kind B` (workers 20) |
 | i (agent B + graph) | `20261115_221538_2` | cùng lệnh g, thêm `--kind B --graph --normalize-page-names` |
 
@@ -107,16 +107,16 @@ Bảng kết quả đầy đủ cả hai chế độ: `docs/eval/12_V9_TUNE600_R
 - Graph Neo4j tune được nạp lại hoàn toàn (ingest thinking tắt; 203 trang, 8.792 sự kiện, `node_id` đổi). Chỉ có một bản graph trong Neo4j; bản cũ chỉ còn ở `local/ingest_eval/judge_out/graph_nodes_before_thinkoff.json` (8.968 nút). `local/ingest_eval/judge_out/graph_nodes.json` (4,2 MB, ngoài git) đã sinh lại cho bản mới; `v9_fixed_eval.py` đọc file này, nên phải sinh lại mỗi khi nạp lại graph.
 - Kho vector `tam_chunks_dev_tune` nạp bù 97 chunk không có mốc bằng `local/ingest_eval/vec_fill.py` (chọn kho bằng `COL=...`, không gọi LLM): 5.995 chunk, gắn `domain_features.fill = "undated_dropped"`. Không còn chunk nào mà graph trỏ tới bị thiếu trong Qdrant.
 - Profile `opencode_deepseek_flash` trong `configs/config.dev.yaml` nay có sẵn `extra_body: {thinking: {type: "disabled"}}`, nên mọi lần chạy đều tắt thinking dù có truyền cờ hay không. Khóa cache không chứa cờ này, nên cache được tách theo thư mục (`reader_nothink`, `agent_nothink`).
-- Bộ con mới `dataset/eval/v9_graph_tune_subset.json` (619 câu, 176 trang có câu; 600 câu cũ và 19 câu mới), dựng bằng `python3 scripts/make_v9_graph_subset.py --out dataset/eval/v9_graph_tune_subset.json`. Bộ cũ `v9_graph203_subset.json` (600 câu) giữ nguyên.
+- Bộ con mới `dataset/eval/v9_graph_tune_subset.json` (619 câu, 176 trang có câu; 600 câu cũ và 19 câu mới), dựng bằng `python3 scripts/m2_timeline/make_v9_graph_subset.py --out dataset/eval/v9_graph_tune_subset.json`. Bộ cũ `v9_graph203_subset.json` (600 câu) giữ nguyên.
 
 **Lệnh và thư mục kết quả** (30 luồng, chạy song song hai lệnh):
 
 | Cấu hình | Thư mục `output/` | Lệnh |
 |---|---|---|
-| d, f, f′, f″ | `20261117_115607` (2.476 mục, 311 s) | `THINKING=off WORKERS=30 SUBSET=dataset/eval/v9_graph_tune_subset.json python3 -I scripts/v9_eval/v9_fixed_eval.py` |
-| i (agent B + graph) | `20261117_115405` (619 câu) | `python3 scripts/run_agent_search.py --subset dataset/eval/v9_graph_tune_subset.json --n 1000 --prompt v5 --workers 30 --no-thinking --kind B --graph --normalize-page-names` |
+| d, f, f′, f″ | `20261117_115607` (2.476 mục, 311 s) | `THINKING=off WORKERS=30 SUBSET=dataset/eval/v9_graph_tune_subset.json python3 -I scripts/m2_timeline/v9_eval/v9_fixed_eval.py` |
+| i (agent B + graph) | `20261117_115405` (619 câu) | `python3 scripts/m1_temporal/run_agent_search.py --subset dataset/eval/v9_graph_tune_subset.json --n 1000 --prompt v5 --workers 30 --no-thinking --kind B --graph --normalize-page-names` |
 
-Chấm agent: `python3 -I scripts/v9_eval/v9_agent_score.py . 20261117_115405`. d, f, f′, f″ tự chấm khi chạy (bảng trong `run.log` và `results.jsonl`).
+Chấm agent: `python3 -I scripts/m2_timeline/v9_eval/v9_agent_score.py . 20261117_115405`. d, f, f′, f″ tự chấm khi chạy (bảng trong `run.log` và `results.jsonl`).
 
 **Không đo lại** a, b, g, h (không dùng graph); số của chúng vẫn ở mục 4 đến 6 (600 câu, kho tune chưa có chunk bù). Kết quả và so sánh với lần đo trước: `docs/eval/12_V9_TUNE600_RESULTS.md` mục 4.
 
@@ -128,15 +128,15 @@ Chấm agent: `python3 -I scripts/v9_eval/v9_agent_score.py . 20261117_115405`. 
 
 **Lệnh** (từ gốc repo, `S=dataset/eval/v9_graph_valid_subset.json`):
 ```
-python3 scripts/make_v9_graph_subset.py --collection tam_chunks_dev_valid --out $S     # 554 câu, 167 trang (các trang bị loại là trang tune)
-THINKING=off WORKERS=25 SUBSET=$S COLLECTION=tam_chunks_dev_valid NODES_FILE=local/ingest_eval/judge_out/graph_nodes_V.json python3 -I scripts/v9_eval/v9_fixed_eval.py   # d, f, f′, f″
-THINKING=off WORKERS=25 SUBSET=$S COLLECTION=tam_chunks_dev_valid python3 -I scripts/v9_eval/v9_chunk_eval.py                                                          # a, b
+python3 scripts/m2_timeline/make_v9_graph_subset.py --collection tam_chunks_dev_valid --out $S     # 554 câu, 167 trang (các trang bị loại là trang tune)
+THINKING=off WORKERS=25 SUBSET=$S COLLECTION=tam_chunks_dev_valid NODES_FILE=local/ingest_eval/judge_out/graph_nodes_V.json python3 -I scripts/m2_timeline/v9_eval/v9_fixed_eval.py   # d, f, f′, f″
+THINKING=off WORKERS=25 SUBSET=$S COLLECTION=tam_chunks_dev_valid python3 -I scripts/m2_timeline/v9_eval/v9_chunk_eval.py                                                          # a, b
 C="--subset $S --n 1000 --prompt v5 --workers 10 --no-thinking"
-python3 scripts/run_agent_search.py $C --kind B --graph --normalize-page-names     # i
-python3 scripts/run_agent_search.py $C --kind B                                    # h
-python3 scripts/run_agent_search.py $C                                             # g
+python3 scripts/m1_temporal/run_agent_search.py $C --kind B --graph --normalize-page-names     # i
+python3 scripts/m1_temporal/run_agent_search.py $C --kind B                                    # h
+python3 scripts/m1_temporal/run_agent_search.py $C                                             # g
 ```
-Agent tự chọn collection theo split của câu hỏi (`data/text_corpus.index.json`). Chấm agent: `python3 -I scripts/v9_eval/v9_agent_score.py . <thư mục>`.
+Agent tự chọn collection theo split của câu hỏi (`data/text_corpus.index.json`). Chấm agent: `python3 -I scripts/m2_timeline/v9_eval/v9_agent_score.py . <thư mục>`.
 
 | Cấu hình | Thư mục `output/` |
 |---|---|
@@ -154,13 +154,13 @@ Lần đầu của a, b và d, f (`20261117_171516`, `20261117_171636`) chết �
 
 **Lệnh** (từ gốc repo, `S=dataset/eval/v9_graph_test_clean_subset.json`):
 ```
-python3 scripts/make_v9_graph_subset.py --collection tam_chunks_dev_test_clean --out $S     # 659 câu, 173 trang
-THINKING=off WORKERS=10 SUBSET=$S COLLECTION=tam_chunks_dev_test_clean NODES_FILE=local/ingest_eval/judge_out/graph_nodes_C.json python3 -I scripts/v9_eval/v9_fixed_eval.py   # d, f, f′, f″
-THINKING=off WORKERS=10 SUBSET=$S COLLECTION=tam_chunks_dev_test_clean python3 -I scripts/v9_eval/v9_chunk_eval.py                                                          # a, b
+python3 scripts/m2_timeline/make_v9_graph_subset.py --collection tam_chunks_dev_test_clean --out $S     # 659 câu, 173 trang
+THINKING=off WORKERS=10 SUBSET=$S COLLECTION=tam_chunks_dev_test_clean NODES_FILE=local/ingest_eval/judge_out/graph_nodes_C.json python3 -I scripts/m2_timeline/v9_eval/v9_fixed_eval.py   # d, f, f′, f″
+THINKING=off WORKERS=10 SUBSET=$S COLLECTION=tam_chunks_dev_test_clean python3 -I scripts/m2_timeline/v9_eval/v9_chunk_eval.py                                                          # a, b
 C="--subset $S --n 1000 --prompt v5 --workers 10 --no-thinking"
-python3 scripts/run_agent_search.py $C --kind B --graph --normalize-page-names     # i
-python3 scripts/run_agent_search.py $C --kind B                                    # h
-python3 scripts/run_agent_search.py $C                                             # g
+python3 scripts/m1_temporal/run_agent_search.py $C --kind B --graph --normalize-page-names     # i
+python3 scripts/m1_temporal/run_agent_search.py $C --kind B                                    # h
+python3 scripts/m1_temporal/run_agent_search.py $C                                             # g
 ```
 Năm tiến trình chạy song song, 10 luồng mỗi tiến trình. Kiểm tra trước khi chạy (không gọi LLM): không trùng trang hay mã câu với tune và valid; mọi trang có gold; `DRY=1` cho hai script cố định.
 
