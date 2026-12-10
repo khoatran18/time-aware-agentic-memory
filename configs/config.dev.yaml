@@ -90,7 +90,7 @@ llm:
       structured_output: false         # như deepseek_flash: gọi thường kèm schema JSON rồi đọc JSON (tam/llm/structured.py); chưa kiểm chứng OpenCode có nhận response_format hay không
       stream_usage: true               # streaming trả kèm token vào/ra (agent loop cần để đo và áp trần token); chưa kiểm chứng OpenCode nhận `stream_options`; lỗi thì đặt false rồi chạy agent với stream=False
       default_headers: {User-Agent: "tam-thesis-agent-eval/0.1"}   # OpenCode Go đòi client tự nhận diện bằng User-Agent riêng, không dùng tên SDK mặc định (opencode.ai/v2/docs/console/go)
-      session_header: "x-opencode-session"   # tên header chứa mã phiên ổn định mỗi cuộc hội thoại (agent loop đặt = <lần chạy>-<query_id>); thiếu thì OpenCode trả 400 MissingSessionID. Không phải tham số của provider: scripts/run_agent_search.py đọc khóa này
+      session_header: "x-opencode-session"   # tên header chứa mã phiên ổn định mỗi cuộc hội thoại (agent loop đặt = <lần chạy>-<query_id>); thiếu thì OpenCode trả 400 MissingSessionID. Không phải tham số của provider: scripts/m1_temporal/run_agent_search.py đọc khóa này
       extra_body: {thinking: {type: "disabled"}}   # TẮT thinking (người dùng chốt 2026-11-17 và nhắc lại 2026-11-20, áp dụng cho mọi lần chạy). Đủ với deepseek-v4.1-flash (token ra mỗi lượt xuống ~35). Riêng hy4-flash-free BỎ QUA trường này (đã kiểm 2026-11-18): muốn tắt hy4 phải thêm `reasoning_effort: "none"` (chất lượng giảm). Khóa cache KHÔNG chứa extra_body: dùng thư mục cache riêng cho kết quả thinking tắt
       # cache_model: không đặt: khóa cache theo model_id "deepseek-v4.1-flash", khác deepseek_flash ("deepseek-flash"), nên không dùng chung cache với API trực tiếp
     opencode_glm_5_3:                  # GLM-5.3 qua OpenCode Go (cùng endpoint, header và cơ chế phiên với opencode_deepseek_flash); thêm 2026-11-25, chưa gọi thử
@@ -126,7 +126,18 @@ llm:
       structured_output: false
       stream_usage: true               # chưa kiểm chứng; lỗi thì đặt false
       default_headers: {User-Agent: "tam-thesis-agent-eval/0.1"}
-      extra_body: {reasoning_effort: "none", thinking: {type: "disabled"}, provider: "dashscope-cn"}   # provider ghim Alibaba DashScope. TẮT thinking (đã kiểm 2026-11-28: cả hai cách đều cho out 2 token, không reasoning). Dùng thư mục cache riêng (`data/llm_cache/surplus_*`)
+      extra_body: {reasoning_effort: "none", thinking: {type: "disabled"}}   # BỎ ghim provider dashscope-cn (2026-12-09, người dùng chốt: DashScope chỉ còn giảm 90%, dưới ngưỡng 97% của tài khoản; các offer 97% là Baidu Qianfan). TẮT thinking (đã kiểm 2026-11-28: cả hai cách đều cho out 2 token, không reasoning). Dùng thư mục cache riêng (`data/llm_cache/surplus_*`)
+    surplus_deepseek_flash:            # DeepSeek V4.1 Flash (bản không hậu tố) qua Surplus Intelligence; thêm 2026-12-09 cho lần chạy chỉ-vector M3 gốc (người dùng chốt); chưa gọi thử
+      provider: "openai"
+      model_id: "deepseek-v4.1-flash"
+      api_key: "${SURPLUS_API_KEY:-}"
+      base_url: "https://api.surplusintelligence.ai/v1"
+      temperature: 0
+      timeout: 120
+      structured_output: false
+      stream_usage: true               # chưa kiểm chứng; lỗi thì đặt false
+      default_headers: {User-Agent: "tam-thesis-agent-eval/0.1"}
+      extra_body: {reasoning_effort: "none", thinking: {type: "disabled"}}   # không ghim provider; TẮT thinking như bản 1017, CHƯA kiểm token ra với model này: gọi thử một câu rồi xem output_tokens trước khi chạy loạt
     surplus_gpt_4o_mini:               # GPT-4o-mini qua Surplus Intelligence (id `gpt-4o-mini` có trong GET /v1/models, kiểm 2026-12-01); dùng cho bộ so sánh DyG-RAG thay Qwen2.5-14B-Instruct (không có GPU chạy; hai model ngang nhau trên MMLU-Pro 63,1/63,7 và IFEval 80,4/81,0 theo bảng của nhóm Qwen). Chưa gọi thử
       provider: "openai"
       model_id: "gpt-4o-mini"
