@@ -1,5 +1,5 @@
 """Agent A2 / A4 của M1 trên bộ extra (docs/eval/17 mục 38). Không sửa script M1: dùng lại AgentLoop và VectorTools.
-Cấu hình lấy y nguyên M1 (scripts/run_agent_search.py, kiểu B): công cụ `vector_search` (hybrid dense + BM25, k_cap 50), `read_chunk` (neighbors ≤ 5), A4 thêm `temporal_search`
+Cấu hình lấy y nguyên M1 (scripts/m1_temporal/run_agent_search.py, kiểu B): công cụ `vector_search` (hybrid dense + BM25, k_cap 50), `read_chunk` (neighbors ≤ 5), A4 thêm `temporal_search`
 (`temporal_mode=range`: agent tự nêu t_start, t_end; KHÔNG có profiler, agent chỉ nhận câu hỏi thô), `max_steps` 5, budget notice, `max_total_tokens` 200000, prompt không nêu tên công cụ.
 Khác M1 (bắt buộc để cùng kho extra): collection BGE-M3 (`tam_chunks_extra_c80_m3`), `temporal_search` dùng `retrieval_extra` (TinyBERT replace top 20, X của M1), LLM GPT-4o-mini, prompt `agent_extra`.
 Câu: 90 câu dev.hard (50 cũ seed 42 + 40 mới seed 7, như answer_run_par.py). Chấm bằng Evaluator của DyG-RAG, gold = các targets nối bằng " | " (như số pipeline 60,0 / 64,7).

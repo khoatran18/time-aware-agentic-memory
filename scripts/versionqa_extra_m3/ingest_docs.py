@@ -11,7 +11,7 @@ Các giai đoạn (chạy riêng được):
     python scripts/versionqa_extra_m3/ingest_docs.py --stage llm                     # toàn bộ docs (40 document, 313 file); ghi local/versionqa/docs_ingest/
     python scripts/versionqa_extra_m3/ingest_docs.py --stage neo4j qdrant            # nạp Neo4j (container tam-neo4j-versionqa, bolt://127.0.0.1:7688) và Qdrant (bge_m3)
 Profile `surplus_gpt_5_4_mini` (reasoning_effort none = thinking TẮT), 10 luồng (mỗi luồng một document, các phiên bản của document chạy tuần tự vì phụ thuộc trạng thái).
-Cache dùng chung với trial_ingest (`surplus_gpt54mini_update_docs_m3`: cùng prompt, model, thinking tắt). Số liệu LLM: output/<ts>/llm_calls.jsonl (scripts/llm_stats.py)."""
+Cache dùng chung với trial_ingest (`surplus_gpt54mini_update_docs_m3`: cùng prompt, model, thinking tắt). Số liệu LLM: output/<ts>/llm_calls.jsonl (scripts/common/llm_stats.py)."""
 import argparse, difflib, json, re, sys, time, uuid
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -153,7 +153,7 @@ def stage_llm(a, reg: dict) -> None:
     print(f"ghép (các cặp phiên bản liền sau, theo node hiệu lực): giống {sum(x['same'] for x in vi)}, đổi {sum(x['changed'] for x in vi)}, chỉ-mới {sum(x['new_only'] for x in vi)}, chỉ-cũ {sum(x['old_only'] for x in vi)} | lô LLM {sum(x['batches'] for x in vi)}")
     print(f"quyết định LLM: {dict(dec)} | lô gọi {calls['batches']}, thử lại {calls['retried']}, sửa bằng mã {calls['repaired']}, thử lại do lỗi API {calls['api_retry']}")
     if failed: print("LỖI document:", failed, "(chạy lại cùng lệnh: phần đã gọi nằm trong cache)")
-    print(f"số liệu LLM: python3 scripts/llm_stats.py {run_dir}/llm_calls.jsonl")
+    print(f"số liệu LLM: python3 scripts/common/llm_stats.py {run_dir}/llm_calls.jsonl")
 
 
 def refit_items(emb, items: list, prefix, limit: int) -> tuple[list, list[str], int]:

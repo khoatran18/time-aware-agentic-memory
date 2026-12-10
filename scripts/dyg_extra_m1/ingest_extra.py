@@ -1,5 +1,5 @@
 """Nạp một bộ trang vào Qdrant bằng prompt `extra` (GPT-4o-mini qua Surplus), cho bộ so sánh DyG-RAG (docs/eval/17 mục 36).
-Khác `scripts/ingest.py`: dùng profile LLM chỉ định (mặc định `surplus_gpt_4o_mini`, thinking mặc định của model), cache riêng `data/llm_cache/<--cache>`,
+Khác `scripts/m1_temporal/ingest.py`: dùng profile LLM chỉ định (mặc định `surplus_gpt_4o_mini`, thinking mặc định của model), cache riêng `data/llm_cache/<--cache>`,
 giữ chunk không mốc, không đụng M1. Embedding mặc định bge_m3 (như DyG-RAG). Cách chạy: (1) 8 tiến trình `--shard i/8 --dry-run` để điền cache LLM song song; (2) một tiến trình `--shard all/8 --collection tam_chunks_extra_c80_m3 --recreate` đọc cache và embed/nạp Qdrant
 """
 from __future__ import annotations

@@ -192,7 +192,7 @@ def stage_llm(a, reg: dict) -> None:
     print(f"node Change {len(rows)}: {dict(ops)} | mục dài > 30 dòng (một node) {sum(1 for r in rows if r['long'])} | file trống không có mục nào {sum(1 for (c, d), v in vers.items() for x in v if not any(r['document'] == d and r['version'] == x for r in rows))}")
     print(f"gọi: bù bằng mã {calls['backfill']} mục; đoạn {calls['pieces']}, thử lại {calls['retried']}, đoạn phải kẹp/bỏ bằng mã {calls['fixed']}, thử lại do lỗi API {calls['api_retry']}")
     if failed: print("LỖI:", failed[:10], "(chạy lại cùng lệnh: phần đã gọi nằm trong cache)")
-    print(f"số liệu LLM: python3 scripts/llm_stats.py {run_dir}/llm_calls.jsonl")
+    print(f"số liệu LLM: python3 scripts/common/llm_stats.py {run_dir}/llm_calls.jsonl")
 
 
 def load_nodes() -> tuple[list[dict], list[dict]]:
